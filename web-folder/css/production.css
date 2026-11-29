@@ -1572,9 +1572,7 @@ mark.user-hl {
   position: sticky;
   top: 0;
   z-index: 45;
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg-canvas));
   border-bottom: 1px solid var(--border);
   padding: 0 24px;
   display: flex;
@@ -2910,9 +2908,7 @@ div.bi-alt { margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--b
   position: sticky;
   top: var(--topbar-h);
   z-index: 35;
-  background: color-mix(in srgb, var(--bg-canvas) 95%, transparent);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  background: var(--bg-canvas);
   padding: 12px 0;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--border);

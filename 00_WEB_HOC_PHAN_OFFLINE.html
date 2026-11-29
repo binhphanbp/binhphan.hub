@@ -1586,9 +1586,7 @@ mark.user-hl {
   position: sticky;
   top: 0;
   z-index: 45;
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: color-mix(in srgb, var(--surface) 92%, var(--bg-canvas));
   border-bottom: 1px solid var(--border);
   padding: 0 24px;
   display: flex;
@@ -2924,9 +2922,7 @@ div.bi-alt { margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--b
   position: sticky;
   top: var(--topbar-h);
   z-index: 35;
-  background: color-mix(in srgb, var(--bg-canvas) 95%, transparent);
-  backdrop-filter: blur(14px) saturate(150%);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  background: var(--bg-canvas);
   padding: 12px 0;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--border);
@@ -26075,15 +26071,15 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       if (isNaN(target)) return;
       const suffix = el.dataset.suffix || "";
       const decimals = +(el.dataset.decimals || 0);
-      const sepLocale = el.dataset.locale === "vi";
+      const loc = el.dataset.locale || "";
       const t0 = performance.now();
       const dur = 480;
       const tick = (now) => {
         const p = Math.min(1, (now - t0) / dur);
         const ease = 1 - Math.pow(1 - p, 3);
         const val = target * ease;
-        let str = decimals ? val.toFixed(decimals).replace(".", ",") : Math.round(val).toString();
-        if (sepLocale && !decimals) str = Math.round(val).toLocaleString("vi-VN");
+        let str = decimals ? (loc === "en" ? val.toFixed(decimals) : val.toFixed(decimals).replace(".", ",")) : Math.round(val).toString();
+        if (loc && !decimals) str = Math.round(val).toLocaleString(loc === "en" ? "en-US" : "vi-VN");
         el.textContent = str + suffix;
         if (p < 1) requestAnimationFrame(tick);
       };

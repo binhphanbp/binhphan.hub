@@ -539,15 +539,15 @@
       if (isNaN(target)) return;
       const suffix = el.dataset.suffix || "";
       const decimals = +(el.dataset.decimals || 0);
-      const sepLocale = el.dataset.locale === "vi";
+      const loc = el.dataset.locale || "";
       const t0 = performance.now();
       const dur = 480;
       const tick = (now) => {
         const p = Math.min(1, (now - t0) / dur);
         const ease = 1 - Math.pow(1 - p, 3);
         const val = target * ease;
-        let str = decimals ? val.toFixed(decimals).replace(".", ",") : Math.round(val).toString();
-        if (sepLocale && !decimals) str = Math.round(val).toLocaleString("vi-VN");
+        let str = decimals ? (loc === "en" ? val.toFixed(decimals) : val.toFixed(decimals).replace(".", ",")) : Math.round(val).toString();
+        if (loc && !decimals) str = Math.round(val).toLocaleString(loc === "en" ? "en-US" : "vi-VN");
         el.textContent = str + suffix;
         if (p < 1) requestAnimationFrame(tick);
       };
