@@ -1072,6 +1072,42 @@
     applyLightboxTransform(!!animate);
   }
 
+  let svgScopeSeq = 0;
+  function scopeSvgDefsIds(container) {
+    if (!container) return;
+    container.querySelectorAll("svg").forEach((svg) => {
+      const idEls = [...svg.querySelectorAll("[id]")];
+      if (!idEls.length) return;
+      const prefix = `svgs${++svgScopeSeq}_`;
+      const map = new Map();
+      idEls.forEach((el) => {
+        const oldId = el.getAttribute("id");
+        if (!oldId) return;
+        const base = oldId.replace(/^svgs\d+_/, "");
+        const newId = prefix + base;
+        map.set(oldId, newId);
+        el.setAttribute("id", newId);
+      });
+      if (!map.size) return;
+      const urlRe = /url\(\s*#([^)\s'"]+)\s*\)/g;
+      svg.querySelectorAll("*").forEach((el) => {
+        for (let i = 0; i < el.attributes.length; i++) {
+          const attr = el.attributes[i];
+          if (attr.name === "id") continue;
+          const val = attr.value;
+          if (!val || !val.includes("#")) continue;
+          if ((attr.name === "href" || attr.name === "xlink:href") && val.startsWith("#")) {
+            const mapped = map.get(val.slice(1));
+            if (mapped) el.setAttribute(attr.name, "#" + mapped);
+          } else if (val.includes("url(#")) {
+            const next = val.replace(urlRe, (m, id) => (map.has(id) ? `url(#${map.get(id)})` : m));
+            if (next !== val) el.setAttribute(attr.name, next);
+          }
+        }
+      });
+    });
+  }
+
   function mountLightboxSlide(idx) {
     if (!lbItems.length) return;
     lbIdx = ((idx % lbItems.length) + lbItems.length) % lbItems.length;
@@ -1081,7 +1117,10 @@
     const cntEl = $("#lbCounter");
     const navGrp = $("#lbNavGrp");
     if (titleEl) titleEl.textContent = item.title || "";
-    if (bodyEl) bodyEl.innerHTML = item.svgHtml || "";
+    if (bodyEl) {
+      bodyEl.innerHTML = item.svgHtml || "";
+      scopeSvgDefsIds(bodyEl);
+    }
     const multi = lbItems.length > 1;
     if (cntEl) {
       cntEl.textContent = `${lbIdx + 1} / ${lbItems.length}`;
@@ -1133,6 +1172,7 @@
 
   function bindDiagramCards(root) {
     if (!root) return;
+    scopeSvgDefsIds(root);
     const cards = [...root.querySelectorAll(".fig-card")];
     if (!cards.length) return;
     const gallery = cards.map((card, idx) => {
@@ -4088,7 +4128,7 @@
     if (metaEl) {
       const baseMeta = ui(`Kết quả: ${filtered.length} câu · Trang ${state.bankPage + 1}/${pages}`, `${filtered.length} results · Page ${state.bankPage + 1}/${pages}`);
       if (state.bankExpandQuery && state.bankSearch && state.bankExpandQuery !== state.bankSearch) {
-        metaEl.innerHTML = `${esc(baseMeta)} · <button type="button" class="btn btn-ghost btn-sm" id="btnBankExpandAll" style="height:24px;padding:0 8px;color:var(--brand-ink)">${ui(`Xem toàn bộ câu khớp "${state.bankExpandQuery}"`, `Show all matching "${state.bankExpandQuery}"`)}</button>`;
+        metaEl.innerHTML = `${esc(baseMeta)} · <button type="button" class="btn btn-ghost btn-sm" id="btnBankExpandAll" style="height:24px;padding:0 8px;color:var(--brand-ink)">${ui(`Xem toàn bộ câu khớp "${esc(state.bankExpandQuery)}"`, `Show all matching "${esc(state.bankExpandQuery)}"`)}</button>`;
         const expBtn = $("#btnBankExpandAll");
         if (expBtn) expBtn.onclick = () => {
           SFX.tap();
@@ -4322,7 +4362,7 @@
     if (metaEl) {
       const baseMeta = ui(`Hiển thị ${shown.length} / ${ESSAYS.length} bài`, `Showing ${shown.length} of ${ESSAYS.length} problems`);
       if (state.essayExpandQuery && state.essaySearch && state.essayExpandQuery !== state.essaySearch) {
-        metaEl.innerHTML = `${esc(baseMeta)} · <button type="button" class="btn btn-ghost btn-sm" id="btnEssayExpandAll" style="height:24px;padding:0 8px;color:var(--brand-ink)">${ui(`Xem toàn bộ bài khớp "${state.essayExpandQuery}"`, `Show all matching "${state.essayExpandQuery}"`)}</button>`;
+        metaEl.innerHTML = `${esc(baseMeta)} · <button type="button" class="btn btn-ghost btn-sm" id="btnEssayExpandAll" style="height:24px;padding:0 8px;color:var(--brand-ink)">${ui(`Xem toàn bộ bài khớp "${esc(state.essayExpandQuery)}"`, `Show all matching "${esc(state.essayExpandQuery)}"`)}</button>`;
         const expBtn = $("#btnEssayExpandAll");
         if (expBtn) expBtn.onclick = () => {
           SFX.tap();
@@ -6254,7 +6294,7 @@
     if (totalMatches === 0) {
       box.innerHTML = `
         <div style="padding:28px 18px;text-align:center">
-          <div style="font-weight:620;color:var(--ink);margin-bottom:6px">${ui(`Không tìm thấy kết quả cho "${rawTrim}"`, `No results found for "${rawTrim}"`)}</div>
+          <div style="font-weight:620;color:var(--ink);margin-bottom:6px">${ui(`Không tìm thấy kết quả cho "${esc(rawTrim)}"`, `No results found for "${esc(rawTrim)}"`)}</div>
           <div class="small muted" style="margin-bottom:14px">${ui("Thử tìm bằng từ khoá ngắn hơn, tên viết tắt (DCF, WACC, IPO, LBO) hoặc chọn chủ đề bên dưới:", "Try a shorter keyword, financial acronym, or select a topic below:")}</div>
           <div class="cmd-chip-wrap" style="justify-content:center">
             ${["WACC", "DCF", "Dựng sổ", "M&A", "LBO", "Greenshoe", "EPS"].map((t) => `<button type="button" class="cmd-chip" data-qchip="${t}">${I.search} <span>${t}</span></button>`).join("")}
@@ -6323,7 +6363,7 @@
               nav("bank", { bankCh: 0, bankLv: 0, bankFilter: "all", bankSearch: rawTrim, bankPage: 0 });
             }
           });
-          htmlOut += `<div class="cmd-row cmd-more-row ${idx === 0 ? "active" : ""}" data-ci="${idx}">${I.arrowR} <span>${ui(`Mở toàn bộ ${totalMcqPure} câu trắc nghiệm khớp "${rawTrim}" trong Ngân hàng đề`, `Open all ${totalMcqPure} matching MCQs in Question Bank`)}</span></div>`;
+          htmlOut += `<div class="cmd-row cmd-more-row ${idx === 0 ? "active" : ""}" data-ci="${idx}">${I.arrowR} <span>${ui(`Mở toàn bộ ${totalMcqPure} câu trắc nghiệm khớp "${esc(rawTrim)}" trong Ngân hàng đề`, `Open all ${totalMcqPure} matching MCQs in Question Bank`)}</span></div>`;
         } else if (catKey === "essay" && totalEssayPure > 1) {
           flatItems.push({
             go: () => {
@@ -6332,7 +6372,7 @@
               nav("essays", { essayCh: 0, essayType: "", essayExam: "", essayStarOnly: false, essaySearch: rawTrim });
             }
           });
-          htmlOut += `<div class="cmd-row cmd-more-row ${idx === 0 ? "active" : ""}" data-ci="${idx}">${I.arrowR} <span>${ui(`Mở toàn bộ ${totalEssayPure} bài tự luận khớp "${rawTrim}" trong Kho tự luận`, `Open all ${totalEssayPure} matching problems in Essay Bank`)}</span></div>`;
+          htmlOut += `<div class="cmd-row cmd-more-row ${idx === 0 ? "active" : ""}" data-ci="${idx}">${I.arrowR} <span>${ui(`Mở toàn bộ ${totalEssayPure} bài tự luận khớp "${esc(rawTrim)}" trong Kho tự luận`, `Open all ${totalEssayPure} matching problems in Essay Bank`)}</span></div>`;
         } else {
           flatItems.push({
             keepOpen: true,
