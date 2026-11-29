@@ -236,7 +236,6 @@
       btn = document.createElement("button");
       btn.type = "button";
       btn.className = "search-clear";
-      btn.setAttribute("data-tip", "Xoá từ khoá");
       btn.innerHTML = I.xXs;
       inp.parentElement.appendChild(btn);
       btn.onclick = () => {
@@ -247,6 +246,7 @@
         inp.focus();
       };
     }
+    btn.setAttribute("data-tip", ui("Xoá từ khoá", "Clear search"));
     const sync = () => btn.classList.toggle("visible", inp.value.length > 0);
     inp.addEventListener("input", sync);
     sync();
@@ -2459,8 +2459,8 @@
               <span class="tag">${LV[q.level]}</span>
             </div>
             <div style="display:flex;gap:6px">
-              <button type="button" class="btn btn-sm ${isStar ? "btn-primary" : "btn-ghost"}" id="wuStarBtn" data-tip="Lưu câu hỏi này">${isStar ? I.bookmarkFill : I.bookmark}</button>
-              <button type="button" class="btn btn-sm" id="wuNextBtn" data-tip="Đổi ngẫu nhiên một câu hỏi khác">${I.rotate} ${ui("Đổi câu khác", "Another Question")}</button>
+              <button type="button" class="btn btn-sm ${isStar ? "btn-primary" : "btn-ghost"}" id="wuStarBtn" data-tip="${ui("Lưu câu hỏi này", "Bookmark question")}">${isStar ? I.bookmarkFill : I.bookmark}</button>
+              <button type="button" class="btn btn-sm" id="wuNextBtn" data-tip="${ui("Đổi sang câu hỏi khác", "Load another question")}">${I.rotate} ${ui("Đổi câu khác", "Another Question")}</button>
             </div>
           </div>
           <div class="q-prompt" style="margin-bottom:12px">${L(q, "q")}</div>
@@ -6439,6 +6439,7 @@
     renderRail();
     updateCrumb();
     syncMobTabbar();
+    syncAutoScrollButtons();
 
     document.querySelectorAll("#langSeg button, #langSegMob button").forEach((b) => b.classList.toggle("active", b.dataset.lang === LANG()));
     updateSegThumb($("#langSeg"));
