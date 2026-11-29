@@ -1120,7 +1120,7 @@
     if (hint) {
       const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
       hint.textContent = isTouch
-        ? ui("Chụm hai ngón để thu phóng · Kéo để di chuyển · Chạm đúp 2×", "Pinch to zoom · Drag to pan · Double-tap 2×")
+        ? ui("Chụm 2 ngón thu phóng · Kéo di chuyển · Chạm đúp 2×", "Pinch to zoom · Drag to pan · Double-tap 2×")
         : ui("Cuộn chuột để thu phóng · Kéo giữ để di chuyển · Nhấp đúp 2×", "Scroll to zoom · Drag to pan · Double-click 2×");
       hint.classList.remove("is-faded");
       clearTimeout(lbHintTimer);
@@ -2104,13 +2104,14 @@
     CHAPTERS.forEach((ch) => {
       const isHeavy = EXAM_BLUEPRINT[ch.id] >= 10;
       const eq = EXAM_BLUEPRINT[ch.id];
+      const ptsDisp = isEn() ? `${(eq * 0.25).toFixed(2)} pts` : `${(eq * 0.25).toFixed(2).replace(".", ",")}đ`;
       h += `
-        <div class="nav-item" data-ch-head="${ch.id}" data-tip="Chương 0${ch.id} · ${esc(Lp(ch, "title"))}" data-tip-sub="${ch.sections.length} mục · Đề thi: ${eq} câu (${(eq * 0.25).toFixed(2).replace(".", ",")}đ)" data-tip-pos="right">
+        <div class="nav-item" data-ch-head="${ch.id}" data-tip="${ui(`Chương 0${ch.id}`, `Chapter 0${ch.id}`)} · ${esc(Lp(ch, "title"))}" data-tip-sub="${ui(`${ch.sections.length} mục · Đề thi: ${eq} câu (${ptsDisp})`, `${ch.sections.length} sections · Exam: ${eq} Qs (${ptsDisp})`)}" data-tip-pos="right">
           <span class="nav-idx">0${ch.id}</span>
           <span class="nav-txt">${esc(Lp(ch, "title"))}</span>
-          ${isHeavy ? `<span class="nav-dot-warn" data-tip="Trọng tâm: ${eq}/40 câu đề thi cuối kỳ" data-tip-pos="right"></span>` : ""}
+          ${isHeavy ? `<span class="nav-dot-warn" data-tip="${ui(`Trọng tâm: ${eq}/40 câu đề thi cuối kỳ`, `High-yield: ${eq}/40 final exam questions`)}" data-tip-pos="right"></span>` : ""}
           <span data-ring-ch="${ch.id}" style="display:inline-flex;align-items:center"></span>
-          <button type="button" class="ch-chev" data-ch-toggle="${ch.id}" aria-label="Đóng mở mục con">${I.chevR}</button>
+          <button type="button" class="ch-chev" data-ch-toggle="${ch.id}" aria-label="${ui("Đóng mở mục con", "Toggle sections")}">${I.chevR}</button>
         </div>
         <div class="acc-grid no-gap" data-tree-ch="${ch.id}">
           <div class="acc-inner">
@@ -2188,7 +2189,7 @@
       if (head) {
         head.classList.toggle("active", isActiveCh);
         const eq = EXAM_BLUEPRINT[ch.id];
-        head.setAttribute("data-tip-sub", `${pr.done}/${pr.total} mục đã đọc · Đề thi: ${eq} câu`);
+        head.setAttribute("data-tip-sub", ui(`${pr.done}/${pr.total} mục đã đọc · Đề thi: ${eq} câu`, `${pr.done}/${pr.total} read · Exam: ${eq} Qs`));
       }
 
       const ringSlot = navEl.querySelector(`[data-ring-ch="${ch.id}"]`);
@@ -2222,7 +2223,7 @@
 
     // Update right-side badges in place
     const setHtml = (id, html) => { const x = document.getElementById(id); if (x && x.innerHTML !== html) x.innerHTML = html; };
-    setHtml("railExamBadge", state.quiz && !state.quiz.done ? `<span class="tag tag-warn">Live</span>` : `<span class="nav-count">40c</span>`);
+    setHtml("railExamBadge", state.quiz && !state.quiz.done ? `<span class="tag tag-warn">Live</span>` : `<span class="nav-count">${ui("40c", "40Q")}</span>`);
     setHtml("railBankBadge", `<span class="nav-count">${MCQS.length}</span>`);
     setHtml("railEssayBadge", `<span class="nav-count">${ESSAYS.length}</span>`);
     setHtml("railRevBadge", `<span class="nav-count">${FLASHCARDS.length + REVIEWS.length}</span>`);
@@ -2312,7 +2313,7 @@
           <div class="hero-cta-row" style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-primary" id="heroContinueBtn">${ui("Tiếp tục đọc mục này", "Continue Reading")} ${I.arrowR}</button>
             <button class="btn" id="heroExamBtn">${I.target} ${ui("Thi thử 40 câu chuẩn HUB", "40-Q Mock Final Exam")}</button>
-            ${wrongCount ? `<button class="btn btn-danger" id="heroMistakeBtn">${ui(`Ôn lại ${wrongCount} câu sai`, `Review ${wrongCount} Mistakes`)}</button>` : ""}
+            ${wrongCount ? `<button class="btn btn-danger" id="heroMistakeBtn">${ui(`Ôn lại ${wrongCount} câu sai`, `Review ${wrongCount} ${wrongCount === 1 ? "Mistake" : "Mistakes"}`)}</button>` : ""}
           </div>
         </div>
 
@@ -2329,7 +2330,7 @@
           </div>
           <div class="stat-cell" id="kpiBankCell" data-tip="${ui("Mở ngân hàng 1.024 câu trắc nghiệm", "Open 1,024-question bank")}">
             <div class="stat-cell-lbl">${ui("Kho đề trắc nghiệm", "MCQ Bank")} ${I.chevR}</div>
-            <div class="stat-cell-val"><span data-countup="${MCQS.length}" data-locale="vi">${MCQS.length.toLocaleString("vi-VN")}</span></div>
+            <div class="stat-cell-val"><span data-countup="${MCQS.length}" data-locale="${isEn() ? "en" : "vi"}">${MCQS.length.toLocaleString(isEn() ? "en-US" : "vi-VN")}</span></div>
             <div class="stat-cell-sub">+ ${ESSAYS.length} ${ui("bài tự luận & tính toán", "essays & problems")}</div>
           </div>
           <div class="stat-cell" id="kpiQueueCell" data-tip="${ui("Xem câu làm sai & câu đã lưu", "Review missed & saved questions")}">
@@ -2350,7 +2351,7 @@
 
       <div class="matrix-box stagger" style="--i:4">
         <div class="matrix-head">
-          <div>Mã</div>
+          <div>${ui("Mã", "Code")}</div>
           <div>${ui("Chương & Các mục bài giảng", "Chapter & Sections")}</div>
           <div>${ui("Trọng số thi", "Exam Weight")}</div>
           <div>${ui("Tiến độ", "Progress")}</div>
@@ -2376,7 +2377,7 @@
                 </div>
               </div>
               <div>
-                <span class="tag ${heavy ? "tag-warn" : ""}" data-tip="${heavy ? ui("Chương trọng tâm chiếm 25% tổng điểm đề thi", "High-yield chapter (25% of exam)") : ui("Chiếm 12,5% tổng điểm đề thi", "12.5% of exam")}">${eq} ${ui("câu", "Qs")} · ${(eq * 0.25).toFixed(2).replace(".", ",")}đ</span>
+                <span class="tag ${heavy ? "tag-warn" : ""}" data-tip="${heavy ? ui("Chương trọng tâm chiếm 25% tổng điểm đề thi", "High-yield chapter (25% of exam)") : ui("Chiếm 12,5% tổng điểm đề thi", "12.5% of exam")}">${eq} ${ui("câu", "Qs")} · ${isEn() ? `${(eq * 0.25).toFixed(2)} pts` : `${(eq * 0.25).toFixed(2).replace(".", ",")}đ`}</span>
               </div>
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;margin-bottom:4px" class="mono muted">
@@ -2953,6 +2954,11 @@
         updateTabInk(tabBar);
         if (b.scrollIntoView) b.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
         mountLectureTab(b.dataset.ctab, true);
+        const tbRect = tabBar.getBoundingClientRect();
+        if (tbRect.top < 58) {
+          stopWheelInertia();
+          smoothScrollToY(Math.max(0, window.scrollY + tbRect.top - 68), 320);
+        }
       };
     });
 
@@ -3447,13 +3453,19 @@
   }
 
   function buildExplInnerHTML(q, sel) {
+    let rawSrc = L(q, "src");
+    if (!isEn()) {
+      rawSrc = rawSrc.replace(/Faculty question bank\s*#/gi, "Ngân hàng câu hỏi học phần #");
+    } else {
+      rawSrc = rawSrc.replace(/Chương\s+/g, "Chapter ");
+    }
     return `
       <div class="expl-head" style="color:${sel === undefined || sel === q.ans ? "var(--ok)" : "var(--err)"}">
         ${sel === undefined || sel === q.ans ? I.checkDraw : I.xDraw}
         <span>${sel === q.ans ? ui("Trả lời chính xác", "Correct") : (sel === undefined ? `${ui("Đáp án chuẩn:", "Correct option:")} ${"ABCD"[q.ans]}` : `${sel === null ? ui("Bỏ trống", "Unanswered") : ui("Chưa chính xác", "Incorrect")} — ${ui("Đáp án chuẩn:", "Correct option:")} ${"ABCD"[q.ans]}`)}</span>
       </div>
       <div>${L(q, "expl")}</div>
-      <span class="expl-src">${ui("Tham chiếu:", "Ref:")} ${L(q, "src")}</span>`;
+      <span class="expl-src">${ui("Tham chiếu:", "Ref:")} ${rawSrc}</span>`;
   }
 
   function updateExamPaletteDOM(qz, bumpedIdx) {
@@ -3613,7 +3625,7 @@
                 <div style="min-width:0">
                   <div class="kicker" style="color:${pct >= 50 ? "var(--ok)" : "var(--err)"}">${pct >= 50 ? ui("Kết quả hoàn thành", "Assessment Complete") : ui("Cần củng cố thêm", "Review Recommended")}</div>
                   <div style="font-size:1.45rem;font-weight:700;letter-spacing:-0.03em;line-height:1.2" class="num">
-                    <span id="scoreCountUp">${pts}</span><span style="font-size:0.9rem;color:var(--ink-3);font-weight:500"> / 10 điểm</span>
+                    <span id="scoreCountUp">${pts}</span><span style="font-size:0.9rem;color:var(--ink-3);font-weight:500"> / 10 ${ui("điểm", "pts")}</span>
                   </div>
                   <div class="small muted" style="margin-top:3px">${qz.score}/${qz.qs.length} ${ui("câu trả lời đúng", "correct answers")}</div>
                 </div>
@@ -5045,7 +5057,7 @@
                 <h3 style="font-size:1.08rem;margin-bottom:4px">${title}</h3>
                 <p class="small muted">${guide}</p>
               </div>
-              <button type="button" class="btn btn-sm" id="btnResetLab" data-tip="Khôi phục bộ thông số mặc định ban đầu">${I.rotate} ${ui("Đặt lại mặc định", "Reset Inputs")}</button>
+              <button type="button" class="btn btn-sm" id="btnResetLab" data-tip="${ui("Khôi phục bộ thông số mặc định ban đầu", "Restore default parameters")}">${I.rotate} ${ui("Đặt lại mặc định", "Reset Inputs")}</button>
             </div>
             <div id="labMount" style="margin-top:12px" class="${state.labGroup === "game" ? "game-frame" : ""}"></div>
           </div>
@@ -5212,9 +5224,12 @@
   /* ======================================================================
      FULL-CORPUS VIETNAMESE DIACRITIC-INSENSITIVE ACADEMIC SEARCH STUDIO
      ====================================================================== */
-  function stripHtmlPlain(htmlStr) {
+  function stripHtmlPlain(htmlStr, lg) {
     if (!htmlStr) return "";
-    return String(htmlStr)
+    const withCites = window.IBNguon
+      ? window.IBNguon.dien(String(htmlStr), lg || (isEn() ? "en" : "vi"))
+      : String(htmlStr);
+    return withCites
       .replace(/<\/(p|li|h[1-6]|tr|div|blockquote|section|article)>|<br\s*\/?>/gi, " · ")
       .replace(/<[^>]+>/g, " ")
       .replace(/&nbsp;/gi, " ")
@@ -5432,23 +5447,37 @@
     return out;
   }
 
-  function extractContextSnippet(plainBody, fallbackSub, tokens, maxChars) {
-    const limit = maxChars || 132;
-    const src = String(plainBody || fallbackSub || "").trim();
-    if (!src) return "";
-    if (!tokens || !tokens.length) return esc(src.slice(0, limit) + (src.length > limit ? "…" : ""));
+  function findBestSnippetHit(src, tokens, preferNorm) {
+    if (!src || !tokens || !tokens.length) return null;
     const { norm, map } = normWithMap(src);
     let bestNormIdx = -1;
-    // Prefer exact multi-word phrase or longest term at word boundary
-    const sorted = [...tokens].sort((a, b) => b.length - a.length);
-    for (let i = 0; i < sorted.length; i++) {
-      const pos = indexOfWordTerm(norm, sorted[i], 0);
-      if (pos !== -1) { bestNormIdx = pos; break; }
+    if (preferNorm && preferNorm.length >= 2) {
+      bestNormIdx = indexOfWordTerm(norm, preferNorm, 0);
     }
     if (bestNormIdx === -1) {
-      const fb = String(fallbackSub || src).slice(0, limit);
-      return highlightPlainToHtml(fb, tokens) + (src.length > limit ? "…" : "");
+      const sorted = [...tokens].sort((a, b) => b.length - a.length);
+      for (let i = 0; i < sorted.length; i++) {
+        const pos = indexOfWordTerm(norm, sorted[i], 0);
+        if (pos !== -1) { bestNormIdx = pos; break; }
+      }
     }
+    return bestNormIdx === -1 ? null : { src, map, bestNormIdx };
+  }
+
+  function extractContextSnippet(primaryBody, fallbackSub, tokens, maxChars, secondaryBody, preferNorm) {
+    const limit = maxChars || 132;
+    const pri = String(primaryBody || "").trim();
+    const sec = String(secondaryBody || "").trim();
+    const fbSrc = String(fallbackSub || pri || sec).trim();
+    if (!fbSrc) return "";
+    if (!tokens || !tokens.length) return esc(fbSrc.slice(0, limit) + (fbSrc.length > limit ? "…" : ""));
+
+    const hit = findBestSnippetHit(pri, tokens, preferNorm) || findBestSnippetHit(sec, tokens, preferNorm);
+    if (!hit) {
+      const fb = fbSrc.slice(0, limit);
+      return highlightPlainToHtml(fb, tokens) + (fbSrc.length > limit ? "…" : "");
+    }
+    const { src, map, bestNormIdx } = hit;
     const centerOrig = map[bestNormIdx] || 0;
     let start = Math.max(0, centerOrig - 42);
     if (start > 0) {
@@ -5574,11 +5603,13 @@
         const figH = window.renderFigures ? window.renderFigures(ch.id, s.id) : "";
         const caseH = window.renderCases ? window.renderCases(ch.id, s.id, "vi") : "";
 
-        const headingMatches = [...String(coreVi + " " + deepVi).matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)]
+        const headingMatches = [...String(isEn() ? (coreEn + " " + deepEn) : (coreVi + " " + deepVi)).matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)]
           .map((m) => stripHtmlPlain(m[1]))
           .filter(Boolean)
           .join(" · ");
-        const bodyPlain = stripHtmlPlain([coreVi, deepVi, figH, caseH, coreEn, deepEn].filter(Boolean).join(" "));
+        const bodyViOnly = stripHtmlPlain([coreVi, deepVi, figH, caseH].filter(Boolean).join(" "), "vi");
+        const bodyEnOnly = stripHtmlPlain([coreEn, deepEn].filter(Boolean).join(" "), "en");
+        const bodyPlain = `${bodyViOnly} · ${bodyEnOnly}`;
         const titleDisp = `${s.id} — ${Lp(s, "title")}`;
         const subDisp = headingMatches || Lp(ch, "title");
 
@@ -5587,9 +5618,10 @@
           prio: 16,
           idNorm: normVi(s.id),
           ico: I.book,
-          badge: `Bài giảng · Ch.0${ch.id}`,
+          badge: `${ui("Bài giảng", "Lecture")} · Ch.0${ch.id}`,
           title: titleDisp,
           sub: subDisp,
+          primaryBody: isEn() ? bodyEnOnly : bodyViOnly,
           body: bodyPlain,
           titleNorm: normVi(`${s.id} ${s.title || ""} ${s.titleVi || ""} ${ch.titleVi || ""}`),
           subNorm: normVi(headingMatches),
@@ -5606,7 +5638,9 @@
 
     // 2. Terminology Flashcards (56) + Chapter Formula Sheets (6)
     FLASHCARDS.forEach((f, idx) => {
-      const titleDisp = `${f.frontVi || f.front}${f.front && f.frontVi && f.front !== f.frontVi ? ` (${f.front})` : ""}`;
+      const titleDisp = isEn()
+        ? (f.front || f.frontVi)
+        : `${f.frontVi || f.front}${f.front && f.frontVi && f.front !== f.frontVi ? ` (${f.front})` : ""}`;
       const bodyPlain = stripHtmlPlain(`${f.backVi || ""} ${f.back || ""}`);
       const backNormOnly = normVi(f.backVi || f.back || "");
       const frontNormOnly = normVi(`${f.frontVi || ""} ${f.front || ""}`);
@@ -5615,9 +5649,9 @@
         prio: 18,
         idNorm: "",
         ico: I.layers,
-        badge: `Thuật ngữ · Ch.0${f.ch}`,
+        badge: `${ui("Thuật ngữ", "Term")} · Ch.0${f.ch}`,
         title: titleDisp,
-        sub: f.backVi || f.back || "",
+        sub: stripHtmlPlain(isEn() ? (f.back || f.backVi) : (f.backVi || f.back)),
         body: bodyPlain,
         titleNorm: frontNormOnly,
         subNorm: backNormOnly,
@@ -5642,15 +5676,17 @@
     CHAPTERS.forEach((c) => {
       const fRaw = `${FORMULAS_VI[c.id] || ""} ${FORMULAS[c.id] || ""}`;
       const fPlain = stripHtmlPlain(fRaw);
+      const fPri = stripHtmlPlain(isEn() ? (FORMULAS[c.id] || FORMULAS_VI[c.id]) : (FORMULAS_VI[c.id] || FORMULAS[c.id]));
       const titleDisp = `${ui("Hệ thống Công thức Chương", "Formulas · Chapter")} 0${c.id} — ${Lp(c, "title")}`;
       docs.push({
         cat: "term",
         prio: 17,
         idNorm: normVi(`ct${c.id}`),
         ico: I.zap,
-        badge: `Công thức · Ch.0${c.id}`,
+        badge: `${ui("Công thức", "Formulas")} · Ch.0${c.id}`,
         title: titleDisp,
-        sub: fPlain,
+        sub: fPri,
+        primaryBody: fPri,
         body: fPlain,
         titleNorm: normVi(`cong thuc formula chuong 0${c.id} ${c.titleVi || ""} ${c.title || ""}`),
         subNorm: normVi(fPlain),
@@ -5782,12 +5818,17 @@
     });
 
     // 4. Multiple-Choice Bank (1,024 MCQs) + True/False & Short Q&As (37)
-    const LV_SHORT = { 1: "Mức 1", 2: "Mức 2", 3: "Mức 3", 4: "Mức 4" };
+    const LV_SHORT = isEn()
+      ? { 1: "Lv.1", 2: "Lv.2", 3: "Lv.3", 4: "Lv.4" }
+      : { 1: "Mức 1", 2: "Mức 2", 3: "Mức 3", 4: "Mức 4" };
     MCQS.forEach((m) => {
       const qPlain = stripHtmlPlain(isEn() ? m.q : (m.qVi || m.q));
       const optsPlain = stripHtmlPlain([...(m.optsVi || []), ...(m.opts || [])].join(" · "));
       const explPlain = stripHtmlPlain(`${m.explVi || ""} ${m.expl || ""}`);
       const fullBody = `${optsPlain} · ${explPlain}`;
+      const priBody = stripHtmlPlain(isEn()
+        ? `${(m.opts || []).join(" · ")} · ${m.expl || ""}`
+        : `${(m.optsVi || []).join(" · ")} · ${m.explVi || ""}`);
       docs.push({
         cat: "mcq",
         subCat: "mcq",
@@ -5798,6 +5839,7 @@
         badge: `${m.id} · Ch.0${m.ch} · ${LV_SHORT[m.level] || "MCQ"}`,
         title: qPlain,
         sub: stripHtmlPlain(isEn() ? (m.expl || optsPlain) : (m.explVi || optsPlain)),
+        primaryBody: priBody,
         body: fullBody,
         titleNorm: normVi(`${m.id} ${m.qVi || ""} ${m.q || ""}`),
         subNorm: normVi(optsPlain),
@@ -5814,15 +5856,17 @@
     REVIEWS.forEach((r) => {
       const qPlain = stripHtmlPlain(isEn() ? r.q : (r.qVi || r.q));
       const aPlain = stripHtmlPlain(`${r.aVi || ""} ${r.a || ""}`);
+      const aPri = stripHtmlPlain(isEn() ? r.a : (r.aVi || r.a));
       docs.push({
         cat: "mcq",
         subCat: "qa",
         prio: 9,
         idNorm: normVi(r.id),
         ico: I.check,
-        badge: `${r.id} · ${r.type === "tf" ? "Đúng/Sai" : "Hỏi đáp"} · Ch.0${r.ch}`,
+        badge: `${r.id} · ${r.type === "tf" ? ui("Đúng/Sai", "True/False") : ui("Hỏi đáp", "Short Q&A")} · Ch.0${r.ch}`,
         title: qPlain,
-        sub: stripHtmlPlain(isEn() ? r.a : (r.aVi || r.a)),
+        sub: aPri,
+        primaryBody: aPri,
         body: aPlain,
         titleNorm: normVi(`${r.id} ${r.qVi || ""} ${r.q || ""}`),
         subNorm: normVi(aPlain),
@@ -5851,14 +5895,16 @@
     ESSAYS.forEach((e) => {
       const qPlain = stripHtmlPlain(isEn() ? e.q : (e.qVi || e.q));
       const gPlain = stripHtmlPlain(`${e.guideVi || ""} ${e.guide || ""} ${e.rubricVi || ""} ${e.rubric || ""}`);
+      const gPri = stripHtmlPlain(isEn() ? `${e.guide || ""} ${e.rubric || ""}` : `${e.guideVi || ""} ${e.rubricVi || ""}`);
       docs.push({
         cat: "essay",
         prio: 9,
         idNorm: normVi(e.id),
         ico: I.pen,
-        badge: `${e.id} · Ch.0${e.ch} · ${e.marks}đ`,
+        badge: `${e.id} · Ch.0${e.ch} · ${isEn() ? `${e.marks} pts` : `${e.marks}đ`}`,
         title: qPlain,
         sub: stripHtmlPlain(isEn() ? e.guide : (e.guideVi || e.guide)),
+        primaryBody: gPri,
         body: gPlain,
         titleNorm: normVi(`${e.id} ${e.qVi || ""} ${e.q || ""}`),
         subNorm: normVi(gPlain),
@@ -6086,21 +6132,21 @@
         },
         {
           ico: I.target,
-          badge: "40 câu · 60p",
+          badge: ui("40 câu · 60p", "40 Qs · 60m"),
           titleHtml: esc(ui("Thi thử 40 câu chuẩn cấu trúc đề cuối kỳ", "Start 40-Question Timed Mock Final Exam")),
           subHtml: esc(ui("Phân bổ theo 6 chương · Chương 03 và 05 chiếm 50% tổng điểm", "Stratified across 6 chapters matching the official blueprint")),
           go: () => startMockExam40()
         },
         {
           ico: I.sliders,
-          badge: "13 mô hình",
+          badge: ui("13 mô hình", "13 models"),
           titleHtml: esc(ui("Thực hành Mô hình Định giá DCF · LBO · WACC · M&A", "Open Interactive DCF · LBO · WACC Valuation Models")),
           subHtml: esc(ui("Điều chỉnh thông số tài chính trực quan & giải 3 bài toán thương vụ", "Interactive sensitivity inputs & 3 transaction scenarios")),
           go: () => nav("labs", { labGroup: "tool", labKey: "dcf" })
         },
         {
           ico: I.zap,
-          badge: "6 chương",
+          badge: ui("6 chương", "6 chapters"),
           titleHtml: esc(ui("Xem Sổ tay Công thức 6 chương", "Open 6-Chapter Formula Reference")),
           subHtml: esc(ui("Tổng hợp công thức định giá, trái phiếu, EPS, WACC và LBO", "Complete quantitative formula reference for midterm & final exams")),
           go: () => nav("revision", { revTab: "formula" })
@@ -6250,7 +6296,7 @@
       shown.forEach(({ doc }) => {
         const idx = flatItems.length;
         const titleHtml = highlightPlainToHtml(doc.title, hlTerms);
-        const subHtml = extractContextSnippet(doc.body, doc.sub, hlTerms, 130);
+        const subHtml = extractContextSnippet(doc.primaryBody || doc.sub, doc.sub, hlTerms, 130, doc.body, plan.fullNorm);
         flatItems.push({
           go: () => doc.open(rawTrim, catKey === "mcq" ? totalMcqPure : totalEssayPure)
         });
