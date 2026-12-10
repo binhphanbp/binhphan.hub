@@ -4939,6 +4939,46 @@ mark.search-hl {
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
+.auc-prob-head-txt {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.auc-mood-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  line-height: 1.45;
+}
+.auc-ws-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 10px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.auc-tally-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  color: var(--ink);
+}
+.auc-ws-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
 .auc-h2 {
   font-size: 1.12rem;
   font-weight: 680;
@@ -4993,9 +5033,19 @@ mark.search-hl {
 }
 .auc-tbl th,
 .auc-tbl td {
-  padding: 9px 10px;
+  padding: 8px 9px;
   border-bottom: 1px solid var(--border-subtle);
   vertical-align: middle;
+}
+.auc-tbl-compact {
+  font-size: 0.8rem;
+}
+.auc-tbl-compact th,
+.auc-tbl-compact td {
+  padding: 7px 7px;
+}
+.auc-col-inv {
+  min-width: 112px;
 }
 .auc-tbl th {
   background: var(--bg-subtle);
@@ -5125,8 +5175,17 @@ mark.search-hl {
 
 .auc-steps-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
+}
+.auc-steps-grid > .auc-step-card:nth-child(1),
+.auc-steps-grid > .auc-step-card:nth-child(2),
+.auc-steps-grid > .auc-step-card:nth-child(3) {
+  grid-column: span 2;
+}
+.auc-steps-grid > .auc-step-card:nth-child(4),
+.auc-steps-grid > .auc-step-card:nth-child(5) {
+  grid-column: span 3;
 }
 .auc-step-card {
   padding: 11px 13px;
@@ -5499,6 +5558,15 @@ mark.search-hl {
   resize: vertical;
 }
 
+@media (max-width: 860px) {
+  .auc-steps-grid {
+    grid-template-columns: 1fr;
+  }
+  .auc-steps-grid > .auc-step-card:nth-child(n) {
+    grid-column: auto;
+  }
+}
+
 @media (max-width: 760px) {
   .auc-ws-summary-grid,
   .auc-q-opts {
@@ -5508,17 +5576,40 @@ mark.search-hl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   #aucMainTabs {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    flex-wrap: nowrap;
-    gap: 14px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    overflow-x: visible;
   }
   #aucMainTabs .uline-tab {
-    font-size: 0.82rem;
-    flex-shrink: 0;
+    justify-content: center;
+    text-align: center;
+    padding: 9px 4px;
+    font-size: 0.77rem;
+    gap: 4px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  #aucWbModeSeg {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #aucWbModeSeg button {
+    justify-content: center;
+    text-align: center;
+    padding: 0 8px;
+    font-size: 0.8rem;
   }
 }
 @media (max-width: 440px) {
+  #aucMainTabs .uline-tab .ico {
+    display: none;
+  }
+  #aucMainTabs .uline-tab {
+    font-size: 0.74rem;
+    padding: 8px 3px;
+  }
   .auc-leg-inputs {
     grid-template-columns: 1fr;
   }
@@ -26307,9 +26398,9 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
    BAF736 · Chapter 02 Share Issuance Auction Studio (Slides 38-57)
    100% Additive & Isolated Module — Zero Side-Effects on Core Course Data
    Sub-modules:
-     1. Allocation Workbench (Interactive Slide 54 Worksheet + Live Solver)
-     2. 4-Round Auction Arena (2+ / 1+ Bidding Strategy Simulator + SVG Curve)
-     3. 60s Rule Radar & 10-Question Regulation Trap Speed Drill
+     1. Allocation Workbench (Slide 54 Interactive Worksheet + Live Solver)
+     2. 4-Round Auction Arena (Realistic 2+ / 1+ Bidding Simulator + What-If)
+     3. 60s Rule Radar + 10s Live Class Bid Pre-Flight + 10-Q Trap Speed Drill
    ========================================================================== */
 (function () {
   "use strict";
@@ -26364,26 +26455,26 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
   function parseNumInput(val) {
     if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
-    const raw = String(val == null ? "" : val).trim();
+    let raw = String(val == null ? "" : val).trim();
     if (!raw) return NaN;
-    // Accept Vietnamese thousand separators (67.800 or 67,800 or 67 800) and decimal comma/dot
+    // Strip common Vietnamese/English currency & share suffixes when pasting from slides/tables
+    raw = raw.replace(/(vnđ|vnd|đồng|dong|đ|cổ\s*phần|co\s*phan|shares|share|cp)\s*$/i, "").trim();
     const compact = raw.replace(/\s+/g, "");
-    // If contains both dot and comma: assume last separator with <=2 digits after is decimal
-    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(compact)) {
+    if (!compact) return NaN;
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(compact)) {
       return Number(compact.replace(/\./g, "").replace(",", "."));
     }
-    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(compact)) {
+    if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(compact)) {
       return Number(compact.replace(/,/g, ""));
     }
-    if (/^\d+,\d+$/.test(compact)) {
+    if (/^-?\d+,\d+$/.test(compact)) {
       const parts = compact.split(",");
-      if (parts[1].length === 3 && parts[0].length <= 3) return Number(compact.replace(",", ""));
+      if (parts[1].length === 3 && parts[0].replace("-", "").length <= 3) return Number(compact.replace(",", ""));
       return Number(compact.replace(",", "."));
     }
-    if (/^\d+\.\d+$/.test(compact)) {
+    if (/^-?\d+\.\d+$/.test(compact)) {
       const parts = compact.split(".");
-      if (parts[1].length === 3 && parts[0].length <= 3 && Number(parts[0]) > 0) {
-        // Ambiguous like 71.500 vs 71.500; for prices/shares in VND, 3 digits after dot is thousands separator
+      if (parts[1].length === 3 && parts[0].replace("-", "").length <= 3 && Number(parts[0].replace("-", "")) > 0) {
         return Number(compact.replace(".", ""));
       }
       return Number(compact);
@@ -26436,7 +26527,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     arrowR: svgIco(`<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>`, "ico-sm"),
     spark: svgIco(`<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`, "ico-sm"),
     paste: svgIco(`<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>`, "ico-sm"),
-    help: svgIco(`<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>`, "ico-sm")
+    help: svgIco(`<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>`, "ico-sm"),
+    sort: svgIco(`<line x1="4" y1="6" x2="14" y2="6"/><line x1="4" y1="12" x2="11" y2="12"/><line x1="4" y1="18" x2="8" y2="18"/><polyline points="15 15 18 18 21 15"/><line x1="18" y1="6" x2="18" y2="18"/>`, "ico-sm")
   };
 
   /* ==========================================================================
@@ -26456,26 +26548,61 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 
     const inputList = Array.isArray(rawBids) ? rawBids : [];
 
-    // Aggregate per-investor check (total qty vs registeredQty & number of price levels)
+    // Aggregate per-investor check (total qty vs registeredQty, price level count & single deposit base!)
     const invTotals = new Map();
     inputList.forEach((b, idx) => {
       const name = String(b && b.investor ? b.investor : `NĐT ${idx + 1}`).trim() || `NĐT ${idx + 1}`;
+      const invKey = b && b.investorGroup ? String(b.investorGroup) : name;
       const price = parseNumInput(b && b.price);
       const qty = parseNumInput(b && b.qty);
       const hasReg = b && b.registeredQty != null && String(b.registeredQty).trim() !== "";
       const regVal = hasReg ? parseNumInput(b.registeredQty) : (Number.isFinite(qty) && qty > 0 ? qty : 0);
-      if (!invTotals.has(name)) {
-        invTotals.set(name, { lines: 0, totalQty: 0, explicitReg: hasReg ? regVal : null, sumReg: 0, distinctPrices: new Set() });
+      if (!invTotals.has(invKey)) {
+        invTotals.set(invKey, {
+          invKey,
+          displayName: name,
+          lines: 0,
+          totalQty: 0,
+          explicitReg: hasReg && Number.isFinite(regVal) ? Math.max(0, Math.floor(regVal)) : null,
+          sumReg: 0,
+          distinctPrices: new Set(),
+          rowIndices: []
+        });
       }
-      const agg = invTotals.get(name);
+      const agg = invTotals.get(invKey);
       agg.lines += 1;
-      if (Number.isFinite(qty) && qty > 0) agg.totalQty += qty;
+      agg.rowIndices.push(idx);
+      if (Number.isFinite(qty) && qty > 0) agg.totalQty += Math.floor(qty);
       if (Number.isFinite(price) && price > 0) agg.distinctPrices.add(price);
       if (hasReg && Number.isFinite(regVal)) {
-        // If multiple rows share investor with same registered cap (e.g., Split-Bid form), take max explicit registeredQty
-        agg.explicitReg = agg.explicitReg == null ? regVal : Math.max(agg.explicitReg, regVal);
+        agg.explicitReg = agg.explicitReg == null ? Math.max(0, Math.floor(regVal)) : Math.max(agg.explicitReg, Math.max(0, Math.floor(regVal)));
       } else if (Number.isFinite(qty) && qty > 0) {
-        agg.sumReg += qty;
+        agg.sumReg += Math.floor(qty);
+      }
+    });
+
+    // Compute exact non-duplicated per-row deposit share for each investor group
+    const perRowDeposit = new Array(inputList.length).fill(0);
+    invTotals.forEach((agg) => {
+      const invRegQty = agg.explicitReg != null ? agg.explicitReg : agg.sumReg;
+      const totalInvDep = Math.round((cfg.depositPct / 100) * cfg.reserve * invRegQty);
+      if (agg.rowIndices.length === 1) {
+        perRowDeposit[agg.rowIndices[0]] = totalInvDep;
+        return;
+      }
+      const sumQ = agg.totalQty;
+      let allocatedDep = 0;
+      agg.rowIndices.forEach((rIdx) => {
+        const b = inputList[rIdx];
+        const q = parseNumInput(b && b.qty);
+        const cleanQ = Number.isFinite(q) && q > 0 ? Math.floor(q) : 0;
+        const share = sumQ > 0 ? Math.floor((totalInvDep * cleanQ) / sumQ) : Math.floor(totalInvDep / agg.rowIndices.length);
+        perRowDeposit[rIdx] = share;
+        allocatedDep += share;
+      });
+      const remDep = totalInvDep - allocatedDep;
+      if (remDep > 0 && agg.rowIndices.length > 0) {
+        perRowDeposit[agg.rowIndices[0]] += remDep;
       }
     });
 
@@ -26483,13 +26610,14 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const rows = inputList.map((b, idx) => {
       const id = b && b.id != null ? String(b.id) : `row_${idx}`;
       const investor = String(b && b.investor ? b.investor : `NĐT ${idx + 1}`).trim() || `NĐT ${idx + 1}`;
+      const invKey = b && b.investorGroup ? String(b.investorGroup) : investor;
       const price = parseNumInput(b && b.price);
       const qty = parseNumInput(b && b.qty);
       const hasExplicitReg = b && b.registeredQty != null && String(b.registeredQty).trim() !== "";
       const regForRow = hasExplicitReg
         ? Math.max(0, Math.floor(parseNumInput(b.registeredQty) || 0))
         : (Number.isFinite(qty) && qty > 0 ? Math.floor(qty) : 0);
-      const agg = invTotals.get(investor);
+      const agg = invTotals.get(invKey);
       const reasonsVi = [];
       const reasonsEn = [];
 
@@ -26523,7 +26651,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           reasonsVi.push(`Khối lượng đặt (${fmtInt(qty)}) vượt tổng số cổ phần chào bán (${fmtInt(cfg.offered)})`);
           reasonsEn.push(`Bid quantity (${fmtInt(qty)}) exceeds total shares offered (${fmtInt(cfg.offered)})`);
         }
-        if (hasExplicitReg && agg && agg.totalQty > agg.explicitReg) {
+        if (hasExplicitReg && agg && agg.explicitReg != null && agg.totalQty > agg.explicitReg) {
           reasonsVi.push(`Tổng KL đặt (${fmtInt(agg.totalQty)}) vượt KL đã đăng ký (${fmtInt(agg.explicitReg)})`);
           reasonsEn.push(`Total bid qty (${fmtInt(agg.totalQty)}) exceeds registered qty (${fmtInt(agg.explicitReg)})`);
         }
@@ -26540,13 +26668,15 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       const valid = reasonsVi.length === 0;
       const cleanQty = Number.isFinite(qty) && qty > 0 ? Math.floor(qty) : 0;
       const cleanPrice = Number.isFinite(price) && price > 0 ? price : 0;
-      const depositBaseQty = b && b.depositShareQty != null ? Number(b.depositShareQty) : regForRow;
-      const deposit = Math.round((cfg.depositPct / 100) * cfg.reserve * depositBaseQty);
+      const deposit = b && b.depositShareQty != null
+        ? Math.round((cfg.depositPct / 100) * cfg.reserve * Number(b.depositShareQty))
+        : perRowDeposit[idx];
 
       return {
         id,
         origIndex: idx,
         investor,
+        invKey,
         persona: b && b.persona ? b.persona : "",
         isUser: !!(b && b.isUser),
         price: cleanPrice,
@@ -26616,7 +26746,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         });
         remaining -= tierQty;
       } else {
-        // Marginal clearing tier (tierQty > remaining)
         if (group.length === 1) {
           const r = group[0];
           rankCounter++;
@@ -26627,7 +26756,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           tierAllocated = remaining;
           remaining = 0;
         } else {
-          // Binding Tie -> Pro-rata allocation + odd-lot residual to largest bidder at that price (Slide 49-50)
           tieType = "binding";
           const floors = group.map((r) => {
             const exact = (remaining * r.qty) / tierQty;
@@ -26637,7 +26765,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           const sumFloors = floors.reduce((s, x) => s + x, 0);
           oddLotResidual = remaining - sumFloors;
 
-          // Largest bid qty at this tied price (deterministic tie-breaker: original row order)
           let largestIdx = 0;
           for (let i = 1; i < group.length; i++) {
             if (group[i].qty > group[largestIdx].qty) largestIdx = i;
@@ -26709,8 +26836,37 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       } else {
         r.grossPayment = 0;
         r.netDue = 0;
-        r.depositRefund = r.deposit; // Valid unsuccessful bid gets full deposit refund!
+        r.depositRefund = r.deposit;
       }
+    });
+
+    // Consolidated per-investor settlements for multi-line (Split-Bid) investors
+    const investorSettlements = [];
+    invTotals.forEach((agg) => {
+      if (agg.rowIndices.length < 2) return;
+      const gRows = agg.rowIndices.map((i) => rows[i]);
+      const sumBid = gRows.reduce((s, r) => s + r.qty, 0);
+      const sumAlloc = gRows.reduce((s, r) => s + r.allocated, 0);
+      const sumGross = gRows.reduce((s, r) => s + r.grossPayment, 0);
+      const sumDep = gRows.reduce((s, r) => s + r.deposit, 0);
+      const sumForfeit = gRows.reduce((s, r) => s + r.depositForfeited, 0);
+      const creditableDep = sumDep - sumForfeit;
+      const netDue = sumAlloc > 0 ? Math.max(0, sumGross - creditableDep) : 0;
+      const refund = sumAlloc > 0 ? Math.max(0, creditableDep - sumGross) : creditableDep;
+      investorSettlements.push({
+        invKey: agg.invKey,
+        investor: agg.displayName,
+        lines: gRows.length,
+        registeredQty: agg.explicitReg != null ? agg.explicitReg : agg.sumReg,
+        totalBidQty: sumBid,
+        totalAllocated: sumAlloc,
+        totalGross: sumGross,
+        avgPaid: sumAlloc > 0 ? sumGross / sumAlloc : 0,
+        totalDeposit: sumDep,
+        totalForfeited: sumForfeit,
+        netDue,
+        refund
+      });
     });
 
     const totalRegisteredQty = rows.reduce((s, r) => s + r.qty, 0);
@@ -26720,7 +26876,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const unsubscribedQty = Math.max(0, cfg.offered - totalAllocatedQty);
     const bidToCover = cfg.offered > 0 ? totalValidQty / cfg.offered : 0;
 
-    // Ordered display list: valid ranked first, then invalid at bottom
     const rankedRows = [
       ...validRows.slice().sort((a, b) => (a.rank || 9999) - (b.rank || 9999)),
       ...invalidRows
@@ -26733,6 +26888,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       validRows,
       invalidRows,
       tiers,
+      investorSettlements,
       totalRegisteredQty,
       totalValidQty,
       totalInvalidQty,
@@ -26757,7 +26913,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   const PRESETS = [
     {
       id: "slide52",
-      code: "Slide 52–56",
+      codeVi: "Slide 52–56",
+      codeEn: "Slide 52–56",
       titleVi: "Bài gốc Slide 52–56 (59,44 triệu CP)",
       titleEn: "Core Textbook Slide 52–56 (59.44M Shares)",
       descVi: "Đề chuẩn trong giáo trình của TS. Ngô Sỹ Nam: có bẫy bước giá (NĐT D = 71.250đ), giá cực cao vẫn hợp lệ (C = 250.000đ) và chia tỷ lệ trùng giá cuối cùng (A & H tại 67.800đ).",
@@ -26780,7 +26937,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     },
     {
       id: "slide57",
-      code: "Slide 57",
+      codeVi: "Slide 57",
+      codeEn: "Slide 57",
       titleVi: "Biến thể Slide 57 (E & F trùng 71.000đ)",
       titleEn: "Slide 57 Variant (E & F Tied @ 71,000)",
       descVi: "Câu hỏi mở rộng cuối Slide 57: điều gì xảy ra nếu cả E và F đều đặt 71.000đ? Bẫy tâm lý: trùng giá ở vùng trên KHÔNG bị chia tỷ lệ vì lượng cung còn lại vẫn đủ!",
@@ -26803,7 +26961,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     },
     {
       id: "bluestar",
-      code: "BlueStar IPO",
+      codeVi: "BlueStar IPO",
+      codeEn: "BlueStar IPO",
       titleVi: "Bài BlueStar (Chuẩn hoá 32.475đ)",
       titleEn: "BlueStar IPO (Corrected 32,475 Avg)",
       descVi: "Bài tập tổng hợp cổ phần hoá 15 triệu CP (10tr đấu giá + 3tr chiến lược @ 90% giá bình quân + 2tr ESOP @ 15.000đ). Đính chính lỗi đáp án cũ từng ghi nhầm 32.800đ!",
@@ -26831,7 +26990,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     },
     {
       id: "mock1200",
-      code: "Class Drill",
+      codeVi: "Bài lớp 1.200 CP",
+      codeEn: "Class Drill 1,200",
       titleVi: "Bài thực hành nhanh 1.200 CP (Cọc & Thanh toán)",
       titleEn: "Fast Classroom Drill (1,200 Shares + Deposit)",
       descVi: "Sổ lệnh cỡ nhỏ 6 nhà đầu tư để bấm máy siêu tốc trong 2 phút: rèn kỹ năng lọc bước giá, chia tỷ lệ 6:4 và tính tiền cọc 10% + số tiền phải nộp thêm.",
@@ -26860,8 +27020,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const tick = 100;
     const lot = 100;
 
-    // Build 8 bids with guaranteed 1 off-tick trap, 1 below-reserve OR odd-lot trap, and 1 binding tie (often with odd-lot residual!)
-    const unit = offered / 20; // e.g., 100, 150, 250, 500 -> snap to lot
     const snapLot = (v) => Math.max(lot, Math.round(v / lot) * lot);
     const pHigh = reserve + (Math.floor(Math.random() * 6) + 12) * 500;
     const p2 = pHigh - (Math.floor(Math.random() * 3) + 2) * 500;
@@ -26873,7 +27031,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const q2 = snapLot(offered * 0.26);
     const q3 = snapLot(offered * 0.24);
     const remAtTie = Math.max(lot * 2, offered - (q1 + q2 + q3));
-    // Two tied bidders whose combined demand > remAtTie (making it a guaranteed binding tie!)
     const qTieBig = snapLot(remAtTie * 0.85);
     const qTieSmall = snapLot(remAtTie * 0.55);
     const qLow = snapLot(offered * 0.18);
@@ -26883,15 +27040,14 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       { investor: "A", price: pTie, qty: qTieSmall },
       { investor: "B", price: p2, qty: q2 },
       { investor: "C", price: pHigh, qty: q1 },
-      { investor: "D", price: p2 + 50, qty: snapLot(offered * 0.1) }, // off-tick trap!
+      { investor: "D", price: p2 + 50, qty: snapLot(offered * 0.1) },
       { investor: "E", price: pLow, qty: qLow },
       { investor: "F", price: p3, qty: q3 },
       { investor: "G", price: pTie, qty: qTieBig },
       trap2BelowReserve
-        ? { investor: "H", price: reserve - 500, qty: snapLot(offered * 0.12) } // below reserve trap
-        : { investor: "H", price: p3 + 200, qty: snapLot(offered * 0.1) + 50 } // wrong lot multiple trap
+        ? { investor: "H", price: reserve - 500, qty: snapLot(offered * 0.12) }
+        : { investor: "H", price: p3 + 200, qty: snapLot(offered * 0.1) + 50 }
     ];
-    // Shuffle presentation order lightly so student must rank properly
     for (let i = raw.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const tmp = raw[i]; raw[i] = raw[j]; raw[j] = tmp;
@@ -26901,7 +27057,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 
     return {
       id: "random_" + randomSeedCounter,
-      code: t(`Đề ngẫu nhiên #${randomSeedCounter}`, `Random #${randomSeedCounter}`),
+      codeVi: `Đề ngẫu nhiên #${randomSeedCounter}`,
+      codeEn: `Random #${randomSeedCounter}`,
       titleVi: `Đề luyện tổng hợp ngẫu nhiên #${randomSeedCounter} (${fmtInt(offered)} CP)`,
       titleEn: `Random Trap Drill #${randomSeedCounter} (${fmtInt(offered)} Shares)`,
       descVi: "Đề sinh tự động gồm 2 phiếu bẫy quy định (sai bước giá / dưới giá khởi điểm / sai bội lô) và 1 mức giá trùng bị chia tỷ lệ (có thể xuất hiện cổ phần lẻ dồn cho NĐT đặt lớn nhất).",
@@ -26927,7 +27084,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 
     const maxQty = Math.max(res.cfg.offered * 1.15, res.totalValidQty * 1.06, 1);
     const prices = res.tiers.map((tr) => tr.price);
-    // Cap extreme outlier price visually so rest of demand curve stays readable (e.g. C = 250,000 vs 72,100)
     const sortedP = prices.slice().sort((a, b) => a - b);
     const p90 = sortedP[Math.max(0, sortedP.length - 2)] || sortedP[sortedP.length - 1];
     const rawMaxP = sortedP[sortedP.length - 1];
@@ -26942,7 +27098,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       return padT + plotH - ((clamped - minP) / pSpan) * plotH;
     };
 
-    // Gridlines (4 horizontal ticks)
     let gridSvg = "";
     for (let i = 0; i <= 4; i++) {
       const pVal = minP + (pSpan * i) / 4;
@@ -26951,7 +27106,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       gridSvg += `<text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" class="auc-svg-axis">${fmtInt(Math.round(pVal))}</text>`;
     }
 
-    // Demand step rectangles per tier
     let cumX = 0;
     let barsSvg = "";
     let stepPath = "";
@@ -26991,14 +27145,12 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       cumX += tr.tierQty;
     });
 
-    // Vertical Supply Line
     const supX = xOf(res.cfg.offered);
     const supplySvg = `
       <line x1="${supX.toFixed(1)}" y1="${padT - 4}" x2="${supX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--err)" stroke-width="2" stroke-dasharray="5 4"/>
       <text x="${Math.min(W - padR - 4, supX + 5).toFixed(1)}" y="${padT + 10}" text-anchor="${supX > W - 150 ? "end" : "start"}" class="auc-svg-sup-lbl">${t("Cung chào bán", "Offered")}: ${fmtInt(res.cfg.offered)}</text>
     `;
 
-    // Horizontal reference lines: Weighted Avg (1+) & Lowest Winning Price (2+)
     let refSvg = "";
     if (res.weightedAvgPrice > 0) {
       const yAvg = yOf(res.weightedAvgPrice);
@@ -27012,7 +27164,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       refSvg += `<text x="${W - padR - 4}" y="${(shiftDown ? yLow + 13 : Math.max(padT + 22, yLow - 5)).toFixed(1)}" text-anchor="end" class="auc-svg-low-lbl">${t("Trúng thấp nhất (2+)", "Lowest Win (2+)")}: ${fmtInt(res.lowestWinPrice)}</text>`;
     }
 
-    // X-axis labels
     const xTicks = [0, 0.25, 0.5, 0.75, 1];
     const xAxisSvg = xTicks.map((ratio) => {
       const q = Math.round(maxQty * ratio);
@@ -27050,11 +27201,50 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   /* ==========================================================================
-     4. FOUR-ROUND AUCTION ARENA DEFINITIONS (2+ / 1+ Simulator)
+     4. FOUR-ROUND AUCTION ARENA (Realistic Dynamic Demand Moods + What-If)
      ========================================================================== */
-  function jitter(base, step, rangeSteps) {
-    const delta = Math.floor(Math.random() * (rangeSteps * 2 + 1)) - rangeSteps;
-    return base + delta * step;
+  const MOODS = [
+    {
+      id: "hot",
+      priceShift: 1,
+      qtyMult: 1.2,
+      tagCls: "tag-err",
+      labelVi: "Phòng nóng · Cầu mạnh (~1,7×–2,0×)",
+      labelEn: "Hot Room · Heavy Demand (~1.7x–2.0x)",
+      hintVi: "Nhiều nhóm đăng ký khối lượng lớn và sẵn sàng trả giá cao — giá cắt biên có xu hướng đẩy lên phía trên vùng định giá.",
+      hintEn: "Many peers are bidding aggressively with heavy volume — expect the clearing price to push higher."
+    },
+    {
+      id: "balanced",
+      priceShift: 0,
+      qtyMult: 1.0,
+      tagCls: "tag-brand",
+      labelVi: "Cân bằng · Cầu vừa (~1,35×–1,65×)",
+      labelEn: "Balanced · Moderate Demand (~1.35x–1.65x)",
+      hintVi: "Phân bố giá đặt khá đều quanh định giá cơ bản — cơ hội rất tốt để canh sát vùng bình quân ăn 1+ hoặc giá đáy 2+.",
+      hintEn: "Bids cluster evenly around fair value — prime setup for disciplined 1+ or 2+ targeting."
+    },
+    {
+      id: "cool",
+      priceShift: -1,
+      qtyMult: 0.85,
+      tagCls: "tag-ok",
+      labelVi: "Thận trọng · Cầu nhẹ (~1,15×–1,35×)",
+      labelEn: "Cautious · Lighter Demand (~1.15x–1.35x)",
+      hintVi: "Cả lớp khá dè dặt với rủi ro Winner's Curse — đừng đặt quá vống kẻo trả đắt hơn mặt bằng chung!",
+      hintEn: "Classmates are cautious about Winner's Curse — avoid overpaying above a soft clearing zone."
+    }
+  ];
+
+  function pickMood() {
+    return MOODS[Math.floor(Math.random() * MOODS.length)];
+  }
+  function snapToStep(val, step, minVal) {
+    const snapped = Math.round(val / step) * step;
+    return Math.max(minVal, snapped);
+  }
+  function randDelta(step, maxSteps) {
+    return (Math.floor(Math.random() * (maxSteps * 2 + 1)) - maxSteps) * step;
   }
 
   const ARENA_ROUNDS = [
@@ -27064,28 +27254,34 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       badgeEn: "Round 1 · Basics",
       titleVi: "Làm quen Đấu giá Pay-as-Bid & Tránh Winner's Curse",
       titleEn: "Pay-as-Bid Mechanics & Avoiding Winner's Curse",
-      storyVi: "Doanh nghiệp chào bán 10.000 CP với giá khởi điểm 20.000đ. Có 10 sinh viên khác cùng nộp phiếu kín. Nhu cầu dự kiến khoảng 1,55×–1,75× lượng cung; mức định giá hợp lý quanh 26.000–31.000đ.",
-      storyEn: "Issuer offers 10,000 shares at 20,000 VND reserve. 10 classmates submit sealed bids. Expected bid-to-cover is ~1.55x–1.75x; fair value cluster is 26,000–31,000 VND.",
-      tipVi: "Chiến thuật: Nếu đặt quá cao (ví dụ 38.000đ), bạn chắc chắn trúng nhưng trả đắt hơn giá bình quân -> dính Winner's Curse (0 điểm cộng). Hãy ước lượng vùng giá cắt biên để trúng thấp hơn bình quân (1+) hoặc đúng đáy trúng (2+)!",
-      tipEn: "Tactic: Bidding too high guarantees shares but triggers Winner's Curse (paying above weighted average = no bonus). Estimate the clearing region to land below weighted average (1+) or at the lowest winning price (2+).",
+      storyVi: "Doanh nghiệp chào bán 10.000 CP với giá khởi điểm 20.000đ. Có 10 sinh viên khác cùng nộp phiếu kín. Định giá tham chiếu cơ bản nằm quanh 25.500–31.500đ.",
+      storyEn: "Issuer offers 10,000 shares at 20,000 VND reserve. 10 classmates submit sealed bids. Baseline fair-value reference spans 25,500–31,500 VND.",
+      tipVi: "Chiến thuật: Đọc tín hiệu cầu của phòng đấu giá bên dưới rồi tự chọn giá! Đặt quá cao (ví dụ 36.000đ) sẽ dính Winner's Curse (trả đắt hơn bình quân = 0 điểm cộng). Hãy canh vùng biên để ăn 1+ hoặc 2+.",
+      tipEn: "Tactic: Read the room demand mood below and choose your own bid! Overbidding triggers Winner's Curse (0 bonus). Aim below the weighted average (1+) or right on the cutoff (2+).",
       cfg: { offered: 10000, reserve: 20000, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 1 },
       userRegisteredCap: 1500,
-      defaultBid: { p1: 27800, q1: 1000 },
+      placeholderP1Vi: "VD: 26.000 – 31.000",
+      placeholderP1En: "e.g. 26,000 – 31,000",
+      neutralHint: { p1: 29500, q1: 1000 },
       allowSplit: false,
-      generatePeers() {
-        const shift = jitter(0, 100, 3);
-        return [
-          { investor: "Minh (FOMO)", persona: t("Sợ trượt hàng, đặt rất cao", "FOMO high bidder"), price: 36500 + shift, qty: 1000 },
-          { investor: "Huy (Quỹ nội)", persona: t("Tổ chức đặt lớn chắc suất", "Institutional whale"), price: 32500 + shift, qty: 2200 },
-          { investor: "Trang (Chắc tay)", persona: t("Đặt trên vùng trung vị", "Safe above-median"), price: 30400 + shift, qty: 1500 },
-          { investor: "Khang (Phân tích)", persona: t("Định giá sát P/E ngành", "Valuation analyst"), price: 29200 + shift, qty: 1600 },
-          { investor: "Vy (Cân bằng)", persona: t("Săn 1+ dưới bình quân", "1+ hunter"), price: 28100 + shift, qty: 1400 },
-          { investor: "Nam (Thận trọng)", persona: t("Đặt vùng biên cầu", "Marginal region"), price: 27400 + shift, qty: 1600 },
-          { investor: "Linh (Săn đáy)", persona: t("Săn 2+ sát biên", "2+ bottom hunter"), price: 26800 + shift, qty: 1500 },
-          { investor: "Đức (Giá mềm)", persona: t("Trả giá thấp giữ vốn", "Conservative"), price: 25600 + shift, qty: 1400 },
-          { investor: "Thảo (Sát sàn)", persona: t("Đặt gần giá khởi điểm", "Floor hugger"), price: 23500 + shift, qty: 1800 },
-          { investor: "Tuấn (Thử vận may)", persona: t("Đặt sát khởi điểm", "Bottom fisher"), price: 21500 + shift, qty: 1500 }
+      generateSession() {
+        const mood = pickMood();
+        const pBias = mood.priceShift * 1200;
+        const qS = (q) => snapToStep(q * mood.qtyMult + randDelta(100, 2), 100, 500);
+        const pS = (p) => snapToStep(p + pBias + randDelta(100, 3), 100, 20000);
+        const peers = [
+          { investor: "Minh (FOMO)", persona: t("Sợ trượt hàng, đặt rất cao", "FOMO high bidder"), price: pS(36200), qty: qS(1000) },
+          { investor: "Huy (Quỹ nội)", persona: t("Tổ chức đặt lớn chắc suất", "Institutional whale"), price: pS(32400), qty: qS(2100) },
+          { investor: "Trang (Chắc tay)", persona: t("Đặt trên vùng trung vị", "Safe above-median"), price: pS(30300), qty: qS(1500) },
+          { investor: "Khang (Phân tích)", persona: t("Định giá sát P/E ngành", "Valuation analyst"), price: pS(29100), qty: qS(1600) },
+          { investor: "Vy (Cân bằng)", persona: t("Săn 1+ dưới bình quân", "1+ hunter"), price: pS(28000), qty: qS(1400) },
+          { investor: "Nam (Thận trọng)", persona: t("Đặt vùng biên cầu", "Marginal region"), price: pS(27200), qty: qS(1500) },
+          { investor: "Linh (Săn đáy)", persona: t("Săn 2+ sát biên", "2+ bottom hunter"), price: pS(26400), qty: qS(1500) },
+          { investor: "Đức (Giá mềm)", persona: t("Trả giá thấp giữ vốn", "Conservative"), price: pS(25200), qty: qS(1400) },
+          { investor: "Thảo (Sát sàn)", persona: t("Đặt gần giá khởi điểm", "Floor hugger"), price: pS(23200), qty: qS(1600) },
+          { investor: "Tuấn (Thử vận may)", persona: t("Đặt sát khởi điểm", "Bottom fisher"), price: pS(21200), qty: qS(1400) }
         ];
+        return { mood, peers };
       }
     },
     {
@@ -27094,28 +27290,34 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       badgeEn: "Round 2 · Rule Traps",
       titleVi: "Kiểm soát Phiếu hợp lệ · Bước giá 500đ · Lô 200 CP & Mất cọc 10%",
       titleEn: "Strict Bid Validator · 500 Tick · 200 Lot & 10% Deposit Forfeit",
-      storyVi: "Thầy đổi thể lệ khó hơn! Chào bán 12.000 CP, giá khởi điểm 30.500đ, BƯỚC GIÁ 500đ, LÔ TỐI THIỂU & BỘI SỐ 200 CP, cọc 10% theo giá khởi điểm. Bạn đã đăng ký mua tối đa 1.600 CP.",
-      storyEn: "Stricter rules! 12,000 shares offered, 30,500 reserve, 500-VND TICK SIZE, 200-SHARE LOT MULTIPLE, 10% deposit at reserve. Your registered cap is 1,600 shares.",
+      storyVi: "Thầy đổi thể lệ gắt hơn! Chào bán 12.000 CP, giá khởi điểm 30.500đ, BƯỚC GIÁ 500đ, LÔ TỐI THIỂU & BỘI SỐ 200 CP, cọc 10% theo giá khởi điểm. Định giá quanh 34.000–39.500đ; bạn đăng ký tối đa 1.600 CP.",
+      storyEn: "Stricter rules! 12,000 shares offered, 30,500 reserve, 500-VND TICK SIZE, 200-SHARE LOT MULTIPLE, 10% deposit at reserve. Fair value ~34,000–39,500; registered cap is 1,600 shares.",
       tipVi: "Cảnh giác cực độ: Đặt 35.200đ (sai bước 500đ), 500 CP (không chia hết 200), 30.000đ (dưới khởi điểm) hoặc 1.800 CP (vượt đăng ký) sẽ bị LOẠI PHIẾU và TỊCH THU 10% TIỀN CỌC ngay lập tức!",
       tipEn: "Stay sharp: 35,200 (off 500 tick), 500 shares (not multiple of 200), < 30,500, or > 1,600 registered will INVALIDATE your form and FORFEIT your 10% deposit!",
       cfg: { offered: 12000, reserve: 30500, tick: 500, minLot: 200, lotStep: 200, depositPct: 10, maxPriceLevels: 1 },
       userRegisteredCap: 1600,
-      defaultBid: { p1: 35500, q1: 1200 },
+      placeholderP1Vi: "Bội 500đ · VD: 34.500 – 38.500",
+      placeholderP1En: "500 tick · e.g. 34,500 – 38,500",
+      neutralHint: { p1: 37000, q1: 1200 },
       allowSplit: false,
-      generatePeers() {
-        const shift = jitter(0, 500, 1);
-        return [
-          { investor: "Bảo (Đặt gấp)", persona: t("Đặt cao bất chấp", "Aggressive"), price: 44500 + shift, qty: 1400 },
-          { investor: "Quân (Quỹ ngoại)", persona: t("Tổ chức gom mạnh", "Foreign fund"), price: 40000 + shift, qty: 2600 },
-          { investor: "Ngọc (An toàn)", persona: t("Ưu tiên chắc suất", "Safe bidder"), price: 38000 + shift, qty: 2000 },
+      generateSession() {
+        const mood = pickMood();
+        const pBias = mood.priceShift * 1000;
+        const qS = (q) => snapToStep(q * mood.qtyMult + randDelta(200, 1), 200, 600);
+        const pS = (p) => snapToStep(p + pBias + randDelta(500, 1), 500, 30500);
+        const peers = [
+          { investor: "Bảo (Đặt gấp)", persona: t("Đặt cao bất chấp", "Aggressive"), price: pS(44500), qty: qS(1400) },
+          { investor: "Quân (Quỹ ngoại)", persona: t("Tổ chức gom mạnh", "Foreign fund"), price: pS(40000), qty: qS(2400) },
+          { investor: "Ngọc (An toàn)", persona: t("Ưu tiên chắc suất", "Safe bidder"), price: pS(38000), qty: qS(2000) },
           { investor: "Phúc (Nhầm bước giá)", persona: t("Bẫy! Đặt lẻ 250đ bị loại", "Trap: off-tick 250"), price: 37250, qty: 1200 },
-          { investor: "Chi (Phân tích)", persona: t("Đặt sát vùng bình quân", "Near average"), price: 36500 + shift, qty: 2200 },
-          { investor: "Hòa (Biên cầu)", persona: t("Nhắm vùng 1+", "1+ region"), price: 35500 + shift, qty: 2000 },
-          { investor: "Mai (Săn 2+)", persona: t("Đặt sát đáy trúng", "2+ hunter"), price: 34500 + shift, qty: 1800 },
+          { investor: "Chi (Phân tích)", persona: t("Đặt sát vùng bình quân", "Near average"), price: pS(36500), qty: qS(2000) },
+          { investor: "Hòa (Biên cầu)", persona: t("Nhắm vùng 1+", "1+ region"), price: pS(35500), qty: qS(2000) },
+          { investor: "Mai (Săn 2+)", persona: t("Đặt sát đáy trúng", "2+ hunter"), price: pS(34500), qty: qS(1800) },
           { investor: "Sơn (Nhầm lô 300)", persona: t("Bẫy! Sai bội lô 200 CP", "Trap: wrong lot multiple"), price: 36000, qty: 300 },
-          { investor: "An (Thấp)", persona: t("Đặt dưới vùng cắt", "Below clearing"), price: 33000 + shift, qty: 1800 },
-          { investor: "Hằng (Sát sàn)", persona: t("Đặt đúng giá khởi điểm", "At reserve"), price: 30500, qty: 2000 }
+          { investor: "An (Thấp)", persona: t("Đặt dưới vùng cắt", "Below clearing"), price: pS(33000), qty: qS(1800) },
+          { investor: "Hằng (Sát sàn)", persona: t("Đặt đúng giá khởi điểm", "At reserve"), price: 30500, qty: qS(2000) }
         ];
+        return { mood, peers };
       }
     },
     {
@@ -27124,60 +27326,75 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       badgeEn: "Round 3 · Ties & +1 Tick",
       titleVi: "Đám đông Trùng giá Số tròn & Chiến thuật +1 Bước giá",
       titleEn: "Round-Number Tie Clusters & The +1 Tick Edge",
-      storyVi: "Chào bán 15.000 CP, khởi điểm 25.000đ, bước giá 100đ, lô 100 CP. Tâm lý lớp học rất thích đặt số tròn chẵn (32.000đ, 30.000đ) — dễ kẹt chia tỷ lệ pro-rata tại đúng số tròn!",
+      storyVi: "Chào bán 15.000 CP, khởi điểm 25.000đ, bước giá 100đ, lô 100 CP. Tâm lý lớp học dồn dày vào các mốc số tròn (32.000đ, 30.000đ) — rất dễ xảy ra chia tỷ lệ pro-rata ngay tại số tròn!",
       storyEn: "15,000 shares offered, 25,000 reserve, 100 tick, 100 lot. Classmates crowd heavily onto round numbers (32,000 & 30,000), triggering binding pro-rata ties.",
-      tipVi: "Mẹo thực chiến: Khi thấy đám đông dồn vào số tròn (ví dụ 30.000đ), đặt nhỉnh +1 bước giá (30.100đ) giúp bạn vượt lên TRƯỚC cả nhóm trùng giá để khớp 100% — hoặc đặt đúng 30.000đ để săn 2+ nhưng chấp nhận bị chia tỷ lệ!",
-      tipEn: "Pro tip: Bidding +1 tick above a round cluster (e.g., 30,100 vs 30,000) jumps ahead of the entire tied group for 100% fill; bidding 30,000 hunts 2+ with pro-rata risk.",
+      tipVi: "Mẹo thực chiến: Nếu dự đoán đám đông kẹt ở số tròn (như 30.000đ), đặt nhích +1 bước giá (30.100đ) giúp bạn vượt lên TRƯỚC toàn bộ nhóm trùng giá để khớp 100% — hoặc đặt đúng số tròn để săn 2+ kèm rủi ro chia tỷ lệ!",
+      tipEn: "Pro tip: Bidding +1 tick above a crowded round price (30,100 vs 30,000) leaps ahead of the tie for 100% fill; bidding the round price hunts 2+ with pro-rata risk.",
       cfg: { offered: 15000, reserve: 25000, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 1 },
       userRegisteredCap: 2000,
-      defaultBid: { p1: 30100, q1: 1500 },
+      placeholderP1Vi: "VD: 29.500 – 33.000 (thử +100đ)",
+      placeholderP1En: "e.g. 29,500 – 33,000 (try +100)",
+      neutralHint: { p1: 31500, q1: 1500 },
       allowSplit: false,
-      generatePeers() {
-        const shift = jitter(0, 100, 1);
-        return [
-          { investor: "Long (Đặt vống)", persona: t("Sợ lỡ kèo, đặt 41.000đ", "High overbidder"), price: 41000, qty: 1200 },
-          { investor: "Phương (Quỹ)", persona: t("Đặt số tròn 35.000đ", "Round-number fund"), price: 35000, qty: 2800 },
-          { investor: "Tài (Trùng 32.000)", persona: t("Đám đông số tròn 32k", "32k cluster"), price: 32000, qty: 2500 },
-          { investor: "Nhung (Trùng 32.000)", persona: t("Đám đông số tròn 32k", "32k cluster"), price: 32000, qty: 2000 },
-          { investor: "Hiếu (Nhích +100)", persona: t("Mẹo +1 bước: 30.100đ", "+1 tick strategist"), price: 30100 + shift, qty: 1800 },
-          { investor: "Kiên (Trùng 30.000)", persona: t("Đám đông số tròn 30k", "30k tie cluster"), price: 30000, qty: 2200 },
-          { investor: "Yến (Trùng 30.000)", persona: t("Đám đông số tròn 30k", "30k tie cluster"), price: 30000, qty: 1900 },
-          { investor: "Dũng (Trùng 30.000)", persona: t("Đám đông số tròn 30k", "30k tie cluster"), price: 30000, qty: 1800 },
-          { investor: "Hà (Thấp hơn)", persona: t("Đặt 29.000đ", "Below tie"), price: 29000, qty: 2000 },
-          { investor: "Vinh (Cẩn trọng)", persona: t("Đặt 27.500đ", "Low bid"), price: 27500, qty: 1500 },
-          { investor: "Tâm (Sai bước giá)", persona: t("Bẫy! 31.250đ bị loại", "Trap: off-tick"), price: 31250, qty: 1000 }
+      generateSession() {
+        const mood = pickMood();
+        // Shift round cluster cleanly: cool -> 29,000/31,000; balanced -> 30,000/32,000; hot -> 31,000/33,000
+        const clusterLow = 30000 + mood.priceShift * 1000;
+        const clusterHigh = clusterLow + 2000;
+        const qS = (q) => snapToStep(q * (0.95 + Math.random() * 0.15), 100, 1000);
+        const peers = [
+          { investor: "Long (Đặt vống)", persona: t("Sợ lỡ kèo, đặt rất cao", "High overbidder"), price: clusterHigh + 9000, qty: qS(1200) },
+          { investor: "Phương (Quỹ)", persona: t("Đặt số tròn cao", "Round-number fund"), price: clusterHigh + 3000, qty: qS(2700) },
+          { investor: "Tài (Trùng số tròn)", persona: t(`Đám đông mốc ${fmtInt(clusterHigh)}`, `${fmtInt(clusterHigh)} cluster`), price: clusterHigh, qty: qS(2400) },
+          { investor: "Nhung (Trùng số tròn)", persona: t(`Đám đông mốc ${fmtInt(clusterHigh)}`, `${fmtInt(clusterHigh)} cluster`), price: clusterHigh, qty: qS(2000) },
+          { investor: "Hiếu (Nhích +100)", persona: t("Mẹo +1 bước giá", "+1 tick strategist"), price: clusterLow + 100, qty: qS(1700) },
+          { investor: "Kiên (Trùng đáy)", persona: t(`Đám đông mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie cluster`), price: clusterLow, qty: qS(2200) },
+          { investor: "Yến (Trùng đáy)", persona: t(`Đám đông mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie cluster`), price: clusterLow, qty: qS(1900) },
+          { investor: "Dũng (Trùng đáy)", persona: t(`Đám đông mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie cluster`), price: clusterLow, qty: qS(1800) },
+          { investor: "Hà (Thấp hơn)", persona: t("Đặt dưới nhóm trùng", "Below tie"), price: clusterLow - 1000, qty: qS(1900) },
+          { investor: "Vinh (Cẩn trọng)", persona: t("Đặt thấp giữ vốn", "Low bid"), price: Math.max(25000, clusterLow - 2500), qty: qS(1500) },
+          { investor: "Tâm (Sai bước giá)", persona: t("Bẫy! Lẻ 50đ bị loại", "Trap: off-tick"), price: clusterLow + 1250, qty: 1000 }
         ];
+        return { mood, peers };
       }
     },
     {
       id: 4,
-      badgeVi: "Vòng 4 · Split-Bid 2 mức giá",
-      badgeEn: "Round 4 · 2-Level Split-Bid",
+      badgeVi: "Vòng 4 · Split-Bid",
+      badgeEn: "Round 4 · Split-Bid",
       titleVi: "Đòn Quyết định: Chia 2 Mức giá trên 1 Phiếu (Slide 52)",
       titleEn: "Master Strategy: 2 Price Levels on 1 Bid Form (Slide 52)",
-      storyVi: "Đấu trường chung kết! Chào bán 20.000 CP, khởi điểm 30.000đ, bước giá 100đ, lô 100 CP. Thể lệ Slide 52 cho phép ghi TỐI ĐA 2 MỨC GIÁ trên cùng 1 phiếu (tổng KL1 + KL2 <= 2.000 CP đã đăng ký)!",
-      storyEn: "Final round! 20,000 shares offered, 30,000 reserve, 100 tick, 100 lot. Slide 52 permits up to 2 PRICE LEVELS on one bid form (Qty1 + Qty2 <= 2,000 registered).",
-      tipVi: "Chiến thuật 'Hai chân' cực mạnh: Lệnh 1 đặt vùng an toàn dưới bình quân (ví dụ 36.100đ) để khoá chắc 1+, đồng thời Lệnh 2 đặt sâu hơn (ví dụ 34.400đ) để săn giải 2+ mà không lo trắng tay!",
-      tipEn: "Dual-leg tactic: Leg 1 bids safely below expected average (~36,100) to lock in 1+, while Leg 2 bids deeper (~34,400) to hunt the 2+ lowest winning price with downside protection!",
+      storyVi: "Đấu trường chung kết! Chào bán 20.000 CP, khởi điểm 30.000đ, bước giá 100đ, lô 100 CP. Thể lệ Slide 52 cho phép ghi TỐI ĐA 2 MỨC GIÁ trên cùng 1 phiếu (tổng KL1 + KL2 <= 2.000 CP đã đăng ký). Định giá vùng 33.500–40.500đ.",
+      storyEn: "Final round! 20,000 shares offered, 30,000 reserve, 100 tick, 100 lot. Slide 52 allows up to 2 PRICE LEVELS on one bid form (Q1 + Q2 <= 2,000 registered). Fair value ~33,500–40,500.",
+      tipVi: "Chiến thuật 'Hai chân': Chia tổng 2.000 CP thành Lệnh 1 an toàn (dưới bình quân để khoá chắc 1+) và Lệnh 2 sâu hơn (để săn mốc 2+ mà không sợ trắng tay!). Lưu ý tổng tiền cọc 10% vẫn chỉ tính một lần trên 2.000 CP đăng ký.",
+      tipEn: "Dual-leg tactic: Split your 2,000 shares into a safe Leg 1 (locking in 1+) and a deeper Leg 2 (hunting 2+ with downside protection). Deposit is charged once on your 2,000 registered shares.",
       cfg: { offered: 20000, reserve: 30000, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 2 },
       userRegisteredCap: 2000,
-      defaultBid: { p1: 36100, q1: 1200, p2: 34400, q2: 800 },
+      placeholderP1Vi: "Mức 1 an toàn · VD: 36.000 – 38.000",
+      placeholderP1En: "Safe Leg 1 · e.g. 36,000 – 38,000",
+      placeholderP2Vi: "Mức 2 săn đáy · VD: 33.500 – 35.500",
+      placeholderP2En: "Deep Leg 2 · e.g. 33,500 – 35,500",
+      neutralHint: { p1: 37500, q1: 1200, p2: 34500, q2: 800 },
       allowSplit: true,
-      generatePeers() {
-        const shift = jitter(0, 100, 2);
-        return [
-          { investor: "Đại gia A", persona: t("Đặt vống 55.000đ (kéo TB lên!)", "Extreme high bid lifts avg"), price: 55000, qty: 1500 },
-          { investor: "Quỹ Beta", persona: t("Tổ chức đặt 41.000đ", "Institutional"), price: 41000 + shift, qty: 3200 },
-          { investor: "Nhóm C", persona: t("Chắc suất 39.200đ", "High safe"), price: 39200 + shift, qty: 2800 },
-          { investor: "Nhóm D", persona: t("Sát bình quân 37.800đ", "Near avg"), price: 37800 + shift, qty: 3000 },
-          { investor: "Nhóm E", persona: t("Săn 1+ tại 36.500đ", "1+ bidder"), price: 36500 + shift, qty: 2600 },
-          { investor: "Nhóm F", persona: t("Đặt 35.600đ", "Mid-low"), price: 35600 + shift, qty: 2500 },
-          { investor: "Nhóm G", persona: t("Vùng cắt 34.800đ", "Clearing zone"), price: 34800 + shift, qty: 2400 },
-          { investor: "Nhóm H", persona: t("Săn đáy 34.300đ", "2+ hunter"), price: 34300 + shift, qty: 2600 },
-          { investor: "Nhóm I", persona: t("Thấp 33.200đ", "Below cutoff"), price: 33200 + shift, qty: 2400 },
-          { investor: "Nhóm K", persona: t("Sát sàn 31.000đ", "Floor hugger"), price: 31000, qty: 2200 },
-          { investor: "Nhóm L (Lỗi)", persona: t("Bẫy! 36.450đ sai bước giá", "Trap: off-tick"), price: 36450, qty: 1500 }
+      generateSession() {
+        const mood = pickMood();
+        const pBias = mood.priceShift * 1200;
+        const qS = (q) => snapToStep(q * mood.qtyMult + randDelta(100, 2), 100, 1000);
+        const pS = (p) => snapToStep(p + pBias + randDelta(100, 3), 100, 30000);
+        const peers = [
+          { investor: "Đại gia A", persona: t("Đặt vống kéo bình quân lên", "Extreme high bid lifts avg"), price: pS(54500), qty: qS(1500) },
+          { investor: "Quỹ Beta", persona: t("Tổ chức đặt lớn", "Institutional"), price: pS(41000), qty: qS(3000) },
+          { investor: "Nhóm C", persona: t("Chắc suất vùng cao", "High safe"), price: pS(39200), qty: qS(2700) },
+          { investor: "Nhóm D", persona: t("Sát vùng bình quân", "Near avg"), price: pS(37700), qty: qS(2800) },
+          { investor: "Nhóm E", persona: t("Săn 1+ dưới TB", "1+ bidder"), price: pS(36400), qty: qS(2500) },
+          { investor: "Nhóm F", persona: t("Vùng trung thấp", "Mid-low"), price: pS(35500), qty: qS(2400) },
+          { investor: "Nhóm G", persona: t("Vùng cắt biên", "Clearing zone"), price: pS(34700), qty: qS(2400) },
+          { investor: "Nhóm H", persona: t("Săn đáy 2+", "2+ hunter"), price: pS(34000), qty: qS(2500) },
+          { investor: "Nhóm I", persona: t("Thấp hơn biên", "Below cutoff"), price: pS(32800), qty: qS(2300) },
+          { investor: "Nhóm K", persona: t("Sát sàn khởi điểm", "Floor hugger"), price: 31000, qty: qS(2100) },
+          { investor: "Nhóm L (Lỗi)", persona: t("Bẫy! Lẻ 50đ sai bước giá", "Trap: off-tick"), price: 36450, qty: 1500 }
         ];
+        return { mood, peers };
       }
     }
   ];
@@ -27404,7 +27621,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   function clonePreset(p) {
     return {
       id: p.id,
-      code: p.code,
+      codeVi: p.codeVi || p.code || "",
+      codeEn: p.codeEn || p.code || "",
       titleVi: p.titleVi,
       titleEn: p.titleEn,
       descVi: p.descVi,
@@ -27424,14 +27642,15 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   const localState = {
-    tab: "workbench", // "workbench" | "arena" | "radar"
-    wbMode: "worksheet", // "worksheet" | "solver"
+    tab: "workbench",
+    wbMode: "worksheet",
     presetId: "slide52",
     activeProblem: clonePreset(PRESETS[0]),
-    wsInputs: {}, // { [rowId]: { invalid: bool, qty: string } }
+    wsInputs: {},
     wsLowest: "",
     wsAvg: "",
-    wsGraded: null, // grading report object
+    wsSortDesc: false,
+    wsGraded: null,
     wsShowFull: false,
     wsHintStep: 0,
 
@@ -27441,21 +27660,31 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     solverNextId: 50,
     solverPasteOpen: false,
     solverPasteText: "",
-    solverExtra: null,
+    solverExtra: PRESETS[0].extraTranches || null,
 
-    // Arena state
+    // Arena state (starts empty — zero giveaway answers!)
     arenaRoundId: 1,
+    arenaMood: MOODS[1],
     arenaPeers: null,
-    arenaP1: String(ARENA_ROUNDS[0].defaultBid.p1),
-    arenaQ1: String(ARENA_ROUNDS[0].defaultBid.q1),
+    arenaP1: "",
+    arenaQ1: "",
     arenaP2: "",
     arenaQ2: "",
     arenaUseSplit: false,
     arenaPrecheck: null,
     arenaResult: null,
+    arenaIsWhatIf: false,
 
-    // Rule Radar drill state
-    drillPicked: {} // { [qid]: optIndex }
+    // Rule Radar + 10s Live Class Pre-Flight Checker
+    preflight: {
+      reserve: "30500",
+      tick: "100",
+      lot: "100",
+      registered: "1000",
+      bidPrice: "35000",
+      bidQty: "1000"
+    },
+    drillPicked: {}
   };
 
   function resetWorksheetForProblem(prob) {
@@ -27467,6 +27696,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     });
     localState.wsLowest = "";
     localState.wsAvg = "";
+    localState.wsSortDesc = false;
     localState.wsGraded = null;
     localState.wsShowFull = false;
     localState.wsHintStep = 0;
@@ -27474,7 +27704,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 
   function loadPresetIntoSolver(prob) {
     localState.solverCfg = Object.assign({}, prob.cfg);
-    localState.solverBids = prob.bids.map((b, i) => ({
+    localState.solverBids = prob.bids.map((b) => ({
       id: "s" + (localState.solverNextId++),
       investor: b.investor,
       price: String(b.price),
@@ -27484,24 +27714,26 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     localState.solverExtra = prob.extraTranches || null;
   }
 
-  function loadArenaRound(roundId, keepValues) {
+  function loadArenaRound(roundId, keepInputs) {
     const r = ARENA_ROUNDS.find((x) => x.id === roundId) || ARENA_ROUNDS[0];
     localState.arenaRoundId = r.id;
-    localState.arenaPeers = r.generatePeers();
-    if (!keepValues) {
-      localState.arenaP1 = String(r.defaultBid.p1);
-      localState.arenaQ1 = String(r.defaultBid.q1);
-      localState.arenaP2 = r.allowSplit ? String(r.defaultBid.p2 || "") : "";
-      localState.arenaQ2 = r.allowSplit ? String(r.defaultBid.q2 || "") : "";
+    const sess = r.generateSession();
+    localState.arenaMood = sess.mood;
+    localState.arenaPeers = sess.peers;
+    localState.arenaIsWhatIf = false;
+    if (!keepInputs) {
+      localState.arenaP1 = "";
+      localState.arenaQ1 = String(r.allowSplit ? Math.floor(r.userRegisteredCap * 0.6) : r.userRegisteredCap);
+      localState.arenaP2 = "";
+      localState.arenaQ2 = r.allowSplit ? String(r.userRegisteredCap - Math.floor(r.userRegisteredCap * 0.6)) : "";
       localState.arenaUseSplit = !!r.allowSplit;
     }
     localState.arenaPrecheck = null;
     localState.arenaResult = null;
   }
 
-  // Initialize first problem & first arena round
   resetWorksheetForProblem(PRESETS[0]);
-  loadArenaRound(1);
+  loadArenaRound(1, false);
 
   /* ==========================================================================
      7. SHARED RENDERERS (5-Step Walkthrough + Allocation & Settlement Table)
@@ -27534,6 +27766,18 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     if (nonBindingTies.length) {
       const nbTxt = nonBindingTies.map((tr) => `${tr.rows.map((r) => esc(r.investor)).join(" & ")} (${fmtExactVnd(tr.price)}: ${fmtInt(tr.tierQty)} <= ${fmtInt(tr.remBefore)})`).join("; ");
       step4Txt += ` <span class="auc-inline-note">${t("Trùng giá KHÔNG cần chia tỷ lệ:", "Non-binding tie (no pro-rata):")} ${nbTxt}.</span>`;
+    }
+
+    let consolidatedHtml = "";
+    if (res.investorSettlements && res.investorSettlements.length) {
+      consolidatedHtml = `
+        <div class="auc-callout auc-callout-ok" style="margin-top:12px">
+          <div class="auc-callout-title">${ICO.check} ${t("Quyết toán gộp cho NĐT đặt nhiều mức giá (Split-Bid · Slide 52)", "Consolidated Multi-Level Settlement (Split-Bid · Slide 52)")}</div>
+          <div class="small" style="line-height:1.65">
+            ${res.investorSettlements.map((s) => `
+              <div><b>${esc(s.investor)}</b> (${s.lines} ${t("mức giá", "levels")}, ${t("đăng ký", "reg")} ${fmtInt(s.registeredQty)} CP): ${t("Trúng", "Filled")} <b>${fmtInt(s.totalAllocated)} CP</b> · ${t("Giá trị trúng", "Gross")} <b>${fmtExactVnd(s.totalGross)}</b> · ${t("Tổng cọc 10%", "Total 10% deposit")} <b>${fmtExactVnd(s.totalDeposit)}</b>${s.totalForfeited > 0 ? ` (${t("tịch thu", "forfeited")} ${fmtExactVnd(s.totalForfeited)})` : ""} → ${s.netDue > 0 ? `<b>${t("Thực nộp thêm", "Net cash due")} ${fmtExactVnd(s.netDue)}</b>` : `<b>${t("Được hoàn cọc", "Deposit refund")} ${fmtExactVnd(s.refund)}</b>`}</div>`).join("")}
+          </div>
+        </div>`;
     }
 
     let extraHtml = "";
@@ -27577,6 +27821,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           <div class="small">${t(`Mỗi NĐT trả theo giá đặt của chính mình. Tổng thu đấu giá: <b>${fmtExactVnd(res.totalProceeds)}</b> (${fmtMoney(res.totalProceeds)}). Giá bình quân: <b>${fmtDec(res.weightedAvgPrice, 2)}đ</b> · Thấp nhất trúng: <b>${res.lowestWinPrice != null ? fmtExactVnd(res.lowestWinPrice) : "—"}</b>.`, `Pay-as-bid total proceeds: <b>${fmtExactVnd(res.totalProceeds)}</b> (${fmtMoney(res.totalProceeds)}). Weighted avg: <b>${fmtDec(res.weightedAvgPrice, 2)}</b> · Lowest win: <b>${res.lowestWinPrice != null ? fmtExactVnd(res.lowestWinPrice) : "—"}</b>.`)}</div>
         </div>
       </div>
+      ${consolidatedHtml}
       ${extraHtml}`;
   }
 
@@ -27607,49 +27852,49 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   function statusTagHtml(r) {
-    if (!r.valid) return `<span class="tag tag-err">${ICO.x} ${t("Bị loại · Mất cọc", "Invalid · Forfeit")}</span>`;
+    if (!r.valid) return `<span class="tag tag-err">${t("Loại · Mất cọc", "Invalid · Forfeit")}</span>`;
     if (r.status === "full") {
-      if (r.tieType === "non-binding") return `<span class="tag tag-ok">${ICO.check} ${t("Trúng 100% (Trùng không chia)", "Full (Non-binding tie)")}</span>`;
-      return `<span class="tag tag-ok">${ICO.check} ${t("Trúng 100%", "Full fill")}</span>`;
+      if (r.tieType === "non-binding") return `<span class="tag tag-ok">${t("Trúng 100% (Đủ cung)", "Full (No pro-rata)")}</span>`;
+      return `<span class="tag tag-ok">${t("Trúng 100%", "Full fill")}</span>`;
     }
     if (r.status === "prorata") {
-      return `<span class="tag tag-warn">${t("Chia tỷ lệ", "Pro-rata")}${r.oddLotBonus > 0 ? ` (+${fmtInt(r.oddLotBonus)} ${t("lẻ", "odd")})` : ""}</span>`;
+      return `<span class="tag tag-warn">${t("Chia tỷ lệ", "Pro-rata")}${r.oddLotBonus > 0 ? ` (+${fmtInt(r.oddLotBonus)})` : ""}</span>`;
     }
-    if (r.status === "partial") return `<span class="tag tag-warn">${t("Trúng một phần", "Partial fill")}</span>`;
-    return `<span class="tag">${t("Không trúng · Hoàn cọc", "Unfilled · Refund")}</span>`;
+    if (r.status === "partial") return `<span class="tag tag-warn">${t("Trúng 1 phần", "Partial fill")}</span>`;
+    return `<span class="tag">${t("Không trúng", "Unfilled")}</span>`;
   }
 
   function renderAllocationTable(res, showPersona) {
     return `
       <div class="tbl-wrap auc-tbl-wrap">
-        <table class="tbl auc-tbl">
+        <table class="tbl auc-tbl auc-tbl-compact">
           <thead>
             <tr>
               <th>#</th>
               <th>${t("Nhà đầu tư", "Investor")}</th>
-              <th class="num">${t("Giá đặt", "Bid Price")}</th>
+              <th class="num">${t("Giá đặt", "Price")}</th>
               <th class="num">${t("KL đặt", "Bid Qty")}</th>
-              <th class="num">${t("KL trúng", "Allocated")}</th>
-              <th class="num">${t("Giá trị trúng", "Gross Value")}</th>
-              <th class="num">${t(`Cọc ${res.cfg.depositPct}%`, `${res.cfg.depositPct}% Deposit`)}</th>
-              <th class="num">${t("Nộp thêm / Hoàn", "Net Due / Refund")}</th>
-              <th>${t("Trạng thái", "Status")}</th>
+              <th class="num">${t("KL trúng", "Filled")}</th>
+              <th class="num">${t("Giá trị trúng", "Gross")}</th>
+              <th class="num">${t(`Cọc ${res.cfg.depositPct}%`, `${res.cfg.depositPct}% Dep`)}</th>
+              <th class="num">${t("Nộp thêm / Hoàn", "Net / Refund")}</th>
+              <th>${t("Kết quả", "Status")}</th>
             </tr>
           </thead>
           <tbody>
             ${res.rankedRows.map((r) => {
               const netCell = !r.valid
-                ? `<span style="color:var(--err-ink);font-weight:600">${t("Tịch thu", "Forfeit")} ${fmtExactVnd(r.depositForfeited)}</span>`
+                ? `<span style="color:var(--err-ink);font-weight:600">${t("Tịch thu", "Forfeit")} ${fmtMoney(r.depositForfeited)}</span>`
                 : (r.allocated === 0
-                  ? `<span class="muted">${t("Hoàn", "Refund")} ${fmtExactVnd(r.depositRefund)}</span>`
+                  ? `<span class="muted">${t("Hoàn", "Refund")} ${fmtMoney(r.depositRefund)}</span>`
                   : (r.depositRefund > 0
-                    ? `<span style="color:var(--ok-ink)">${t("Hoàn thừa", "Refund")} ${fmtExactVnd(r.depositRefund)}</span>`
-                    : `<b>${fmtExactVnd(r.netDue)}</b>`));
+                    ? `<span style="color:var(--ok-ink)">${t("Hoàn", "Refund")} ${fmtMoney(r.depositRefund)}</span>`
+                    : `<b>${fmtMoney(r.netDue)}</b>`));
               const rowCls = !r.valid ? "auc-row-invalid" : (r.isUser ? "auc-row-user" : (r.status === "prorata" || r.status === "partial" ? "auc-row-margin" : ""));
               return `
                 <tr class="${rowCls}">
                   <td class="mono muted">${r.rank != null ? r.rank : "—"}</td>
-                  <td>
+                  <td class="auc-col-inv">
                     <div style="font-weight:620;color:var(--ink)">${esc(r.investor)}${r.isUser ? ` <span class="tag tag-brand">${t("Bạn", "You")}</span>` : ""}</div>
                     ${showPersona && r.persona ? `<div class="small muted">${esc(r.persona)}</div>` : ""}
                     ${!r.valid ? `<div class="small" style="color:var(--err-ink);margin-top:2px">${esc(isEn() ? r.reasonsEn.join(" · ") : r.reasonsVi.join(" · "))}</div>` : ""}
@@ -27657,9 +27902,9 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
                   <td class="num mono">${r.price > 0 ? fmtInt(r.price) : "—"}</td>
                   <td class="num mono">${r.qty > 0 ? fmtInt(r.qty) : "—"}</td>
                   <td class="num mono"><b>${fmtInt(r.allocated)}</b></td>
-                  <td class="num mono">${r.grossPayment > 0 ? fmtExactVnd(r.grossPayment) : "—"}</td>
-                  <td class="num mono muted">${fmtExactVnd(r.deposit)}</td>
-                  <td class="num mono">${netCell}</td>
+                  <td class="num mono" data-tip="${r.grossPayment > 0 ? esc(fmtExactVnd(r.grossPayment)) : ""}">${r.grossPayment > 0 ? fmtMoney(r.grossPayment) : "—"}</td>
+                  <td class="num mono muted" data-tip="${esc(fmtExactVnd(r.deposit))}">${fmtMoney(r.deposit)}</td>
+                  <td class="num mono" data-tip="${esc(fmtExactVnd(r.allocated > 0 ? r.netDue : r.depositRefund))}">${netCell}</td>
                   <td>${statusTagHtml(r)}</td>
                 </tr>`;
             }).join("")}
@@ -27671,6 +27916,44 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   /* ==========================================================================
      8. TAB 1: ALLOCATION WORKBENCH (Worksheet Slide 54 + Live Solver)
      ========================================================================== */
+  function computeWsTally(prob) {
+    let sumEntered = 0;
+    let invFlagged = 0;
+    let emptyValid = 0;
+    prob.bids.forEach((b) => {
+      const inp = localState.wsInputs[b.id] || { invalid: false, qty: "" };
+      if (inp.invalid) {
+        invFlagged += 1;
+      } else {
+        const v = parseNumInput(inp.qty);
+        if (Number.isFinite(v) && v >= 0) sumEntered += Math.round(v);
+        else emptyValid += 1;
+      }
+    });
+    const diff = prob.cfg.offered - sumEntered;
+    return { sumEntered, invFlagged, emptyValid, diff, offered: prob.cfg.offered };
+  }
+
+  function renderWsTallyHtml(prob) {
+    const tl = computeWsTally(prob);
+    let badgeCls = "tag";
+    let statusTxt = t(`Còn lại ${fmtInt(tl.diff)} CP chưa phân bổ`, `${fmtInt(tl.diff)} shares remaining`);
+    if (tl.diff === 0) {
+      badgeCls = "tag tag-ok";
+      statusTxt = t("Khớp 100% tổng cung chào bán!", "Matches 100% of offered shares!");
+    } else if (tl.diff < 0) {
+      badgeCls = "tag tag-err";
+      statusTxt = t(`Vượt quá tổng cung ${fmtInt(Math.abs(tl.diff))} CP!`, `Over-allocated by ${fmtInt(Math.abs(tl.diff))} shares!`);
+    }
+    return `
+      <div class="auc-tally-left small">
+        <span>${t("Nháp cộng dồn:", "Running tally:")}</span>
+        <b class="mono">${fmtInt(tl.sumEntered)} / ${fmtInt(tl.offered)} CP</b>
+        <span class="${badgeCls}">${statusTxt}</span>
+        <span class="muted">· ${t("Đã tích loại:", "Flagged invalid:")} <b class="mono">${tl.invFlagged}</b></span>
+      </div>`;
+  }
+
   function gradeWorksheet(prob) {
     const res = runAuctionEngine(prob.cfg, prob.bids);
     const byId = new Map(res.rows.map((r) => [r.id, r]));
@@ -27713,7 +27996,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       rowChecks[b.id] = { ok, truth, msgVi, msgEn };
     });
 
-    // Check lowest winning price & weighted average price
     totalChecks += 2;
     const userLow = parseNumInput(localState.wsLowest);
     const lowOk = res.lowestWinPrice != null && Number.isFinite(userLow) && Math.abs(userLow - res.lowestWinPrice) <= 1;
@@ -27738,12 +28020,12 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     return `
       <div class="auc-subbar">
         <div class="seg" id="aucWbModeSeg" role="tablist">
-          <button type="button" class="${isWs ? "active" : ""}" data-wbmode="worksheet">${t("Tự luyện từng bước (Slide 54)", "Step-by-Step Worksheet")}</button>
-          <button type="button" class="${!isWs ? "active" : ""}" data-wbmode="solver">${t("Giải nhanh & Kiểm chéo (Solver)", "Live Order-Book Solver")}</button>
+          <button type="button" class="${isWs ? "active" : ""}" data-wbmode="worksheet">${t("Tự luyện Slide 54", "Worksheet")}</button>
+          <button type="button" class="${!isWs ? "active" : ""}" data-wbmode="solver">${t("Giải nhanh Solver", "Live Solver")}</button>
         </div>
         <div class="small muted">${isWs
-          ? t("Tự tích phiếu loại, điền KL trúng & giá bình quân rồi bấm Chấm bài.", "Flag invalid bids, fill allocations & clearing prices, then grade step-by-step.")
-          : t("Nhập sổ lệnh bất kỳ (hoặc dán nhanh) để giải tức thì & kiểm tra chéo.", "Edit or paste any order book for instant allocation, deposits & curve.")}
+          ? t("Tích phiếu loại, điền KL trúng (hoặc 0) & giá bình quân rồi bấm Chấm bài.", "Flag invalid bids, fill allocated shares (or 0) & prices, then grade.")
+          : t("Chỉnh sửa hoặc dán sổ lệnh bất kỳ để giải tức thì & kiểm tra chéo.", "Edit or bulk-paste any order book for instant allocation & chart.")}
         </div>
       </div>
       ${isWs ? renderWorksheetBody() : renderSolverBody()}
@@ -27756,14 +28038,18 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const truthPreview = g ? g.res : runAuctionEngine(prob.cfg, prob.bids);
     const stats = loadStats();
 
+    const displayBids = localState.wsSortDesc
+      ? prob.bids.slice().sort((a, b) => b.price - a.price)
+      : prob.bids;
+
     const hintsVi = [
       `Gợi ý Bước 1 (Lọc phiếu): Kiểm tra kỹ bước giá (${fmtInt(prob.cfg.tick)}đ), giá khởi điểm (${fmtInt(prob.cfg.reserve)}đ) và bội số lô (${fmtInt(prob.cfg.lotStep)} CP). Bài này có ${truthPreview.totalInvalidCount} phiếu vi phạm.`,
-      `Gợi ý Bước 2–3 (Xếp giá & Phân bổ): Xếp các phiếu hợp lệ từ giá cao nhất xuống thấp nhất, cộng dồn khối lượng đến sát mức chào bán ${fmtInt(prob.cfg.offered)} CP.`,
+      `Gợi ý Bước 2–3 (Xếp giá & Phân bổ): Bấm nút "Xếp theo giá giảm dần" phía trên bảng để dễ cộng dồn khối lượng từ cao xuống thấp tới sát ${fmtInt(prob.cfg.offered)} CP!`,
       `Gợi ý Bước 4–5 (Chia tỷ lệ & Bình quân): Tại mức giá cắt biên (${truthPreview.lowestWinPrice != null ? fmtExactVnd(truthPreview.lowestWinPrice) : "—"}), áp dụng Q_i = KL còn lại × q_i / Tổng q nhóm trùng; sau đó lấy Tổng(Giá × KL trúng) / ${fmtInt(truthPreview.totalAllocatedQty)} để ra giá bình quân.`
     ];
     const hintsEn = [
       `Hint Step 1 (Screen): Check tick size (${fmtInt(prob.cfg.tick)}), reserve (${fmtInt(prob.cfg.reserve)}), and lot multiple (${fmtInt(prob.cfg.lotStep)}). There are ${truthPreview.totalInvalidCount} invalid bid(s).`,
-      `Hint Steps 2–3 (Rank & Fill): Sort valid bids descending by price and accumulate up to ${fmtInt(prob.cfg.offered)} offered shares.`,
+      `Hint Steps 2–3 (Rank & Fill): Click "Sort Price High->Low" above the table to accumulate valid bids smoothly up to ${fmtInt(prob.cfg.offered)} shares!`,
       `Hint Steps 4–5 (Pro-rate & Avg): At the marginal price (${truthPreview.lowestWinPrice != null ? fmtExactVnd(truthPreview.lowestWinPrice) : "—"}), apply Q_i = Remaining × q_i / Sum(q_tied), then divide Total Proceeds by ${fmtInt(truthPreview.totalAllocatedQty)}.`
     ];
 
@@ -27773,7 +28059,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           const done = !!stats.worksheetsPassed[p.id];
           const act = localState.presetId === p.id;
           return `<button type="button" class="btn btn-sm ${act ? "btn-primary" : ""}" data-auc-preset="${p.id}">
-            ${done ? ICO.check : ""} <span>${esc(p.code)}</span>
+            ${done ? ICO.check : ""} <span>${esc(isEn() ? p.codeEn : p.codeVi)}</span>
           </button>`;
         }).join("")}
         <button type="button" class="btn btn-sm ${String(localState.presetId).startsWith("random_") ? "btn-primary" : ""}" id="aucBtnRandomWs">
@@ -27783,8 +28069,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 
       <section class="panel panel-pad auc-problem-card">
         <div class="auc-prob-head">
-          <div>
-            <div class="kicker">${esc(prob.code)} · ${t("Bài tập Sổ lệnh Đấu giá", "Auction Allocation Worksheet")}</div>
+          <div class="auc-prob-head-txt">
+            <div class="kicker">${esc(isEn() ? prob.codeEn : prob.codeVi)} · ${t("Bài tập Sổ lệnh Đấu giá", "Auction Allocation Worksheet")}</div>
             <h2 class="auc-h2">${esc(isEn() ? prob.titleEn : prob.titleVi)}</h2>
             <p class="small muted" style="margin-top:4px">${esc(isEn() ? prob.descEn : prob.descVi)}</p>
           </div>
@@ -27800,7 +28086,15 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           <div class="auc-param-pill"><span>${t("Số mức giá", "Max Levels")}</span><b class="mono">${prob.cfg.maxPriceLevels}</b></div>
         </div>
 
-        <div class="tbl-wrap auc-tbl-wrap" style="margin-top:14px">
+        <div class="auc-ws-toolbar">
+          <div id="aucWsTally">${renderWsTallyHtml(prob)}</div>
+          <div class="auc-ws-tools">
+            <button type="button" class="btn btn-sm ${localState.wsSortDesc ? "btn-primary" : ""}" id="aucWsSortBtn">${ICO.sort} ${localState.wsSortDesc ? t("Đang xếp giá giảm dần", "Sorted High→Low") : t("Xếp giá giảm dần (Nháp)", "Sort High→Low")}</button>
+            <button type="button" class="btn btn-sm" id="aucWsFillZeroBtn">${t("Điền 0 ô trống", "Fill Empty as 0")}</button>
+          </div>
+        </div>
+
+        <div class="tbl-wrap auc-tbl-wrap">
           <table class="tbl auc-tbl">
             <thead>
               <tr>
@@ -27813,7 +28107,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
               </tr>
             </thead>
             <tbody>
-              ${prob.bids.map((b) => {
+              ${displayBids.map((b) => {
                 const inp = localState.wsInputs[b.id] || { invalid: false, qty: "" };
                 const chk = g ? g.rowChecks[b.id] : null;
                 const trCls = chk ? (chk.ok ? "auc-row-ok" : "auc-row-err") : "";
@@ -27832,7 +28126,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
                       <input type="text" inputmode="numeric" class="inp mono auc-ws-inp" data-ws-qty="${esc(b.id)}"
                         value="${esc(inp.invalid ? "0" : inp.qty)}"
                         ${inp.invalid ? "disabled" : ""}
-                        placeholder="${inp.invalid ? t("Phiếu bị loại", "Rejected") : t("Nhập KL trúng...", "Enter shares...")}">
+                        placeholder="${inp.invalid ? t("Phiếu bị loại", "Rejected") : t("Nhập KL (hoặc 0)...", "Shares (or 0)...")}">
                     </td>
                     ${chk ? `<td class="small" style="color:${chk.ok ? "var(--ok-ink)" : "var(--err-ink)"};font-weight:550">${chk.ok ? ICO.check : ICO.x} ${esc(isEn() ? chk.msgEn : chk.msgVi)}</td>` : ""}
                   </tr>`;
@@ -27844,12 +28138,12 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         <div class="auc-ws-summary-grid">
           <div class="auc-field">
             <label for="aucWsLowest">${t("Giá trúng thấp nhất (VND)", "Lowest Winning Price (VND)")}</label>
-            <input type="text" inputmode="numeric" id="aucWsLowest" class="inp mono" value="${esc(localState.wsLowest)}" placeholder="${t("VD: 67800", "e.g. 67800")}">
+            <input type="text" inputmode="numeric" id="aucWsLowest" class="inp mono" value="${esc(localState.wsLowest)}" placeholder="${t("VD: 67.800", "e.g. 67,800")}">
             ${g ? `<div class="small" style="margin-top:4px;color:${g.lowOk ? "var(--ok-ink)" : "var(--err-ink)"}">${g.lowOk ? `${ICO.check} ${t("Chính xác!", "Exact!")}` : `${ICO.x} ${t("Chuẩn:", "Expected:")} ${fmtExactVnd(g.res.lowestWinPrice)}`}</div>` : ""}
           </div>
           <div class="auc-field">
             <label for="aucWsAvg">${t("Giá thành công bình quân (VND)", "Weighted Avg Successful Price (VND)")}</label>
-            <input type="text" inputmode="decimal" id="aucWsAvg" class="inp mono" value="${esc(localState.wsAvg)}" placeholder="${t("VD: 71550 hoặc 71550.27", "e.g. 71550 or 71550.27")}">
+            <input type="text" inputmode="decimal" id="aucWsAvg" class="inp mono" value="${esc(localState.wsAvg)}" placeholder="${t("VD: 71.550 hoặc 71.550,27", "e.g. 71550 or 71550.27")}">
             ${g ? `<div class="small" style="margin-top:4px;color:${g.avgOk ? "var(--ok-ink)" : "var(--err-ink)"}">${g.avgOk ? `${ICO.check} ${t("Chính xác!", "Exact!")}` : `${ICO.x} ${t("Chuẩn:", "Expected:")} ${fmtDec(g.res.weightedAvgPrice, 2)}đ (${fmtInt(g.res.weightedAvgRounded)}đ)`}</div>` : ""}
           </div>
         </div>
@@ -27899,7 +28193,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const res = runAuctionEngine(localState.solverCfg, localState.solverBids);
     return `
       <div class="auc-preset-bar">
-        ${PRESETS.map((p) => `<button type="button" class="btn btn-sm" data-solver-preset="${p.id}">${esc(p.code)}</button>`).join("")}
+        ${PRESETS.map((p) => `<button type="button" class="btn btn-sm" data-solver-preset="${p.id}">${esc(isEn() ? p.codeEn : p.codeVi)}</button>`).join("")}
         <button type="button" class="btn btn-sm" id="aucSolverRandom">${ICO.shuffle} ${t("Nạp đề ngẫu nhiên", "Random Book")}</button>
         <button type="button" class="btn btn-sm" id="aucSolverPasteToggle">${ICO.paste} ${t("Dán nhanh nhiều dòng", "Quick Bulk Paste")}</button>
         <button type="button" class="btn btn-sm btn-ghost" id="aucSolverClear">${ICO.trash} ${t("Sổ trống", "Clear Book")}</button>
@@ -27908,7 +28202,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       ${localState.solverPasteOpen ? `
         <section class="panel panel-pad auc-paste-box" style="margin-bottom:14px">
           <div class="kicker">${t("Dán nhanh sổ lệnh từ bảng / slide (mỗi dòng: Tên  Giá  Khối lượng)", "Quick Paste Order Book (one per line: Investor  Price  Qty)")}</div>
-          <textarea id="aucSolverPasteTa" class="inp mono" rows="5" placeholder="A 67800 3000000&#10;B 62000 100000&#10;C 250000 290000">${esc(localState.solverPasteText)}</textarea>
+          <textarea id="aucSolverPasteTa" class="inp mono" rows="5" placeholder="A 67.800đ 3.000.000 CP&#10;B 62.000 100.000&#10;C 250.000 290.000">${esc(localState.solverPasteText)}</textarea>
           <div class="auc-action-row" style="margin-top:8px">
             <button type="button" class="btn btn-sm btn-primary" id="aucSolverPasteApply">${ICO.check} ${t("Nạp vào bảng", "Import Rows")}</button>
             <button type="button" class="btn btn-sm btn-ghost" id="aucSolverPasteCancel">${t("Đóng", "Cancel")}</button>
@@ -27945,7 +28239,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px">
-          <div class="kicker" style="margin:0">${t(`Sổ lệnh đấu giá (${localState.solverBids.length} dòng — tính tự động theo thời gian thực)`, `Order Book (${localState.solverBids.length} rows — live calculation)`)}</div>
+          <div class="kicker" style="margin:0">${t(`Sổ lệnh đấu giá (${localState.solverBids.length} dòng — tính tự động · hỗ trợ Split-Bid cùng tên NĐT)`, `Order Book (${localState.solverBids.length} rows — live · supports multi-level Split-Bid)`)}</div>
           <button type="button" class="btn btn-sm btn-primary" id="aucSolverAddRow">${ICO.plus} ${t("Thêm lệnh", "Add Bid")}</button>
         </div>
 
@@ -28004,60 +28298,48 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const q2 = useSplit ? parseNumInput(localState.arenaQ2) : NaN;
 
     const userBids = [];
-    const totalDepositQty = round.userRegisteredCap;
-
     if (!useSplit) {
       userBids.push({
         id: "user_1",
         investor: t("Bạn (Phiếu của bạn)", "You (Your Bid)"),
+        investorGroup: "__USER__",
         persona: t("Lệnh kín của bạn", "Your sealed bid"),
         isUser: true,
         price: p1,
         qty: q1,
-        registeredQty: round.userRegisteredCap,
-        depositShareQty: totalDepositQty
+        registeredQty: round.userRegisteredCap
       });
     } else {
       const hasLeg2 = String(localState.arenaP2 || "").trim() !== "" || String(localState.arenaQ2 || "").trim() !== "";
-      const leg1Qty = Number.isFinite(q1) && q1 > 0 ? Math.floor(q1) : 0;
-      const leg2Qty = hasLeg2 && Number.isFinite(q2) && q2 > 0 ? Math.floor(q2) : 0;
       userBids.push({
         id: "user_1",
         investor: t("Bạn (Mức 1 · An toàn)", "You (Leg 1 · Safe)"),
+        investorGroup: "__USER__",
         persona: t("Phiếu Split-Bid · Mức giá 1", "Split-Bid · Leg 1"),
         isUser: true,
         price: p1,
         qty: q1,
-        registeredQty: round.userRegisteredCap,
-        depositShareQty: hasLeg2 ? leg1Qty : totalDepositQty
+        registeredQty: round.userRegisteredCap
       });
       if (hasLeg2) {
         userBids.push({
           id: "user_2",
           investor: t("Bạn (Mức 2 · Săn 2+)", "You (Leg 2 · 2+ Hunt)"),
+          investorGroup: "__USER__",
           persona: t("Phiếu Split-Bid · Mức giá 2", "Split-Bid · Leg 2"),
           isUser: true,
           price: p2,
           qty: q2,
-          registeredQty: round.userRegisteredCap,
-          depositShareQty: Math.max(0, totalDepositQty - leg1Qty)
+          registeredQty: round.userRegisteredCap
         });
-      }
-      // Enforce shared investor cap across both legs if sum exceeds registeredCap
-      const sumUserQ = leg1Qty + leg2Qty;
-      if (sumUserQ > round.userRegisteredCap) {
-        userBids.forEach((ub) => { ub.investor = t("Bạn (Phiếu 2 mức giá)", "You (Split-Bid)"); });
-      }
-      if (hasLeg2 && Number.isFinite(p1) && Number.isFinite(p2) && p1 === p2) {
-        userBids[1].samePriceWarn = true;
       }
     }
     return userBids;
   }
 
-  function evaluateArenaSubmission(round) {
+  function evaluateArenaSubmission(round, isWhatIf) {
     const userBids = validateArenaForm(round);
-    const peers = (localState.arenaPeers || round.generatePeers()).map((p, idx) => Object.assign({ id: "peer_" + idx, isUser: false }, p));
+    const peers = (localState.arenaPeers || round.generateSession().peers).map((p, idx) => Object.assign({ id: "peer_" + idx, isUser: false }, p));
     const res = runAuctionEngine(round.cfg, [...peers, ...userBids]);
 
     const userRows = res.rows.filter((r) => r.isUser);
@@ -28068,6 +28350,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const userAvgPaid = totalWonQty > 0 ? totalGross / totalWonQty : 0;
     const totalDeposit = userRows.reduce((s, r) => s + r.deposit, 0);
     const totalForfeited = userRows.reduce((s, r) => s + r.depositForfeited, 0);
+    const netCashDue = totalWonQty > 0 ? Math.max(0, totalGross - (totalDeposit - totalForfeited)) : 0;
     const invalidLegNoteVi = anyInvalid && totalWonQty > 0
       ? ` Lưu ý quan trọng: Có 1 dòng lệnh bị loại (${userRows.find((r) => !r.valid).reasonsVi[0]}), làm mất cọc ${fmtExactVnd(totalForfeited)} của dòng đó!`
       : "";
@@ -28075,7 +28358,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       ? ` Important warning: One bid leg was rejected (${userRows.find((r) => !r.valid).reasonsEn[0]}), forfeiting ${fmtExactVnd(totalForfeited)} deposit!`
       : "";
 
-    // Determine simulated bonus tier
     let tier = "missed";
     let headlineVi = "";
     let headlineEn = "";
@@ -28098,46 +28380,50 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       headlineEn = "UNSUCCESSFUL BID · 100% DEPOSIT REFUNDED";
       const maxUserP = Math.max(...userRows.map((r) => r.price));
       const gap = res.lowestWinPrice != null ? res.lowestWinPrice - maxUserP : 0;
-      coachVi = `Giá đặt cao nhất của bạn (${fmtExactVnd(maxUserP)}) thấp hơn giá trúng thấp nhất (${fmtExactVnd(res.lowestWinPrice)}) đúng ${fmtExactVnd(gap)}. Điểm tốt: phiếu hợp lệ nên bạn được hoàn 100% tiền cọc (${fmtExactVnd(totalDeposit)}), không mất gì. Vòng sau hãy nâng giá thêm để lọt vào vùng biên cầu!`;
-      coachEn = `Your highest bid (${fmtExactVnd(maxUserP)}) fell ${fmtExactVnd(gap)} below the lowest winning price (${fmtExactVnd(res.lowestWinPrice)}). Good news: your valid bid gets a 100% deposit refund. Shade slightly higher next round!`;
+      coachVi = `Giá đặt cao nhất của bạn (${fmtExactVnd(maxUserP)}) thấp hơn giá trúng thấp nhất (${fmtExactVnd(res.lowestWinPrice)}) đúng ${fmtExactVnd(gap)}. Điểm tốt: phiếu hợp lệ nên bạn được hoàn 100% tiền cọc (${fmtExactVnd(totalDeposit)}). Hãy bấm "Thử giá khác (Cùng sổ lệnh)" để xem cần nhích bao nhiêu để trúng!`;
+      coachEn = `Your highest bid (${fmtExactVnd(maxUserP)}) fell ${fmtExactVnd(gap)} below the lowest winning price (${fmtExactVnd(res.lowestWinPrice)}). Valid bids get a 100% deposit refund. Try "What-If Replay" to see what price would have won!`;
     } else if (hitLowest) {
       tier = "2plus";
       headlineVi = "XUẤT SẮC · MÔ PHỎNG ĐẠT 2+ (TRÚNG Ở GIÁ THẤP NHẤT!)";
       headlineEn = "BULLSEYE · SIMULATED 2+ (LOWEST WINNING PRICE!)";
-      coachVi = `Tuyệt đỉnh! Bạn đã khớp đúng mức giá trúng thấp nhất của phiên (${fmtExactVnd(res.lowestWinPrice)}), thấp hơn giá thành công bình quân (${fmtDec(res.weightedAvgPrice, 2)}đ) tới ${fmtExactVnd(Math.round(res.weightedAvgPrice - res.lowestWinPrice))}/CP! Bạn thắng ${fmtInt(totalWonQty)} CP mà hoàn toàn né được Winner's Curse.` + invalidLegNoteVi;
-      coachEn = `Bullseye! You landed right on the lowest winning price (${fmtExactVnd(res.lowestWinPrice)}), saving ${fmtExactVnd(Math.round(res.weightedAvgPrice - res.lowestWinPrice))}/share below the ${fmtDec(res.weightedAvgPrice, 2)} weighted average!` + invalidLegNoteEn;
+      coachVi = `Tuyệt đỉnh! Bạn đã khớp đúng mức giá trúng thấp nhất của phiên (${fmtExactVnd(res.lowestWinPrice)}), thấp hơn giá thành công bình quân (${fmtDec(res.weightedAvgPrice, 2)}đ) tới ${fmtExactVnd(Math.round(res.weightedAvgPrice - res.lowestWinPrice))}/CP! Tổng trúng ${fmtInt(totalWonQty)} CP · cọc ${fmtExactVnd(totalDeposit)} · thực nộp thêm ${fmtExactVnd(netCashDue)}.` + invalidLegNoteVi;
+      coachEn = `Bullseye! You landed right on the lowest winning price (${fmtExactVnd(res.lowestWinPrice)}), saving ${fmtExactVnd(Math.round(res.weightedAvgPrice - res.lowestWinPrice))}/share below the ${fmtDec(res.weightedAvgPrice, 2)} weighted average! Filled ${fmtInt(totalWonQty)} shares · net cash due ${fmtExactVnd(netCashDue)}.` + invalidLegNoteEn;
     } else if (hitBelowAvg) {
       tier = "1plus";
       headlineVi = "RẤT TỐT · MÔ PHỎNG ĐẠT 1+ (THẤP HƠN GIÁ BÌNH QUÂN!)";
       headlineEn = "GREAT JOB · SIMULATED 1+ (BELOW WEIGHTED AVERAGE!)";
       const saving = Math.round(res.weightedAvgPrice - userAvgPaid);
-      coachVi = `Chiến thuật chuẩn chỉnh! Bạn trúng ${fmtInt(totalWonQty)} CP với giá mua bình quân ${fmtExactVnd(Math.round(userAvgPaid))}, thấp hơn giá thành công bình quân toàn phiên (${fmtDec(res.weightedAvgPrice, 2)}đ) là ${fmtExactVnd(saving)}/CP. Chỉ cách mốc 2+ (${fmtExactVnd(res.lowestWinPrice)}) một khoảng rất hẹp!` + invalidLegNoteVi;
+      coachVi = `Chiến thuật chuẩn chỉnh! Bạn trúng ${fmtInt(totalWonQty)} CP với giá mua bình quân ${fmtExactVnd(Math.round(userAvgPaid))}, thấp hơn giá thành công bình quân toàn phiên (${fmtDec(res.weightedAvgPrice, 2)}đ) là ${fmtExactVnd(saving)}/CP — chỉ cách mốc 2+ (${fmtExactVnd(res.lowestWinPrice)}) rất gần! Thực nộp thêm sau cọc: ${fmtExactVnd(netCashDue)}.` + invalidLegNoteVi;
       coachEn = `Smart bidding! You won ${fmtInt(totalWonQty)} shares at ${fmtExactVnd(Math.round(userAvgPaid))}, beating the ${fmtDec(res.weightedAvgPrice, 2)} weighted average by ${fmtExactVnd(saving)}/share — right next to the 2+ cutoff (${fmtExactVnd(res.lowestWinPrice)})!` + invalidLegNoteEn;
     } else {
       tier = "curse";
       headlineVi = "TRÚNG GIÁ NHƯNG DÍNH WINNER'S CURSE (CAO HƠN BÌNH QUÂN)";
       headlineEn = "WON SHARES · WINNER'S CURSE (ABOVE WEIGHTED AVERAGE)";
       const overpay = Math.round(userAvgPaid - res.weightedAvgPrice);
-      coachVi = `Bạn đã mua trọn ${fmtInt(totalWonQty)} CP nhưng phải trả ${fmtExactVnd(Math.round(userAvgPaid))}/CP — ĐẮT HƠN giá thành công bình quân (${fmtDec(res.weightedAvgPrice, 2)}đ) tới ${fmtExactVnd(overpay)}/CP! Trong đấu giá pay-as-bid, đặt quá an toàn sẽ khiến bạn trúng hàng nhưng mất điểm cộng 1+/2+. Hãy hạ giá gần vùng biên cầu hơn!` + invalidLegNoteVi;
-      coachEn = `You filled ${fmtInt(totalWonQty)} shares at ${fmtExactVnd(Math.round(userAvgPaid))}, overpaying by ${fmtExactVnd(overpay)}/share above the ${fmtDec(res.weightedAvgPrice, 2)} weighted average. Shade your bid closer to the marginal clearing region!` + invalidLegNoteEn;
+      coachVi = `Bạn đã mua trọn ${fmtInt(totalWonQty)} CP nhưng phải trả ${fmtExactVnd(Math.round(userAvgPaid))}/CP — ĐẮT HƠN giá thành công bình quân (${fmtDec(res.weightedAvgPrice, 2)}đ) tới ${fmtExactVnd(overpay)}/CP! Trong đấu giá pay-as-bid, đặt quá vống khiến bạn trúng hàng nhưng mất điểm cộng 1+/2+. Hãy bấm "Thử giá khác" để hạ giá sát vùng biên cầu hơn!` + invalidLegNoteVi;
+      coachEn = `You filled ${fmtInt(totalWonQty)} shares at ${fmtExactVnd(Math.round(userAvgPaid))}, overpaying by ${fmtExactVnd(overpay)}/share above the ${fmtDec(res.weightedAvgPrice, 2)} weighted average. Try "What-If Replay" to shade closer to the clearing zone!` + invalidLegNoteEn;
     }
 
-    const st = loadStats();
-    st.arenaPlays = (st.arenaPlays || 0) + 1;
-    const rankOrder = { invalid: 0, missed: 1, curse: 2, "1plus": 3, "2plus": 4 };
-    const prev = st.arenaBest[round.id];
-    if (!prev || (rankOrder[tier] || 0) >= (rankOrder[prev] || 0)) {
-      st.arenaBest[round.id] = tier;
+    // Only count genuine blind runs toward persistent Arena record (not What-If replays!)
+    if (!isWhatIf) {
+      const st = loadStats();
+      st.arenaPlays = (st.arenaPlays || 0) + 1;
+      const rankOrder = { invalid: 0, missed: 1, curse: 2, "1plus": 3, "2plus": 4 };
+      const prev = st.arenaBest[round.id];
+      if (!prev || (rankOrder[tier] || 0) >= (rankOrder[prev] || 0)) {
+        st.arenaBest[round.id] = tier;
+      }
+      if (tier === "2plus") st.arena2Plus = (st.arena2Plus || 0) + 1;
+      if (tier === "1plus") st.arena1Plus = (st.arena1Plus || 0) + 1;
+      saveStats(st);
     }
-    if (tier === "2plus") st.arena2Plus = (st.arena2Plus || 0) + 1;
-    if (tier === "1plus") st.arena1Plus = (st.arena1Plus || 0) + 1;
-    saveStats(st);
 
-    return { res, userRows, tier, headlineVi, headlineEn, coachVi, coachEn, totalWonQty, userAvgPaid, totalDeposit, totalForfeited };
+    return { res, userRows, tier, isWhatIf: !!isWhatIf, headlineVi, headlineEn, coachVi, coachEn, totalWonQty, userAvgPaid, totalDeposit, totalForfeited, netCashDue };
   }
 
   function renderArenaTab() {
     const round = ARENA_ROUNDS.find((r) => r.id === localState.arenaRoundId) || ARENA_ROUNDS[0];
+    const mood = localState.arenaMood || MOODS[1];
     const stats = loadStats();
     const out = localState.arenaResult;
     const depPreview = Math.round((round.cfg.depositPct / 100) * round.cfg.reserve * round.userRegisteredCap);
@@ -28147,8 +28433,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         <div class="auc-callout-title">${ICO.trophy} ${t("Mô phỏng chiến thuật săn điểm cộng 2+ / 1+ trên lớp", "Simulated 2+ / 1+ Classroom Bonus Strategy Arena")}</div>
         <div class="small" style="line-height:1.6">
           ${t(
-            "<b>Mốc 2+</b>: Trúng đấu giá tại đúng mức giá mua thấp nhất · <b>Mốc 1+</b>: Trúng với giá thấp hơn giá đấu giá thành công bình quân · <b>Bẫy</b>: Đặt quá cao dính Winner's Curse, đặt sai quy chế mất cọc 10%. <i>(Lưu ý: Quy tắc cộng điểm chính thức cần xác nhận lại với TS. Ngô Sỹ Nam đầu giờ thực hành.)</i>",
-            "<b>2+ Target</b>: Win at the lowest winning price · <b>1+ Target</b>: Win below the weighted average price · <b>Traps</b>: Overbidding triggers Winner's Curse; rule breaches forfeit your 10% deposit. <i>(Practice simulation — confirm exact classroom scoring with the lecturer.)</i>"
+            "<b>Mốc 2+</b>: Trúng ở mức giá mua thấp nhất · <b>Mốc 1+</b>: Trúng thấp hơn giá thành công bình quân · <b>Bẫy</b>: Đặt vống dính Winner's Curse, đặt sai quy chế mất cọc 10%. <i>(Mỗi lượt có tâm lý cầu khác nhau — bạn tự phân tích & đặt giá, không có sẵn đáp án!)</i>",
+            "<b>2+ Target</b>: Win at the lowest winning price · <b>1+ Target</b>: Win below the weighted average · <b>Traps</b>: Overbidding triggers Winner's Curse; rule breaches forfeit your 10% deposit. <i>(Dynamic room demand every round — read the room and choose your bid!)</i>"
           )}
         </div>
       </div>
@@ -28168,15 +28454,20 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 
       <section class="panel panel-pad auc-arena-card">
         <div class="auc-prob-head">
-          <div>
+          <div class="auc-prob-head-txt">
             <div class="kicker">${esc(isEn() ? round.badgeEn : round.badgeVi)}</div>
             <h2 class="auc-h2">${esc(isEn() ? round.titleEn : round.titleVi)}</h2>
             <p class="small muted" style="margin-top:4px;line-height:1.6">${esc(isEn() ? round.storyEn : round.storyVi)}</p>
           </div>
-          <button type="button" class="btn btn-sm" id="aucArenaReshuffle">${ICO.shuffle} ${t("Đổi nhóm đối thủ", "New Opponents")}</button>
+          <button type="button" class="btn btn-sm" id="aucArenaReshuffle">${ICO.shuffle} ${t("Đổi phòng & đối thủ mới", "New Room & Peers")}</button>
         </div>
 
-        <div class="auc-param-strip">
+        <div class="auc-mood-bar">
+          <span class="tag ${mood.tagCls}">${esc(isEn() ? mood.labelEn : mood.labelVi)}</span>
+          <span class="small muted">${esc(isEn() ? mood.hintEn : mood.hintVi)}</span>
+        </div>
+
+        <div class="auc-param-strip" style="margin-top:10px">
           <div class="auc-param-pill"><span>${t("KL chào bán", "Offered")}</span><b class="mono">${fmtInt(round.cfg.offered)} CP</b></div>
           <div class="auc-param-pill"><span>${t("Giá khởi điểm", "Reserve")}</span><b class="mono">${fmtExactVnd(round.cfg.reserve)}</b></div>
           <div class="auc-param-pill"><span>${t("Bước giá", "Tick Size")}</span><b class="mono">${fmtExactVnd(round.cfg.tick)}</b></div>
@@ -28191,7 +28482,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 
         <div class="auc-bid-form">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <div class="kicker" style="margin:0">${t("Phiếu tham dự đấu giá kín của bạn", "Your Sealed Bid Form")}</div>
+            <div class="kicker" style="margin:0">${t("Phiếu tham dự đấu giá kín của bạn", "Your Sealed Bid Form")}${localState.arenaIsWhatIf ? ` <span class="tag tag-warn">${t("Chế độ thử What-If", "What-If Replay")}</span>` : ""}</div>
             ${round.allowSplit ? `
               <label class="auc-chk-wrap">
                 <input type="checkbox" id="aucArenaSplitChk" ${localState.arenaUseSplit ? "checked" : ""}>
@@ -28205,11 +28496,11 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
               <div class="auc-leg-inputs">
                 <div class="auc-field">
                   <label for="aucArenaP1">${t("Giá đặt 1 (VND)", "Bid Price 1 (VND)")}</label>
-                  <input type="text" inputmode="numeric" id="aucArenaP1" class="inp mono" value="${esc(localState.arenaP1)}">
+                  <input type="text" inputmode="numeric" id="aucArenaP1" class="inp mono" value="${esc(localState.arenaP1)}" placeholder="${esc(isEn() ? round.placeholderP1En : round.placeholderP1Vi)}">
                 </div>
                 <div class="auc-field">
                   <label for="aucArenaQ1">${t("Khối lượng 1 (CP)", "Quantity 1 (shares)")}</label>
-                  <input type="text" inputmode="numeric" id="aucArenaQ1" class="inp mono" value="${esc(localState.arenaQ1)}">
+                  <input type="text" inputmode="numeric" id="aucArenaQ1" class="inp mono" value="${esc(localState.arenaQ1)}" placeholder="${t(`Tối đa ${fmtInt(round.userRegisteredCap)}`, `Max ${fmtInt(round.userRegisteredCap)}`)}">
                 </div>
               </div>
             </div>
@@ -28220,7 +28511,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
                 <div class="auc-leg-inputs">
                   <div class="auc-field">
                     <label for="aucArenaP2">${t("Giá đặt 2 (VND)", "Bid Price 2 (VND)")}</label>
-                    <input type="text" inputmode="numeric" id="aucArenaP2" class="inp mono" value="${esc(localState.arenaP2)}" placeholder="${t("VD: 34400", "e.g. 34400")}">
+                    <input type="text" inputmode="numeric" id="aucArenaP2" class="inp mono" value="${esc(localState.arenaP2)}" placeholder="${esc(isEn() ? round.placeholderP2En : round.placeholderP2Vi)}">
                   </div>
                   <div class="auc-field">
                     <label for="aucArenaQ2">${t("Khối lượng 2 (CP)", "Quantity 2 (shares)")}</label>
@@ -28237,8 +28528,9 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
             </div>` : ""}
 
           <div class="auc-action-row">
-            <button type="button" class="btn btn-primary" id="aucArenaSubmit">${ICO.gavel} ${t("Niêm phong & Mở kết quả đấu giá", "Seal Bid & Reveal Auction")}</button>
-            <button type="button" class="btn" id="aucArenaPrecheckBtn">${ICO.shield} ${t("Kiểm tra hợp lệ phiếu trước khi nộp", "Pre-Check Bid Validity")}</button>
+            <button type="button" class="btn btn-primary" id="aucArenaSubmit">${ICO.gavel} ${localState.arenaIsWhatIf ? t("Chạy thử What-If trên sổ lệnh này", "Run What-If on Same Book") : t("Niêm phong & Mở kết quả đấu giá", "Seal Bid & Reveal Auction")}</button>
+            <button type="button" class="btn" id="aucArenaPrecheckBtn">${ICO.shield} ${t("Kiểm tra hợp lệ phiếu", "Pre-Check Bid Validity")}</button>
+            <button type="button" class="btn btn-ghost" id="aucArenaFillNeutral">${ICO.help} ${t("Điền mức tham chiếu nháp", "Fill Reference Draft")}</button>
           </div>
         </div>
       </section>
@@ -28260,7 +28552,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       <section class="panel panel-pad auc-grade-banner ${toneMap[out.tier] || "is-neutral"}" style="margin-top:14px">
         <div class="auc-grade-head">
           <div>
-            <div class="kicker">${t(`Kết quả Vòng ${round.id}`, `Round ${round.id} Outcome`)}</div>
+            <div class="kicker">${t(`Kết quả Vòng ${round.id}`, `Round ${round.id} Outcome`)}${out.isWhatIf ? ` · ${t("Lượt thử What-If (không tính kỷ lục)", "What-If Replay (unranked)")}` : ""}</div>
             <h3 class="auc-h3">${esc(isEn() ? out.headlineEn : out.headlineVi)}</h3>
           </div>
           <div class="auc-outcome-badge mono">
@@ -28273,7 +28565,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         </div>
         <p class="small" style="margin-top:8px;line-height:1.65">${esc(isEn() ? out.coachEn : out.coachVi)}</p>
         <div class="auc-action-row" style="margin-top:12px">
-          <button type="button" class="btn" id="aucArenaRetryBtn">${ICO.rotate} ${t("Chơi lại vòng này (Đối thủ mới)", "Replay Round (New Peers)")}</button>
+          <button type="button" class="btn" id="aucArenaWhatIfBtn">${ICO.calc} ${t("Thử giá khác (Cùng sổ lệnh)", "What-If Replay (Same Book)")}</button>
+          <button type="button" class="btn" id="aucArenaRetryBtn">${ICO.shuffle} ${t("Đấu vòng mới (Đổi đối thủ)", "New Blind Round")}</button>
           ${nextRound ? `<button type="button" class="btn btn-primary" id="aucArenaNextBtn">${t(`Sang Vòng ${nextRound.id}`, `Next: Round ${nextRound.id}`)} ${ICO.arrowR}</button>` : ""}
         </div>
       </section>
@@ -28290,14 +28583,89 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   /* ==========================================================================
-     10. TAB 3: 60-SECOND RULE RADAR & 10-QUESTION TRAP SPEED DRILL
+     10. TAB 3: 10s LIVE CLASS PRE-FLIGHT + 60s RULE RADAR + 10-Q TRAP DRILL
      ========================================================================== */
+  function renderPreflightOutput() {
+    const pf = localState.preflight;
+    const reserve = Math.max(1, parseNumInput(pf.reserve) || 0);
+    const tick = Math.max(1, parseNumInput(pf.tick) || 100);
+    const lot = Math.max(1, parseNumInput(pf.lot) || 100);
+    const reg = Math.max(1, parseNumInput(pf.registered) || 0);
+    const bidP = parseNumInput(pf.bidPrice);
+    const bidQ = parseNumInput(pf.bidQty);
+
+    const check = runAuctionEngine(
+      { offered: Math.max(reg * 10, 1000000), reserve, tick, minLot: lot, lotStep: lot, depositPct: 10, maxPriceLevels: 2 },
+      [{ investor: "You", price: bidP, qty: bidQ, registeredQty: reg }]
+    );
+    const r = check.rows[0];
+    const dep = Math.round(0.1 * reserve * reg);
+    const gross = r && r.valid ? r.price * r.qty : 0;
+    const net = Math.max(0, gross - dep);
+    const isRoundNumber = r && r.valid && tick <= 500 && (r.price % (tick * 10) === 0);
+
+    if (!r || !r.valid) {
+      return `
+        <div class="auc-callout auc-callout-err" style="margin-top:12px">
+          <div class="auc-callout-title">${ICO.alert} ${t("CẢNH BÁO: PHIẾU KHÔNG HỢP LỆ — SẼ MẤT CỌC 10%!", "WARNING: INVALID BID — 10% DEPOSIT FORFEIT!")}</div>
+          <div class="small" style="line-height:1.6">
+            <div>${esc(r ? (isEn() ? r.reasonsEn.join(" · ") : r.reasonsVi.join(" · ")) : t("Vui lòng nhập đầy đủ giá & khối lượng.", "Enter valid price and quantity."))}</div>
+            <div style="margin-top:4px">${t("Tiền cọc 10% gặp rủi ro tịch thu:", "10% deposit at risk:")} <b class="mono">${fmtExactVnd(dep)}</b></div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="auc-callout auc-callout-ok" style="margin-top:12px">
+        <div class="auc-callout-title">${ICO.check} ${t("PHIẾU HỢP LỆ 100% — AN TOÀN TIỀN CỌC!", "100% VALID BID — DEPOSIT SAFE!")}</div>
+        <div class="small" style="line-height:1.65">
+          <div>${t("Tiền cọc 10% (theo giá khởi điểm):", "10% Deposit (at reserve):")} <b class="mono">${fmtExactVnd(dep)}</b> · ${t("Tổng tiền nếu trúng trọn:", "Gross if 100% filled:")} <b class="mono">${fmtExactVnd(gross)}</b> · ${t("Nộp thêm sau cọc:", "Net due:")} <b class="mono">${fmtExactVnd(net)}</b></div>
+          ${isRoundNumber ? `<div style="margin-top:5px;color:var(--warn-ink);font-weight:600">${ICO.spark} ${t(`Mẹo chống trùng giá: ${fmtExactVnd(r.price)} là mốc số tròn nhiều bạn dễ đặt giống nhau — cân nhắc nhích +1 bước giá lên ${fmtExactVnd(r.price + tick)} để nhảy trước nhóm chia tỷ lệ!`, `Anti-tie tip: ${fmtExactVnd(r.price)} is a round number prone to ties — consider +1 tick (${fmtExactVnd(r.price + tick)}) to jump ahead of pro-rata clusters!`)}</div>` : ""}
+        </div>
+      </div>`;
+  }
+
   function renderRadarTab() {
     const answeredCount = Object.keys(localState.drillPicked).length;
     const correctCount = TRAP_QUESTIONS.reduce((s, q) => s + (localState.drillPicked[q.id] === q.ans ? 1 : 0), 0);
     const allDone = answeredCount === TRAP_QUESTIONS.length;
+    const pf = localState.preflight;
 
     return `
+      <section class="panel panel-pad" style="margin-bottom:14px">
+        <div class="kicker">${t("Dùng trực tiếp ngay trên lớp · 10 giây trước khi niêm phong phiếu", "Live In-Class Utility · 10-Second Bid Form Pre-Flight")}</div>
+        <h2 class="auc-h2">${t("Kiểm tra nhanh Phiếu đặt giá & Cảnh báo số tròn", "Instant Bid Validator & +1 Tick Anti-Tie Radar")}</h2>
+        <p class="small muted" style="margin-top:3px">${t("Nhập nhanh thông số thầy công bố và mức giá bạn định ghi lên phiếu giấy để kiểm tra 100% không dính lỗi bước giá/bội lô/vượt đăng ký.", "Enter the lecturer's live rules and your planned bid to verify 0% chance of invalidation & check round-number tie risk.")}</p>
+
+        <div class="auc-cfg-grid" style="margin-top:10px">
+          <div class="auc-field">
+            <label for="pfReserve">${t("Giá khởi điểm (đ)", "Reserve Price")}</label>
+            <input type="text" inputmode="numeric" id="pfReserve" class="inp mono" value="${esc(pf.reserve)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfTick">${t("Bước giá (đ)", "Tick Size")}</label>
+            <input type="text" inputmode="numeric" id="pfTick" class="inp mono" value="${esc(pf.tick)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfLot">${t("Bội số lô (CP)", "Lot Multiple")}</label>
+            <input type="text" inputmode="numeric" id="pfLot" class="inp mono" value="${esc(pf.lot)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfReg">${t("KL đã đăng ký (CP)", "Registered Qty")}</label>
+            <input type="text" inputmode="numeric" id="pfReg" class="inp mono" value="${esc(pf.registered)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfBidP">${t("Giá bạn định đặt (đ)", "Your Planned Price")}</label>
+            <input type="text" inputmode="numeric" id="pfBidP" class="inp mono" value="${esc(pf.bidPrice)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfBidQ">${t("KL bạn định đặt (CP)", "Your Planned Qty")}</label>
+            <input type="text" inputmode="numeric" id="pfBidQ" class="inp mono" value="${esc(pf.bidQty)}">
+          </div>
+        </div>
+        <div id="aucPreflightOut">${renderPreflightOutput()}</div>
+      </section>
+
       <section class="panel panel-pad">
         <div class="kicker">${t("Tờ cứu hộ 60 giây trước giờ thực hành · Slide 38–57", "60-Second Pre-Class Cheat Sheet · Slides 38–57")}</div>
         <h2 class="auc-h2">${t("Quy trình 5 bước & Toàn bộ Bẫy quy định Đấu giá", "5-Step Sequence & Complete Auction Regulation Traps")}</h2>
@@ -28463,8 +28831,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
             <div class="kicker">${t("CHƯƠNG 02 · SLIDE 38–57 · THỰC HÀNH ĐẤU GIÁ CỔ PHẦN", "CHAPTER 02 · SLIDES 38–57 · SHARE ISSUANCE AUCTION")}</div>
             <h1 class="h1">${t("Phòng Thực hành Đấu giá Cổ phiếu", "Share Issuance Auction Studio")}</h1>
             <p class="lead">${t(
-              "Tự luyện sổ lệnh chuẩn Slide 52–57, kiểm tra chéo bài tập tức thì, thực chiến đấu trường 4 vòng săn 2+/1+ và rà soát 10 bẫy quy định trước giờ học.",
-              "Practice Slide 52–57 order books step-by-step, cross-check allocations live, train 2+/1+ bidding tactics across 4 arena rounds, and drill 10 regulation traps."
+              "Tự luyện sổ lệnh chuẩn Slide 52–57, kiểm tra chéo bài tập tức thì, thực chiến đấu trường 4 vòng săn 2+/1+ và kiểm tra phiếu 10 giây trước khi nộp.",
+              "Practice Slide 52–57 order books step-by-step, cross-check allocations live, train 2+/1+ bidding tactics across 4 rounds, and pre-check bids in 10 seconds."
             )}</p>
           </div>
           <div class="auc-header-stats">
@@ -28483,10 +28851,10 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           </div>
         </div>
 
-        <div class="uline-tabs" id="aucMainTabs" role="tablist">
-          <button type="button" class="uline-tab ${localState.tab === "workbench" ? "active" : ""}" data-auctab="workbench">${ICO.calc} <span>${t("Xưởng giải & Tự luyện Sổ lệnh", "Allocation Workbench")}</span></button>
-          <button type="button" class="uline-tab ${localState.tab === "arena" ? "active" : ""}" data-auctab="arena">${ICO.trophy} <span>${t("Đấu trường 4 vòng ăn 2+ / 1+", "4-Round Auction Arena")}</span></button>
-          <button type="button" class="uline-tab ${localState.tab === "radar" ? "active" : ""}" data-auctab="radar">${ICO.shield} <span>${t("Tờ cứu hộ 60s & 10 Câu bẫy", "60s Rule Radar & Drill")}</span></button>
+        <div class="uline-tabs auc-main-tabs" id="aucMainTabs" role="tablist">
+          <button type="button" class="uline-tab ${localState.tab === "workbench" ? "active" : ""}" data-auctab="workbench">${ICO.calc} <span>${t("Xưởng Sổ lệnh", "Order-Book Lab")}</span></button>
+          <button type="button" class="uline-tab ${localState.tab === "arena" ? "active" : ""}" data-auctab="arena">${ICO.trophy} <span>${t("Đấu trường 2+/1+", "2+/1+ Arena")}</span></button>
+          <button type="button" class="uline-tab ${localState.tab === "radar" ? "active" : ""}" data-auctab="radar">${ICO.shield} <span>${t("Cứu hộ & 10 Bẫy", "60s Radar & Drill")}</span></button>
         </div>
 
         <div class="auc-body" id="aucTabBody">
@@ -28503,7 +28871,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     }
 
     function bindEvents() {
-      // Main tabs
       container.querySelectorAll("[data-auctab]").forEach((btn) => {
         btn.onclick = () => {
           if (localState.tab === btn.dataset.auctab) return;
@@ -28513,7 +28880,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         };
       });
 
-      // Tab 1: Workbench mode toggle
       container.querySelectorAll("[data-wbmode]").forEach((btn) => {
         btn.onclick = () => {
           if (localState.wbMode === btn.dataset.wbmode) return;
@@ -28523,7 +28889,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         };
       });
 
-      // Worksheet presets & random generator
       container.querySelectorAll("[data-auc-preset]").forEach((btn) => {
         btn.onclick = () => {
           const found = PRESETS.find((p) => p.id === btn.dataset.aucPreset);
@@ -28555,7 +28920,38 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         };
       }
 
-      // Worksheet inputs
+      const refreshWsTally = () => {
+        const el = container.querySelector("#aucWsTally");
+        if (el) el.innerHTML = renderWsTallyHtml(localState.activeProblem);
+      };
+
+      const sortWsBtn = container.querySelector("#aucWsSortBtn");
+      if (sortWsBtn) {
+        sortWsBtn.onclick = () => {
+          sfx.tap();
+          localState.wsSortDesc = !localState.wsSortDesc;
+          repaint();
+        };
+      }
+
+      const fillZeroBtn = container.querySelector("#aucWsFillZeroBtn");
+      if (fillZeroBtn) {
+        fillZeroBtn.onclick = () => {
+          sfx.tap();
+          let filled = 0;
+          localState.activeProblem.bids.forEach((b) => {
+            const inp = localState.wsInputs[b.id] || { invalid: false, qty: "" };
+            if (!inp.invalid && String(inp.qty || "").trim() === "") {
+              inp.qty = "0";
+              localState.wsInputs[b.id] = inp;
+              filled++;
+            }
+          });
+          repaint();
+          toast(filled ? t(`Đã điền 0 cho ${filled} ô còn trống.`, `Filled ${filled} empty cells with 0.`) : t("Không còn ô nào trống.", "No empty cells left."));
+        };
+      }
+
       container.querySelectorAll("[data-ws-inv]").forEach((chk) => {
         chk.onchange = () => {
           sfx.tap();
@@ -28568,8 +28964,9 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           if (qtyEl) {
             qtyEl.disabled = chk.checked;
             qtyEl.value = chk.checked ? "0" : localState.wsInputs[id].qty;
-            qtyEl.placeholder = chk.checked ? t("Phiếu bị loại", "Rejected") : t("Nhập KL trúng...", "Enter shares...");
+            qtyEl.placeholder = chk.checked ? t("Phiếu bị loại", "Rejected") : t("Nhập KL (hoặc 0)...", "Shares (or 0)...");
           }
+          refreshWsTally();
         };
       });
 
@@ -28578,6 +28975,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           const id = inp.dataset.wsQty;
           if (!localState.wsInputs[id]) localState.wsInputs[id] = { invalid: false, qty: "" };
           localState.wsInputs[id].qty = inp.value;
+          refreshWsTally();
         };
       });
 
@@ -28630,7 +29028,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         };
       }
 
-      // Live Solver bindings (update live output in-place without stealing focus!)
+      // Live Solver bindings
       const refreshSolverOut = () => {
         const outEl = container.querySelector("#aucSolverOut");
         if (!outEl) return;
@@ -28715,21 +29113,28 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
           const parsed = [];
           lines.forEach((line, idx) => {
-            const cols = line.split(/[\t;|]+|\s{2,}|\s+/).filter(Boolean);
+            // Strip standalone trailing units like "CP" or "VND"
+            const cleanLine = line.replace(/\b(vnđ|vnd|cp|shares)\b/gi, " ").trim();
+            const cols = cleanLine.split(/[\t;|]+|\s{2,}|\s+/).filter(Boolean);
             if (cols.length >= 3) {
+              const pNum = parseNumInput(cols[1]);
+              const qNum = parseNumInput(cols[2]);
+              const rNum = cols[3] ? parseNumInput(cols[3]) : NaN;
               parsed.push({
                 id: "s" + (localState.solverNextId++),
                 investor: cols[0],
-                price: String(parseNumInput(cols[1]) || cols[1]),
-                qty: String(parseNumInput(cols[2]) || cols[2]),
-                registeredQty: cols[3] ? String(parseNumInput(cols[3]) || cols[3]) : ""
+                price: Number.isFinite(pNum) ? String(pNum) : cols[1],
+                qty: Number.isFinite(qNum) ? String(qNum) : cols[2],
+                registeredQty: Number.isFinite(rNum) ? String(rNum) : ""
               });
             } else if (cols.length === 2) {
+              const pNum = parseNumInput(cols[0]);
+              const qNum = parseNumInput(cols[1]);
               parsed.push({
                 id: "s" + (localState.solverNextId++),
                 investor: `NĐT ${idx + 1}`,
-                price: String(parseNumInput(cols[0]) || cols[0]),
-                qty: String(parseNumInput(cols[1]) || cols[1]),
+                price: Number.isFinite(pNum) ? String(pNum) : cols[0],
+                qty: Number.isFinite(qNum) ? String(qNum) : cols[1],
                 registeredQty: ""
               });
             }
@@ -28798,9 +29203,25 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       if (arReshuffle) {
         arReshuffle.onclick = () => {
           sfx.flip();
-          loadArenaRound(localState.arenaRoundId, true);
+          loadArenaRound(localState.arenaRoundId, false);
           repaint();
-          toast(t("Đã tạo nhóm đối thủ mới với hành vi đặt giá khác!", "Generated a fresh opponent group!"));
+          toast(t("Đã mở phòng đấu giá mới với tâm lý cầu & đối thủ mới!", "Opened a fresh auction room with new demand mood & peers!"));
+        };
+      }
+
+      const arFillNeutral = container.querySelector("#aucArenaFillNeutral");
+      if (arFillNeutral) {
+        arFillNeutral.onclick = () => {
+          const round = ARENA_ROUNDS.find((r) => r.id === localState.arenaRoundId) || ARENA_ROUNDS[0];
+          sfx.tap();
+          localState.arenaP1 = String(round.neutralHint.p1);
+          localState.arenaQ1 = String(round.neutralHint.q1);
+          if (round.allowSplit && localState.arenaUseSplit) {
+            localState.arenaP2 = String(round.neutralHint.p2 || "");
+            localState.arenaQ2 = String(round.neutralHint.q2 || "");
+          }
+          localState.arenaPrecheck = null;
+          repaint();
         };
       }
 
@@ -28853,7 +29274,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       if (arSubmit) {
         arSubmit.onclick = () => {
           const round = ARENA_ROUNDS.find((r) => r.id === localState.arenaRoundId) || ARENA_ROUNDS[0];
-          const resObj = evaluateArenaSubmission(round);
+          const resObj = evaluateArenaSubmission(round, localState.arenaIsWhatIf);
           localState.arenaResult = resObj;
           localState.arenaPrecheck = null;
           if (resObj.tier === "2plus" || resObj.tier === "1plus") {
@@ -28868,11 +29289,24 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         };
       }
 
+      const arWhatIf = container.querySelector("#aucArenaWhatIfBtn");
+      if (arWhatIf) {
+        arWhatIf.onclick = () => {
+          sfx.tap();
+          localState.arenaIsWhatIf = true;
+          localState.arenaPrecheck = null;
+          repaint();
+          const p1El = container.querySelector("#aucArenaP1");
+          if (p1El) { p1El.focus(); p1El.select(); }
+          toast(t("Chế độ What-If: giữ nguyên sổ lệnh đối thủ — hãy sửa giá để thử kịch bản khác!", "What-If mode: peers locked — adjust your bid to test another price!"));
+        };
+      }
+
       const arRetry = container.querySelector("#aucArenaRetryBtn");
       if (arRetry) {
         arRetry.onclick = () => {
           sfx.flip();
-          loadArenaRound(localState.arenaRoundId, true);
+          loadArenaRound(localState.arenaRoundId, false);
           repaint();
         };
       }
@@ -28885,6 +29319,23 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           repaint();
         };
       }
+
+      // Tab 3: 10s Pre-Flight live updater (no repaint, keeps focus!)
+      const bindPf = (id, key) => {
+        const el = container.querySelector(id);
+        if (!el) return;
+        el.oninput = () => {
+          localState.preflight[key] = el.value;
+          const out = container.querySelector("#aucPreflightOut");
+          if (out) out.innerHTML = renderPreflightOutput();
+        };
+      };
+      bindPf("#pfReserve", "reserve");
+      bindPf("#pfTick", "tick");
+      bindPf("#pfLot", "lot");
+      bindPf("#pfReg", "registered");
+      bindPf("#pfBidP", "bidPrice");
+      bindPf("#pfBidQ", "bidQty");
 
       // Tab 3: Rule Radar 10-question drill
       container.querySelectorAll("[data-drill-q]").forEach((btn) => {
