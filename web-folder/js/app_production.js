@@ -1766,7 +1766,7 @@
     // Pause cleanly if a modal/drawer is open, text is selected, or during active timed exam (unless pinned manually)
     const sel = window.getSelection && window.getSelection();
     const hasTextSel = !!(($("#selPopover") && $("#selPopover").classList.contains("show")) || (sel && !sel.isCollapsed && String(sel).trim().length > 1));
-    const blocked = hasOpenOverlay() || hasTextSel || (state.view === "examRun" && !autoScrollPinned);
+    const blocked = hasOpenOverlay() || hasTextSel || ((state.view === "examRun" || state.view === "auction") && !autoScrollPinned);
     if (hasOpenOverlay()) autoScrollVel = 0;
     const targetSpeed = (blocked || autoScrollSoftHold) ? 0 : (AUTO_SPEEDS[autoScrollSpeedIdx] || AUTO_SPEEDS[1]).px;
     // Smooth viscous velocity ramp (accelerates & decelerates like silk, zero sudden jerk!)
@@ -2166,7 +2166,9 @@
       document.body.classList.contains("mob-exam-sheet-open") ||
       (!!$("#cmdOverlay") && !$("#cmdOverlay").classList.contains("hidden")) ||
       (!!$("#lightboxOverlay") && !$("#lightboxOverlay").classList.contains("hidden")) ||
-      (!!$("#confirmOverlay") && !$("#confirmOverlay").classList.contains("hidden"))
+      (!!$("#confirmOverlay") && !$("#confirmOverlay").classList.contains("hidden")) ||
+      !!document.getElementById("aucTourLayer") ||
+      !!document.getElementById("aucManualOverlay")
     );
   }
 
@@ -2257,10 +2259,10 @@
     stopWheelInertia();
     window.scrollTo(0, 0);
     invalidateScrollMetrics();
-    if (autoScrollActive) {
+    if (autoScrollActive || autoScrollBootTimer) {
       autoScrollPos = 0;
       autoScrollVel = 0;
-      if (view === "examRun" && !autoScrollPinned) stopAutoScroll(false);
+      if ((view === "examRun" || view === "auction") && !autoScrollPinned) stopAutoScroll(false);
     }
   }
 
@@ -8101,11 +8103,11 @@
     }
     // Start gentle initial ambient auto-scroll on entry (unless reduced-motion or manually paused in session)
     const userPausedSession = (() => { try { return sessionStorage.getItem("ibc_autoscroll_off") === "1"; } catch (e) { return false; } })();
-    if (!reduceMotionMedia.matches && !userPausedSession && state.view !== "examRun") {
+    if (!reduceMotionMedia.matches && !userPausedSession && state.view !== "examRun" && state.view !== "auction") {
       syncAutoScrollButtons();
       autoScrollBootTimer = setTimeout(() => {
         const hasSel = ($("#selPopover") && $("#selPopover").classList.contains("show")) || (window.getSelection && !window.getSelection().isCollapsed);
-        if (!userPausedSession && state.view !== "examRun" && !hasOpenOverlay() && !hasSel) {
+        if (!userPausedSession && state.view !== "examRun" && state.view !== "auction" && !hasOpenOverlay() && !hasSel) {
           startAutoScroll(false);
         }
       }, 950);
