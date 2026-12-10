@@ -3,7 +3,7 @@
    Offline-First Architecture: Fresh-Reload App Shell + Guaranteed Batched
    Warm-Cache of all 62 Course Data Modules (1,024 MCQs, 204 Essays, 8 Cases)
    ========================================================================== */
-const CACHE_NAME = 'baf736-hub-pwa-v22';
+const CACHE_NAME = 'baf736-hub-pwa-v23';
 
 const SHELL_ASSETS = [
   '/',
@@ -14,13 +14,14 @@ const SHELL_ASSETS = [
   '/web-folder/img/hub-shield.svg',
   '/web-folder/img/hub-shield-white.svg',
   '/web-folder/img/hub-logo-full.svg',
+  '/web-folder/img/hub-logo-white.svg',
   '/web-folder/img/pwa-192.png',
   '/web-folder/img/pwa-512.png',
   '/web-folder/img/pwa-maskable-192.png',
   '/web-folder/img/pwa-maskable-512.png',
   '/web-folder/img/apple-touch-icon.png',
-  '/web-folder/img/pwa-shot-desktop.png',
-  '/web-folder/img/pwa-shot-mobile.png'
+  '/web-folder/img/pwa-screen-desktop.png',
+  '/web-folder/img/pwa-screen-mobile.png'
 ];
 
 const DATA_ASSETS = [
