@@ -2621,6 +2621,7 @@
   }
 
   function openUserManual() {
+    const prevFocus = document.activeElement;
     cleanupOverlays();
     localState.manualOpen = true;
     document.body.classList.add("auc-modal-lock");
@@ -2634,6 +2635,7 @@
 
     activeManualEl.innerHTML = `
       <div class="auc-manual-dialog">
+        <div class="auc-manual-handle" aria-hidden="true"><span></span></div>
         <div class="auc-manual-head">
           <div>
             <div class="kicker">${t("Sổ tay hướng dẫn sử dụng", "User Manual")}</div>
@@ -2642,82 +2644,125 @@
           <button type="button" class="btn btn-sm btn-ghost btn-icon" id="aucManualCloseBtn" aria-label="${t("Đóng sổ tay", "Close manual")}">${ICO.x}</button>
         </div>
 
-        <div class="auc-manual-body">
+        <nav class="auc-manual-nav" aria-label="${t("Mục lục sổ tay", "Manual sections")}">
+          <button type="button" class="auc-manual-pill active" data-manual-sec="aucManSec1">${t("1. Mục đích", "1. Purpose")}</button>
+          <button type="button" class="auc-manual-pill" data-manual-sec="aucManSec2">${t("2. Luật 2+/1+", "2. 2+/1+ Rules")}</button>
+          <button type="button" class="auc-manual-pill" data-manual-sec="aucManSec3">${t("3. Công cụ (3 bước)", "3. 3-Step Tools")}</button>
+          <button type="button" class="auc-manual-pill" data-manual-sec="aucManSec4">${t("4. Lộ trình 20p", "4. 20-Min Plan")}</button>
+          <button type="button" class="auc-manual-pill" data-manual-sec="aucManSec5">${t("5. Mẹo nhanh", "5. Quick Tips")}</button>
+        </nav>
+
+        <div class="auc-manual-body" id="aucManualBody">
           <div class="auc-manual-hero">
-            <div class="small" style="line-height:1.55">${t(
+            <div class="small auc-manual-hero-txt">${t(
               "Muốn được dẫn đi xem trực tiếp từng nút bấm trên màn hình? Khởi chạy Tour hướng dẫn tương tác 6 bước ngay.",
               "Want a live walkthrough pointing to every control on screen? Start the 6-step interactive spotlight tour."
             )}</div>
             <button type="button" class="btn btn-sm btn-primary" id="aucManualLaunchTour">${ICO.compass} ${t("Chạy Tour tương tác (6 bước)", "Start Interactive Tour (6 Steps)")}</button>
           </div>
 
-          <section class="auc-manual-sec">
+          <section class="auc-manual-sec" id="aucManSec1">
             <h3>${t("1. Phòng này dùng để làm gì?", "1. What Is This Studio For?")}</h3>
             <div class="auc-manual-grid">
               <div class="auc-manual-card">
                 <b>${t("Trước buổi học (20 phút)", "Before Class (20 min)")}</b>
-                <p class="small muted">${t("Nắm trọn quy chế đấu giá Slide 38–57, giải thuần thục bài tập sổ lệnh và tập đặt giá kín để săn điểm cộng 2+ / 1+.", "Master Slide 38–57 rules, practice allocation order books, and build 2+/1+ bidding intuition.")}</p>
+                <p class="small muted">${t("Nắm trọn quy chế đấu giá Slide 38–57, giải thuần thục bài tập sổ lệnh và tập đặt giá kín để sẵn sàng săn điểm cộng 2+ / 1+.", "Master Slide 38–57 rules, practice allocation order books, and build 2+/1+ bidding intuition.")}</p>
               </div>
               <div class="auc-manual-card">
                 <b>${t("Ngay trong giờ thực hành", "Live in Class")}</b>
-                <p class="small muted">${t("Mở mục Kiểm tra phiếu (Bước 1) trong 10 giây trước khi nộp phiếu giấy để tránh tuyệt đối lỗi sai bước giá hay bội lô gây mất cọc.", "Use the Live Bid Validator (Step 1) before sealing your bid form to guarantee 0% chance of deposit forfeiture.")}</p>
+                <p class="small muted">${t("Mở nhanh công cụ Kiểm tra hợp lệ phiếu (Bước 1) trong 10 giây trước khi nộp phiếu giấy để tránh tuyệt đối lỗi sai bước giá hay bội lô gây mất cọc 10%.", "Use the Live Bid Validator (Step 1) in 10 seconds before sealing your bid form to guarantee 0% deposit forfeiture.")}</p>
               </div>
               <div class="auc-manual-card">
-                <b>${t("Khi tự làm bài tập", "Homework & Exam Prep")}</b>
-                <p class="small muted">${t("Mở Tính sổ lệnh (Bước 2), nhập hoặc dán sổ lệnh bất kỳ để đối chiếu kết quả chia tỷ lệ, cổ phần lẻ và giá bình quân.", "Use Order-Book Calc (Step 2) to verify pro-rata allocations, odd-lot rules, deposits, and weighted average price.")}</p>
+                <b>${t("Khi tự làm bài tập & ôn thi", "Homework & Exam Prep")}</b>
+                <p class="small muted">${t("Mở Tính sổ lệnh (Bước 2), nhập hoặc dán sổ lệnh bất kỳ để đối chiếu kết quả phân bổ, chia tỷ lệ, cổ phần lẻ và giá bình quân.", "Use Order-Book Calc (Step 2) to verify allocations, pro-rata splits, odd-lot shares, deposits, and weighted average.")}</p>
               </div>
             </div>
           </section>
 
-          <section class="auc-manual-sec">
-            <h3>${t("2. Giải thích 3 bước & từng công cụ", "2. The 3 Steps Explained")}</h3>
+          <section class="auc-manual-sec" id="aucManSec2">
+            <h3>${t("2. Hiểu nhanh luật ăn điểm 2+ / 1+ & Tiền cọc 10%", "2. Scoring Rules (2+ / 1+) & 10% Deposit")}</h3>
+            <div class="auc-manual-outcomes">
+              <div class="auc-outcome-row">
+                <span class="tag tag-ok mono">2+</span>
+                <div class="small"><b>${t("Trúng đúng giá thấp nhất", "Lowest winning price")}</b> — ${t("Mua được cổ phần tại đúng mức cắt biên thấp nhất của phiên.", "Filled right at the auction's lowest winning cutoff price.")}</div>
+              </div>
+              <div class="auc-outcome-row">
+                <span class="tag tag-ok mono">1+</span>
+                <div class="small"><b>${t("Trúng thấp hơn giá bình quân", "Below weighted average")}</b> — ${t("Giá đặt trúng thấp hơn giá đấu giá thành công bình quân (Tổng thu / Tổng CP trúng).", "Winning bid is below the weighted average successful price (Total proceeds / Total shares filled).")}</div>
+              </div>
+              <div class="auc-outcome-row">
+                <span class="tag tag-warn">${t("Mua đắt", "Overpaid")}</span>
+                <div class="small"><b>${t("Trúng cao hơn giá bình quân", "Above weighted average")}</b> — ${t("Vẫn trúng cổ phần nhưng trả đúng mức giá đặt cao của mình (Winner's Curse).", "Still receives shares, but pays own high bid price above the room average (Winner's Curse).")}</div>
+              </div>
+              <div class="auc-outcome-row">
+                <span class="tag">${t("Hoàn cọc", "Refund")}</span>
+                <div class="small"><b>${t("Không trúng giá · Hoàn cọc 100%", "Unfilled · 100% Refund")}</b> — ${t("Phiếu hợp lệ nhưng đặt thấp hơn giá cắt biên; không bị phạt, nhận lại toàn bộ tiền cọc.", "Valid bid placed below the cutoff; zero penalty and full deposit refund.")}</div>
+              </div>
+              <div class="auc-outcome-row">
+                <span class="tag tag-err">${t("Mất cọc 10%", "Forfeit 10%")}</span>
+                <div class="small"><b>${t("Phiếu không hợp lệ · Bị loại", "Invalid bid · Rejected")}</b> — ${t("Thấp hơn giá khởi điểm, sai bước giá, sai bội lô, vượt KL đăng ký hoặc bỏ trống → tịch thu cọc (10% × Giá khởi điểm × KL đăng ký).", "Below reserve, off-tick, wrong lot multiple, above registered qty, or blank → forfeits 10% × Reserve × Registered Qty.")}</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="auc-manual-sec" id="aucManSec3">
+            <h3>${t("3. Giải thích 3 bước & từng công cụ", "3. The 3 Steps & Built-In Tools")}</h3>
             <div class="auc-manual-steps">
               <div class="auc-manual-row">
                 <span class="auc-roadmap-num mono">01</span>
                 <div style="flex:1;min-width:0">
-                  <b>${t("Bước 1 · Nắm luật & Kiểm phiếu", "Step 1 · Rules & Live Validator")}</b>
-                  <p class="small muted">${t("Gồm 3 phần: (a) 5 bước phân bổ & 6 điều kiện hợp lệ / 8 lỗi mất cọc; (b) Máy kiểm tra nhanh phiếu đặt giá có cảnh báo số tròn +1 bước giá; (c) 10 câu trắc nghiệm bẫy quy định kèm đáp án giải thích.", "Includes: (a) 5-step rules & 6 valid / 8 forfeit checks; (b) Live Bid Validator with +1 tick anti-tie alert; (c) 10 regulation trap questions.")}</p>
+                  <b>${t("Bước 1 · Nắm luật & Kiểm tra phiếu", "Step 1 · Rules & Live Bid Validator")}</b>
+                  <p class="small muted">${t("Gồm 3 phần nối tiếp: (a) 5 bước phân bổ Slide 51, 6 điều kiện hợp lệ, 8 lỗi mất cọc & 6 lưu ý trọng tâm; (b) Công cụ Kiểm tra hợp lệ phiếu trước khi nộp (tự tính cọc 10%, tiền nộp thêm, cảnh báo số tròn +1 bước giá) và 4 điểm cần xác nhận đầu giờ; (c) 10 câu trắc nghiệm bẫy quy định có đáp án giải thích.", "Includes 3 sections: (a) Slide 51's 5 steps, 6 valid checks, 8 forfeit traps & 6 key rules; (b) Live Bid Validator (10% deposit, net cash due, +1 tick anti-tie alert) plus 4 pre-class clarifications; (c) 10 regulation trap questions with explanations.")}</p>
+                  <div class="auc-manual-row-actions">
+                    <button type="button" class="btn btn-sm" data-manual-jump="radar">${t("Mở Bước 1", "Open Step 1")}</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-manual-jump="radar" data-manual-anchor="#aucPreflightCard">${t("Mở Kiểm tra phiếu", "Open Bid Validator")}</button>
+                  </div>
                 </div>
-                <button type="button" class="btn btn-sm" data-manual-jump="radar">${t("Mở Bước 1", "Open Step 1")}</button>
               </div>
 
               <div class="auc-manual-row">
                 <span class="auc-roadmap-num mono">02</span>
                 <div style="flex:1;min-width:0">
                   <b>${t("Bước 2 · Xưởng Sổ lệnh (2 chế độ)", "Step 2 · Order-Book Lab (2 Modes)")}</b>
-                  <p class="small muted">${t("<b>Tự luyện Slide 54:</b> Có sẵn 4 bài kinh điển (Slide 52–56, Slide 57, BlueStar, Bài lớp 1.200 CP) + nút Sinh đề mới. Tích phiếu loại, bấm Xếp giá giảm dần, điền KL trúng rồi bấm Chấm bài.", "<b>Worksheet:</b> 4 canonical problems + random generator with step-by-step grading and scratchpad sort.")}</p>
-                  <p class="small muted" style="margin-top:4px">${t("<b>Tính sổ lệnh:</b> Nhập hoặc dán sổ lệnh bất kỳ, hệ thống tự giải tức thì bảng phân bổ, tiền cọc và đồ thị Cung – Cầu.", "<b>Order-Book Calc:</b> Edit or bulk-paste any order book for instant settlement and supply-demand chart.")}</p>
+                  <p class="small muted">${t("<b>Tự luyện Slide 54:</b> Có sẵn 4 bài kinh điển (Slide 52–56, Slide 57, BlueStar IPO, Bài lớp 1.200 CP) + nút Sinh đề mới. Tích ô Loại cho phiếu vi phạm, bấm Xếp giá giảm dần, điền KL trúng (theo dõi tổng đã điền trực tiếp), bấm Điền 0 ô trống rồi Chấm bài.", "<b>Worksheet:</b> 4 canonical problems (Slide 52–56, Slide 57, BlueStar IPO, Drill 1,200) + New Random. Flag invalid bids, click Sort High→Low, enter allocations with live tally, Fill Empty = 0, and Grade.")}</p>
+                  <p class="small muted" style="margin-top:4px">${t("<b>Tính sổ lệnh:</b> Chỉnh tự do 6 tham số phiên, nhập từng dòng hoặc bấm Dán nhiều dòng — hệ thống giải tức thì 5 bước, bảng tiền cọc và đồ thị Cung – Cầu.", "<b>Order-Book Calc:</b> Edit all 6 parameters, add rows or use Bulk Paste — outputs instant 5-step settlement, deposits, and supply-demand chart.")}</p>
+                  <div class="auc-manual-row-actions">
+                    <button type="button" class="btn btn-sm" data-manual-jump="workbench" data-manual-mode="worksheet">${t("Tự luyện Slide 54", "Open Worksheet")}</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-manual-jump="workbench" data-manual-mode="solver">${t("Mở Tính sổ lệnh", "Open Calculator")}</button>
+                  </div>
                 </div>
-                <button type="button" class="btn btn-sm" data-manual-jump="workbench">${t("Mở Bước 2", "Open Step 2")}</button>
               </div>
 
               <div class="auc-manual-row">
                 <span class="auc-roadmap-num mono">03</span>
                 <div style="flex:1;min-width:0">
-                  <b>${t("Bước 3 · Đấu trường 4 vòng săn 2+ / 1+", "Step 3 · 4-Round 2+ / 1+ Arena")}</b>
-                  <p class="small muted">${t("Giả lập 4 vòng đấu kín với 10 đối thủ ảo và mức cầu thay đổi theo từng phiên. Sau khi nộp phiếu, xem toàn bộ sổ lệnh đối thủ và bấm \"Thử lại trên cùng sổ lệnh\" để thử điều chỉnh giá rút kinh nghiệm.", "4 progressive sealed-bid rounds with dynamic demand moods. Review the revealed book and use \"Replay Same Book\" to test alternative prices.")}</p>
+                  <b>${t("Bước 3 · Đấu thử 4 vòng săn 2+ / 1+", "Step 3 · 4-Round 2+ / 1+ Bidding Arena")}</b>
+                  <p class="small muted">${t("Giả lập 4 vòng đấu giá kín với 10–11 đối thủ ảo (gồm cả phiếu sai bước giá/bội lô bị loại và mức cầu thay đổi theo từng phiên): cơ bản trả theo giá đặt, bước giá 500 đ / bội lô 200 CP, đám đông trùng số tròn (+1 bước giá), và đặt tối đa 2 mức giá trên 1 phiếu. Sau khi mở kết quả, bấm \"Thử lại trên cùng sổ lệnh\" để thử điều chỉnh giá rút kinh nghiệm.", "4 progressive sealed-bid rounds against 10–11 virtual peers (including invalid off-tick/wrong-lot bids and dynamic demand moods): pay-as-bid basics, 500 tick / 200 lot, round-number tie clusters (+1 tick edge), and 2 price levels on one form. After reveal, click \"Replay Same Book\" to test alternative bids.")}</p>
+                  <div class="auc-manual-row-actions">
+                    <button type="button" class="btn btn-sm" data-manual-jump="arena">${t("Mở Bước 3", "Open Step 3")}</button>
+                  </div>
                 </div>
-                <button type="button" class="btn btn-sm" data-manual-jump="arena">${t("Mở Bước 3", "Open Step 3")}</button>
               </div>
             </div>
           </section>
 
-          <section class="auc-manual-sec">
-            <h3>${t("3. Lộ trình ôn gợi ý 20 phút trước giờ học", "3. Suggested 20-Minute Pre-Class Plan")}</h3>
+          <section class="auc-manual-sec" id="aucManSec4">
+            <h3>${t("4. Lộ trình ôn gợi ý 20 phút trước giờ học", "4. Suggested 20-Minute Pre-Class Plan")}</h3>
             <ol class="auc-ask-list small">
-              <li><b>${t("Phút 1–3:", "Min 1–3:")}</b> ${t("Đọc 5 bước phân bổ & làm nhanh 10 câu bẫy ở Bước 1.", "Review the 5 steps and answer the 10 trap questions in Step 1.")}</li>
-              <li><b>${t("Phút 4–10:", "Min 4–10:")}</b> ${t("Tự giải Bài gốc Slide 52–56 và Biến thể Slide 57 ở Bước 2.", "Solve Slide 52–56 and Slide 57 in Step 2.")}</li>
-              <li><b>${t("Phút 11–18:", "Min 11–18:")}</b> ${t("Chơi trọn 4 vòng Đấu trường (Bước 3), đặc biệt Vòng 3 (mẹo +1 bước giá) và Vòng 4 (đặt 2 mức giá).", "Play all 4 Arena rounds (Step 3), focusing on Round 3 (+1 tick) and Round 4 (2 price levels).")}</li>
-              <li><b>${t("Phút 19–20:", "Min 19–20:")}</b> ${t("Xem lại 4 điểm cần xác nhận với giảng viên đầu giờ ở Bước 1.", "Check the 4 lecturer clarification points in Step 1.")}</li>
+              <li><b>${t("Phút 1–3:", "Min 1–3:")}</b> ${t("Đọc 5 bước phân bổ & làm nhanh 10 câu bẫy quy định ở Bước 1.", "Review the 5 steps and answer the 10 trap questions in Step 1.")}</li>
+              <li><b>${t("Phút 4–10:", "Min 4–10:")}</b> ${t("Tự giải Bài gốc Slide 52–56 và Biến thể Slide 57 ở Bước 2 (thêm BlueStar IPO nếu muốn luyện phần chiến lược & ESOP).", "Solve Slide 52–56 and Slide 57 in Step 2 (plus BlueStar IPO for strategic & ESOP tranches).")}</li>
+              <li><b>${t("Phút 11–18:", "Min 11–18:")}</b> ${t("Chơi trọn 4 vòng Đấu thử ở Bước 3, chú ý Vòng 3 (mẹo +1 bước giá) và Vòng 4 (đặt 2 mức giá).", "Play all 4 Arena rounds in Step 3, focusing on Round 3 (+1 tick) and Round 4 (2 price levels).")}</li>
+              <li><b>${t("Phút 19–20:", "Min 19–20:")}</b> ${t("Xem lại 4 điểm cần xác nhận đầu giờ ở Bước 1 để hỏi rõ thể lệ riêng của giảng viên.", "Review the 4 pre-class clarification points in Step 1.")}</li>
             </ol>
           </section>
 
-          <section class="auc-manual-sec">
-            <h3>${t("4. Mẹo thao tác nhanh", "4. Quick Tips")}</h3>
+          <section class="auc-manual-sec" id="aucManSec5">
+            <h3>${t("5. Mẹo thao tác nhanh", "5. Quick Tips")}</h3>
             <ul class="auc-rule-list small">
-              <li>${t("Nhập số linh hoạt: gõ 67800, 67.800 hay dán 67.800 đ đều được nhận diện chính xác.", "Flexible number input: 67800, 67,800, or pasted currency units parse automatically.")}</li>
-              <li>${t("Đặt nhiều mức giá cho cùng 1 nhà đầu tư trong Tính sổ lệnh: nhập cùng tên NĐT trên 2 dòng và điền cùng KL đăng ký — hệ thống tự tính 1 lần cọc 10% và xuất mục Quyết toán gộp.", "Multi-level bids in Order-Book Calc: reuse the same Investor name & Registered Qty across rows for consolidated single-deposit settlement.")}</li>
-              <li>${t("Mọi tính năng đều hoạt động ngoại tuyến (Offline PWA) trên điện thoại và máy tính.", "Works 100% offline as a PWA on mobile and desktop.")}</li>
+              <li>${t("Nhập số linh hoạt: gõ 67800, 67.800 hay dán 67.800 đ đều được nhận diện chính xác; giá bình quân hỗ trợ cả 71.550,27 hoặc 71550.27.", "Flexible number parsing: 67800, 67,800, or pasted currency units parse automatically; weighted average supports decimals like 71,550.27.")}</li>
+              <li>${t("Dán nhiều dòng trong Tính sổ lệnh: mỗi dòng ghi theo mẫu Tên  Giá  Khối lượng (tuỳ chọn cột 4 là KL đăng ký), hỗ trợ tự tách đơn vị đ / CP.", "Bulk Paste in Order-Book Calc: format each line as Name  Price  Qty (optional 4th column: Registered Qty); currency & share labels strip automatically.")}</li>
+              <li>${t("Đặt nhiều mức giá cho cùng 1 nhà đầu tư trong Tính sổ lệnh: nhập cùng tên NĐT trên 2 dòng và điền cùng KL đăng ký — hệ thống tự tính 1 lần cọc 10% duy nhất và xuất mục Quyết toán gộp.", "Multi-level bids in Order-Book Calc: reuse the same Investor name & Registered Qty across rows for a single 10% deposit and Consolidated Settlement.")}</li>
+              <li>${t("Toàn bộ phòng thực hành hoạt động ngoại tuyến (Offline PWA) trên cả điện thoại và máy tính.", "The entire studio works 100% offline as a PWA on mobile and desktop.")}</li>
             </ul>
           </section>
         </div>
@@ -2730,35 +2775,101 @@
 
     document.body.appendChild(activeManualEl);
 
+    const restoreFocus = () => {
+      if (prevFocus && typeof prevFocus.focus === "function" && prevFocus.isConnected) {
+        try { prevFocus.focus(); } catch (e) {}
+      }
+    };
     const closeManual = () => {
       boundSfx.tap();
       cleanupOverlays();
+      restoreFocus();
     };
     activeManualEl.onclick = (e) => {
       if (e.target === activeManualEl) closeManual();
     };
-    activeManualEl.querySelector("#aucManualCloseBtn").onclick = closeManual;
+    const closeBtn = activeManualEl.querySelector("#aucManualCloseBtn");
+    closeBtn.onclick = closeManual;
     activeManualEl.querySelector("#aucManualDoneBtn").onclick = closeManual;
     activeManualEl.querySelector("#aucManualLaunchTour").onclick = () => {
       boundSfx.tap();
       startGuidedTour(0);
     };
+
+    // Quick section nav pills inside User Manual
+    const bodyEl = activeManualEl.querySelector("#aucManualBody");
+    const pills = Array.from(activeManualEl.querySelectorAll("[data-manual-sec]"));
+    pills.forEach((pill) => {
+      pill.onclick = () => {
+        boundSfx.tap();
+        const sec = activeManualEl && activeManualEl.querySelector("#" + pill.dataset.manualSec);
+        if (sec && bodyEl) {
+          const top = sec.offsetTop - 12;
+          bodyEl.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+        }
+        pills.forEach((p) => p.classList.toggle("active", p === pill));
+      };
+    });
+    if (bodyEl) {
+      bodyEl.addEventListener("scroll", () => {
+        const st = bodyEl.scrollTop + 28;
+        let currentId = "aucManSec1";
+        for (const p of pills) {
+          const sec = activeManualEl && activeManualEl.querySelector("#" + p.dataset.manualSec);
+          if (sec && sec.offsetTop <= st) currentId = p.dataset.manualSec;
+        }
+        pills.forEach((p) => p.classList.toggle("active", p.dataset.manualSec === currentId));
+      }, { passive: true });
+    }
+
     activeManualEl.querySelectorAll("[data-manual-jump]").forEach((btn) => {
       btn.onclick = () => {
         const targetTab = btn.dataset.manualJump;
+        const targetMode = btn.dataset.manualMode || "";
+        const targetAnchor = btn.dataset.manualAnchor || "";
         boundSfx.tap();
         cleanupOverlays();
         localState.tab = targetTab;
+        if (targetTab === "workbench" && targetMode) {
+          localState.wbMode = targetMode;
+        }
         if (boundRepaintFn) boundRepaintFn();
-        window.scrollTo({ top: 0, behavior: "instant" });
+        if (targetAnchor) {
+          requestAnimationFrame(() => {
+            const el = document.querySelector(targetAnchor);
+            if (el) {
+              const y = window.scrollY + el.getBoundingClientRect().top - 78;
+              window.scrollTo({ top: Math.max(0, y), behavior: "instant" });
+            }
+          });
+        } else {
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
       };
     });
 
+    // Focus close button on open & trap Tab inside dialog
+    try { closeBtn.focus(); } catch (e) {}
+
     boundKeyHandler = (e) => {
-      if (e.key === "Escape" && localState.manualOpen) {
+      if (!localState.manualOpen || !activeManualEl) return;
+      if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
         closeManual();
+      } else if (e.key === "Tab") {
+        const focusables = Array.from(activeManualEl.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+          .filter((el) => el.offsetParent !== null);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     document.addEventListener("keydown", boundKeyHandler, true);

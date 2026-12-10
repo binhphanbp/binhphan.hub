@@ -1766,8 +1766,8 @@
     // Pause cleanly if a modal/drawer is open, text is selected, or during active timed exam (unless pinned manually)
     const sel = window.getSelection && window.getSelection();
     const hasTextSel = !!(($("#selPopover") && $("#selPopover").classList.contains("show")) || (sel && !sel.isCollapsed && String(sel).trim().length > 1));
-    const blocked = hasOpenOverlay() || hasTextSel || ((state.view === "examRun" || state.view === "auction") && !autoScrollPinned);
-    if (hasOpenOverlay()) autoScrollVel = 0;
+    const blocked = !!activeVt || hasOpenOverlay() || hasTextSel || ((state.view === "examRun" || state.view === "auction") && !autoScrollPinned);
+    if (hasOpenOverlay() || activeVt) autoScrollVel = 0;
     const targetSpeed = (blocked || autoScrollSoftHold) ? 0 : (AUTO_SPEEDS[autoScrollSpeedIdx] || AUTO_SPEEDS[1]).px;
     // Smooth viscous velocity ramp (accelerates & decelerates like silk, zero sudden jerk!)
     const accelRate = 1 - Math.pow(0.02, dt);
@@ -1858,25 +1858,70 @@
   }
 
   let activeVt = null;
-  function runCircularViewTransition(ev, mutateFn) {
+  let themeFallbackTimer = 0;
+  function pulseThemeBtn(btn) {
+    if (!btn || !btn.classList) return;
+    btn.classList.remove("theme-btn-pop");
+    void btn.offsetWidth;
+    btn.classList.add("theme-btn-pop");
+    setTimeout(() => { btn.classList.remove("theme-btn-pop"); }, 380);
+  }
+  function runCircularViewTransition(ev, mutateFn, opts) {
     const root = document.documentElement;
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!document.startViewTransition || reduce) {
+    const targetBtn = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget : null;
+    const durMs = (opts && opts.duration) || 460;
+    const startR = (opts && opts.startRadius != null) ? opts.startRadius : 14;
+
+    if (reduce) {
       mutateFn();
       return;
     }
+
+    if (!document.startViewTransition) {
+      clearTimeout(themeFallbackTimer);
+      root.classList.add("theme-smooth-fallback");
+      mutateFn();
+      pulseThemeBtn(targetBtn);
+      themeFallbackTimer = setTimeout(() => { root.classList.remove("theme-smooth-fallback"); }, 280);
+      return;
+    }
+
     if (activeVt) {
       try { activeVt.skipTransition(); } catch (e) {}
       activeVt = null;
       root.classList.remove("vt-switching");
       mutateFn();
+      pulseThemeBtn(targetBtn);
       return;
     }
 
-    // Zero DOM mutations BEFORE startViewTransition so Chromium reuses the live GPU frame buffer in <1ms!
+    // Compute exact circular iris origin from clicked button center (works for mouse, touch & keyboard!)
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    let ox = vw - 28;
+    let oy = 26;
+    if (targetBtn) {
+      const r = targetBtn.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        ox = r.left + r.width / 2;
+        oy = r.top + r.height / 2;
+      }
+    } else if (ev && typeof ev.clientX === "number" && (ev.clientX > 0 || ev.clientY > 0)) {
+      ox = ev.clientX;
+      oy = ev.clientY;
+    }
+    const endR = Math.ceil(Math.hypot(Math.max(ox, vw - ox), Math.max(oy, vh - oy)));
+
+    // Zero DOM mutations BEFORE startViewTransition so browser reuses live GPU frame buffer in <1ms!
     try {
       const vt = document.startViewTransition(() => {
-        if ($("#floatTip")) $("#floatTip").classList.remove("show");
+        hideFloatTip(true);
+        root.style.setProperty("--vt-x", ox.toFixed(1) + "px");
+        root.style.setProperty("--vt-y", oy.toFixed(1) + "px");
+        root.style.setProperty("--vt-start-r", startR + "px");
+        root.style.setProperty("--vt-r", endR + "px");
+        root.style.setProperty("--vt-dur", durMs + "ms");
         root.classList.add("vt-switching");
         mutateFn();
       });
@@ -1885,17 +1930,19 @@
         if (activeVt === vt) {
           activeVt = null;
           root.classList.remove("vt-switching");
+          pulseThemeBtn(targetBtn);
         }
       };
       if (vt.finished && vt.finished.finally) {
         vt.finished.finally(cleanupVt);
       } else {
-        setTimeout(cleanupVt, 620);
+        setTimeout(cleanupVt, durMs + 140);
       }
     } catch (e) {
       activeVt = null;
       root.classList.remove("vt-switching");
       mutateFn();
+      pulseThemeBtn(targetBtn);
     }
   }
 
@@ -1919,7 +1966,7 @@
       theme = nextTheme;
       try { localStorage.setItem("ibc_theme", theme); } catch (e) {}
       applyThemeAndScale();
-    });
+    }, { duration: 560, startRadius: 14 });
   }
 
   function cyclePaletteWithRipple(ev) {
@@ -1931,7 +1978,7 @@
       try { localStorage.setItem("ibc_palette", palette); } catch (e) {}
       applyThemeAndScale();
       showToast(ui(`Tông màu: ${next.vi}`, `Palette: ${next.en}`));
-    });
+    }, { duration: 460, startRadius: 12 });
   }
 
   /* ---------------- App State ---------------- */

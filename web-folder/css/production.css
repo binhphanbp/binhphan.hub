@@ -571,27 +571,35 @@
 [data-scale="lg"] { --base-px: 15.5px; --prose-px: 17px; }
 [data-scale="xl"] { --base-px: 16.5px; --prose-px: 18.5px; }
 
-/* Pure GPU Compositor Theme Cross-Dissolve (100% hardware alpha blend, zero clip-path CPU mask rasterization!) */
-@keyframes vtSilkDissolve {
-  from { opacity: 0; }
+/* GPU-Composited Circular Iris Theme & Palette Reveal (Atomic CSS keyframes, zero race condition, zero muddy gray fade) */
+@keyframes vtOldHold {
+  from { opacity: 1; }
   to { opacity: 1; }
+}
+@keyframes vtCircularIris {
+  from {
+    clip-path: circle(var(--vt-start-r, 14px) at var(--vt-x, 96%) var(--vt-y, 28px));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 96%) var(--vt-y, 28px));
+  }
 }
 ::view-transition-image-pair(root) {
   isolation: isolate;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: none;
   mix-blend-mode: normal;
   display: block;
 }
 ::view-transition-old(root) {
   z-index: 1;
+  animation: vtOldHold var(--vt-dur, 520ms) linear both;
 }
 ::view-transition-new(root) {
   z-index: 9999;
-  will-change: opacity;
-  animation: vtSilkDissolve 0.52s cubic-bezier(0.33, 1, 0.68, 1) both;
+  will-change: clip-path;
+  animation: vtCircularIris var(--vt-dur, 560ms) cubic-bezier(0.42, 0, 0.18, 1) both;
 }
 html.vt-switching *,
 html.vt-switching *::before,
@@ -606,6 +614,26 @@ html.vt-switching .overlay.hidden {
 html.vt-switching .float-tip {
   opacity: 0 !important;
   visibility: hidden !important;
+}
+@keyframes themeIconBloom {
+  0% { transform: scale(0.76) rotate(-28deg); }
+  62% { transform: scale(1.12) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.theme-btn-pop > svg.ico,
+.theme-btn-pop .pal-dot {
+  animation: themeIconBloom 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+html.theme-smooth-fallback body,
+html.theme-smooth-fallback .topbar,
+html.theme-smooth-fallback .rail,
+html.theme-smooth-fallback .panel,
+html.theme-smooth-fallback .reader-sheet,
+html.theme-smooth-fallback .mob-tabbar,
+html.theme-smooth-fallback .overview-hero,
+html.theme-smooth-fallback .auc-welcome-card,
+html.theme-smooth-fallback .auc-manual-dialog {
+  transition: background-color 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.22s ease, border-color 0.26s ease !important;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -5846,19 +5874,62 @@ body.auc-modal-lock {
   box-shadow: 0 24px 60px rgba(15, 10, 18, 0.28);
   overflow: hidden;
 }
+.auc-manual-handle {
+  display: none;
+}
 .auc-manual-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 22px 14px;
+  padding: 18px 22px 13px;
   border-bottom: 1px solid var(--border);
   background: var(--bg-subtle);
   flex-shrink: 0;
 }
+.auc-manual-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 22px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.auc-manual-nav::-webkit-scrollbar {
+  display: none;
+}
+.auc-manual-pill {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--ink-2);
+  font-size: 0.76rem;
+  font-weight: 580;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.auc-manual-pill:hover {
+  border-color: var(--brand-border);
+  color: var(--ink);
+}
+.auc-manual-pill.active {
+  background: var(--brand-soft);
+  border-color: var(--brand-border);
+  color: var(--brand-ink);
+  font-weight: 660;
+}
 .auc-manual-body {
+  position: relative;
   padding: 18px 22px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
@@ -5870,13 +5941,43 @@ body.auc-modal-lock {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 14px;
   padding: 13px 15px;
   border-radius: var(--r-md);
   background: var(--brand-soft);
   border: 1px solid var(--brand-border);
   color: var(--ink);
+}
+.auc-manual-hero-txt {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.52;
+}
+.auc-manual-hero .btn {
+  flex-shrink: 0;
+}
+.auc-manual-outcomes {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.auc-outcome-row {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.auc-outcome-row b {
+  color: var(--ink);
+}
+.auc-outcome-row .tag {
+  justify-content: center;
 }
 .auc-manual-sec h3 {
   font-size: 0.96rem;
@@ -5930,9 +6031,12 @@ body.auc-modal-lock {
   margin: 0;
   line-height: 1.54;
 }
-.auc-manual-row [data-manual-jump] {
-  flex-shrink: 0;
-  align-self: center;
+.auc-manual-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 9px;
 }
 .auc-manual-foot {
   display: flex;
@@ -6099,21 +6203,55 @@ body.auc-modal-lock {
     border-radius: 18px 18px 0 0;
     border-bottom: 0;
   }
+  .auc-manual-handle {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 2px;
+    background: var(--bg-subtle);
+    flex-shrink: 0;
+  }
+  .auc-manual-handle span {
+    width: 36px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border-strong);
+  }
   .auc-manual-head {
-    padding: 16px 16px 12px;
+    padding: 10px 16px 12px;
+  }
+  .auc-manual-nav {
+    padding: 8px 16px;
+  }
+  .auc-manual-pill {
+    min-height: 32px;
+    font-size: 0.8rem;
   }
   .auc-manual-body {
     padding: 14px 16px;
     gap: 15px;
   }
+  .auc-manual-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
   .auc-manual-grid {
     grid-template-columns: 1fr;
+  }
+  .auc-outcome-row {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .auc-outcome-row .tag {
+    width: fit-content;
   }
   .auc-manual-row {
     flex-direction: column;
   }
-  .auc-manual-row [data-manual-jump] {
+  .auc-manual-row-actions {
     width: 100%;
+  }
+  .auc-manual-row-actions .btn {
+    flex: 1 1 135px;
     justify-content: center;
     min-height: 40px;
   }
