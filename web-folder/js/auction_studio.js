@@ -1410,6 +1410,7 @@
 
   function renderAllocationTable(res, showPersona) {
     return `
+      <div class="auc-tbl-swipe-hint small muted" aria-hidden="true">${t("← Vuốt ngang bảng để xem đầy đủ cột tiền cọc & kết quả →", "← Swipe table horizontally for deposits & status →")}</div>
       <div class="tbl-wrap auc-tbl-wrap">
         <table class="tbl auc-tbl auc-tbl-compact">
           <thead>
@@ -2796,29 +2797,50 @@
       startGuidedTour(0);
     };
 
-    // Quick section nav pills inside User Manual
+    // Quick section nav pills inside User Manual (auto-centers active pill horizontally on mobile)
     const bodyEl = activeManualEl.querySelector("#aucManualBody");
+    const navEl = activeManualEl.querySelector(".auc-manual-nav");
     const pills = Array.from(activeManualEl.querySelectorAll("[data-manual-sec]"));
+    let lastActiveSec = "aucManSec1";
+    const syncActivePill = (secId, smoothNav) => {
+      let targetPill = null;
+      pills.forEach((p) => {
+        const on = p.dataset.manualSec === secId;
+        p.classList.toggle("active", on);
+        if (on) targetPill = p;
+      });
+      if (targetPill && navEl && (secId !== lastActiveSec || smoothNav)) {
+        const left = targetPill.offsetLeft - (navEl.clientWidth - targetPill.offsetWidth) / 2;
+        navEl.scrollTo({ left: Math.max(0, left), behavior: smoothNav ? "smooth" : "auto" });
+      }
+      lastActiveSec = secId;
+    };
     pills.forEach((pill) => {
       pill.onclick = () => {
         boundSfx.tap();
-        const sec = activeManualEl && activeManualEl.querySelector("#" + pill.dataset.manualSec);
+        const secId = pill.dataset.manualSec;
+        const sec = activeManualEl && activeManualEl.querySelector("#" + secId);
         if (sec && bodyEl) {
           const top = sec.offsetTop - 12;
           bodyEl.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
         }
-        pills.forEach((p) => p.classList.toggle("active", p === pill));
+        syncActivePill(secId, true);
       };
     });
     if (bodyEl) {
       bodyEl.addEventListener("scroll", () => {
-        const st = bodyEl.scrollTop + 28;
-        let currentId = "aucManSec1";
-        for (const p of pills) {
-          const sec = activeManualEl && activeManualEl.querySelector("#" + p.dataset.manualSec);
-          if (sec && sec.offsetTop <= st) currentId = p.dataset.manualSec;
+        const atBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 16;
+        let currentId = pills[0] ? pills[0].dataset.manualSec : "aucManSec1";
+        if (atBottom && pills.length) {
+          currentId = pills[pills.length - 1].dataset.manualSec;
+        } else {
+          const st = bodyEl.scrollTop + 28;
+          for (const p of pills) {
+            const sec = activeManualEl && activeManualEl.querySelector("#" + p.dataset.manualSec);
+            if (sec && sec.offsetTop <= st) currentId = p.dataset.manualSec;
+          }
         }
-        pills.forEach((p) => p.classList.toggle("active", p.dataset.manualSec === currentId));
+        syncActivePill(currentId, true);
       }, { passive: true });
     }
 

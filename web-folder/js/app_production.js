@@ -1858,6 +1858,7 @@
   }
 
   let activeVt = null;
+  let activeVtSafetyTimer = 0;
   let themeFallbackTimer = 0;
   function pulseThemeBtn(btn) {
     if (!btn || !btn.classList) return;
@@ -1870,7 +1871,9 @@
     const root = document.documentElement;
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const targetBtn = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget : null;
-    const durMs = (opts && opts.duration) || 460;
+    const isNarrow = (window.innerWidth || 1280) <= 760;
+    const baseDur = (opts && opts.duration) || 520;
+    const durMs = isNarrow ? Math.round(baseDur * 0.78) : baseDur;
     const startR = (opts && opts.startRadius != null) ? opts.startRadius : 14;
 
     if (reduce) {
@@ -1888,6 +1891,7 @@
     }
 
     if (activeVt) {
+      clearTimeout(activeVtSafetyTimer);
       try { activeVt.skipTransition(); } catch (e) {}
       activeVt = null;
       root.classList.remove("vt-switching");
@@ -1927,18 +1931,20 @@
       });
       activeVt = vt;
       const cleanupVt = () => {
+        clearTimeout(activeVtSafetyTimer);
         if (activeVt === vt) {
           activeVt = null;
           root.classList.remove("vt-switching");
           pulseThemeBtn(targetBtn);
         }
       };
+      // Failsafe timer guarantees vt-switching NEVER sticks even if WebKit aborts/delays vt.finished
+      activeVtSafetyTimer = setTimeout(cleanupVt, durMs + 220);
       if (vt.finished && vt.finished.finally) {
         vt.finished.finally(cleanupVt);
-      } else {
-        setTimeout(cleanupVt, durMs + 140);
       }
     } catch (e) {
+      clearTimeout(activeVtSafetyTimer);
       activeVt = null;
       root.classList.remove("vt-switching");
       mutateFn();

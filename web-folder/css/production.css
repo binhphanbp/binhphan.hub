@@ -5038,6 +5038,12 @@ mark.search-hl {
   color: var(--ink);
 }
 
+.auc-tbl-swipe-hint {
+  display: none;
+  font-size: 0.76rem;
+  margin-bottom: 5px;
+  text-align: center;
+}
 .auc-tbl-wrap {
   width: 100%;
   max-width: 100%;
@@ -6167,9 +6173,19 @@ body.auc-modal-lock {
     padding: 11px 12px;
   }
   .auc-help-actions .btn {
-    min-height: 36px;
-    padding: 0 11px;
-    font-size: 0.82rem;
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 0.84rem;
+  }
+  #aucWelcomeClose,
+  #aucTourSkipBtn,
+  #aucManualCloseBtn {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+  .auc-tbl-swipe-hint {
+    display: block;
   }
   .auc-tour-card {
     left: 10px !important;
@@ -6383,6 +6399,45 @@ body.auc-modal-lock {
   .auc-next-bar .btn {
     width: 100%;
     justify-content: center;
+    min-height: 42px;
+  }
+  .auc-body .auc-action-row .btn {
+    flex: 1 1 140px;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .auc-body .auc-action-row .btn-primary {
+    flex: 1 1 100%;
+  }
+}
+
+/* Short-height Mobile Landscape Polish (e.g. 844x390) */
+@media (max-height: 460px) {
+  .auc-manual-overlay {
+    padding: 8px 14px;
+    align-items: center;
+  }
+  .auc-manual-dialog {
+    max-height: 94dvh;
+  }
+  .auc-manual-head {
+    padding: 10px 16px 8px;
+  }
+  .auc-manual-nav {
+    padding: 6px 16px;
+  }
+  .auc-manual-body {
+    padding: 11px 16px;
+    gap: 12px;
+  }
+  .auc-manual-foot {
+    padding: 8px 16px;
+  }
+  .auc-tour-card {
+    padding: 12px 15px;
+  }
+  .auc-tour-body {
+    margin-bottom: 10px;
   }
 }
 
