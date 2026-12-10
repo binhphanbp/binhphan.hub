@@ -1,9 +1,9 @@
 /* ==========================================================================
    BAF736 · HUB Investment Banking Workspace — Production PWA Service Worker
    Offline-First Architecture: Fresh-Reload App Shell + Guaranteed Batched
-   Warm-Cache of all 62 Course Data Modules (1,024 MCQs, 204 Essays, 8 Cases)
+   Warm-Cache of all 63 Course Data Modules (1,024 MCQs, 204 Essays, 8 Cases, Ch.2 Auction Studio)
    ========================================================================== */
-const CACHE_NAME = 'baf736-hub-pwa-v23';
+const CACHE_NAME = 'baf736-hub-pwa-v24';
 
 const SHELL_ASSETS = [
   '/',
@@ -85,7 +85,8 @@ const DATA_ASSETS = [
   '/web-folder/js/ib_nguon_ds.js',
   '/web-folder/js/ib_nguon_muc.js',
   '/web-folder/js/case_library.js',
-  '/web-folder/js/case_analysis.enc.js'
+  '/web-folder/js/case_analysis.enc.js',
+  '/web-folder/js/auction_studio.js'
 ];
 
 async function warmAssetsInBatches(cache, urls, batchSize) {
@@ -184,6 +185,7 @@ self.addEventListener('fetch', (event) => {
     url.pathname === '/index.html' ||
     url.pathname.endsWith('/production.css') ||
     url.pathname.endsWith('/app_production.js') ||
+    url.pathname.endsWith('/auction_studio.js') ||
     url.pathname.endsWith('/offline-init-modern.js') ||
     url.pathname === '/manifest.webmanifest';
 

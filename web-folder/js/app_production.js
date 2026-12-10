@@ -70,7 +70,8 @@
     download: svgWrap(`<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>`, "ico-sm"),
     toc: svgWrap(`<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>`, "ico-sm"),
     checkXs: svgWrap(`<polyline points="20 6 9 17 4 12"/>`, "ico-xs"),
-    xXs: svgWrap(`<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>`, "ico-xs")
+    xXs: svgWrap(`<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>`, "ico-xs"),
+    gavel: svgWrap(`<path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>`)
   };
 
   function miniRingSVG(done, total) {
@@ -845,10 +846,14 @@
       "ibc_active_quiz",
       "ibc_ma_mo",
       "ibc_recent_searches",
-      "ibc_highlights"
+      "ibc_highlights",
+      "ibc_auction_stats"
     ];
     STUDY_KEYS.forEach((k) => safeLSRemove(k));
     safeSSRemove("ibc_autoscroll_off");
+    if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.resetMemoryState === "function") {
+      window.IB_AUCTION_STUDIO.resetMemoryState();
+    }
 
     unlockedCases.clear();
     streak = 0;
@@ -2440,6 +2445,7 @@
         ${row("revision", I.layers, ui("Flashcards & Công thức", "Flashcards & Formulas"), ui("Thẻ lật 3D 56 thuật ngữ, 37 câu Đúng/Sai & công thức 6 chương", "3D flashcards, True/False checks & formula sheets"), "railRevBadge")}
         ${row("cases", I.briefcase, ui("Hồ sơ thương vụ", "Case Studies"), ui("8 hồ sơ thương vụ IPO, M&A, LBO kinh điển từ cáo bạch gốc", "8 transaction dossiers from prospectuses & filings"), "railCaseBadge")}
         ${row("labs", I.sliders, ui("Mô hình định giá", "Valuation Models"), ui("10 mô hình DCF, LBO, WACC, Trái phiếu & 3 tình huống tương tác", "10 interactive financial models & 3 deal simulations"), "railLabBadge")}
+        ${row("auction", I.gavel, ui("Đấu giá cổ phiếu · Ch.2", "Share Auction · Ch.2"), ui("Xưởng giải Sổ lệnh Slide 52–57, Đấu trường 4 vòng săn 2+/1+ & 10 câu bẫy quy định", "Slide 52–57 order-book workbench, 4-round 2+/1+ arena & 10 regulation traps"), "railAuctionBadge")}
         ${row("stats", I.chart, ui("Phân tích & Câu sai", "Analytics & Mistakes"), ui("Thống kê điểm theo chương & danh sách câu cần ôn lại", "Performance diagnostics & missed-question review list"), "railStatBadge")}
       </div>
     </div>`;
@@ -2530,6 +2536,7 @@
     setHtml("railRevBadge", `<span class="nav-count">${FLASHCARDS.length + REVIEWS.length}</span>`);
     setHtml("railCaseBadge", `<span class="nav-count">${CASES.length}</span>`);
     setHtml("railLabBadge", `<span class="nav-count">13</span>`);
+    setHtml("railAuctionBadge", `<span class="tag tag-brand">Ch.2</span>`);
     setHtml("railStatBadge", wrongCount ? `<span class="nav-dot-err">${wrongCount}</span>` : "");
 
     if (treeChanged) railTrackUntil = performance.now() + 360;
@@ -2574,6 +2581,7 @@
       cases: [ui("Thực tiễn", "Practice"), ui("8 Hồ sơ thương vụ (Case Studies)", "Case Studies")],
       caseRead: [ui("Hồ sơ thương vụ", "Case Studies"), caseCrumbLbl, "cases"],
       labs: [ui("Thực hành định lượng", "Quantitative"), ui("Mô hình định giá & Tình huống", "Valuation Models")],
+      auction: [ui("Thực hành Chương 02", "Ch.02 Practice"), ui("Phòng Thực hành Đấu giá Cổ phiếu", "Share Issuance Auction Studio")],
       stats: [ui("Cá nhân", "Personal"), ui("Phân tích kết quả & Câu sai", "Analytics & Mistakes")]
     };
     const pair = labels[state.view] || ["BAF736", ""];
@@ -2640,6 +2648,21 @@
             <div class="stat-cell-val"><span data-countup="${wrongCount + starCount}">${wrongCount + starCount}</span></div>
             <div class="stat-cell-sub">${wrongCount} ${ui("sai", "missed")} · ${starCount} ${ui("đã lưu", "saved")}</div>
           </div>
+        </div>
+      </section>
+
+      <!-- Chapter 02 Share Auction Practice Studio Spotlight -->
+      <section class="auc-home-spotlight spot-surface stagger" style="--i:2" id="homeAuctionSpotlight">
+        <div class="auc-home-spot-main">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <span class="tag tag-brand">${I.gavel} ${ui("Thực hành Chương 02 · Slide 38–57", "Ch.02 Practice · Slides 38–57")}</span>
+            <span class="tag tag-ok">${ui("Săn điểm cộng 2+ / 1+", "2+ / 1+ Bonus Prep")}</span>
+          </div>
+          <div class="auc-home-spot-title">${ui("Phòng Thực hành Đấu giá Cổ phiếu (Sổ lệnh · Đấu trường 4 vòng · 10 Bẫy quy định)", "Share Issuance Auction Studio (Workbench · 4-Round Arena · 10 Trap Drills)")}</div>
+          <p class="small muted">${ui("Tự giải & kiểm tra chéo bài Slide 52–57, BlueStar (32.475đ), đấu thử 4 vòng ăn 2+/1+ và tờ cứu hộ 60 giây trước giờ học.", "Solve Slide 52–57 & BlueStar order books, play 4 strategy rounds, and review the 60-second rule cheat sheet.")}</p>
+        </div>
+        <div class="auc-home-spot-actions">
+          <button type="button" class="btn btn-primary" id="btnHomeAuction">${ui("Vào Phòng Đấu giá", "Open Auction Studio")} ${I.arrowR}</button>
         </div>
       </section>
 
@@ -2877,6 +2900,7 @@
     $("#goBankCard").onclick = () => nav("bank");
     $("#goEssayCard").onclick = () => nav("essays");
     $("#goLabCard").onclick = () => nav("labs");
+    if ($("#btnHomeAuction")) $("#btnHomeAuction").onclick = () => nav("auction");
   }
 
   /* ======================================================================
@@ -3068,6 +3092,7 @@
               <button type="button" class="btn btn-sm ${readNow ? "btn-ok" : ""}" id="btnMarkSecMob"><span id="icMarkSecMob">${readNow ? I.checkDraw : I.check}</span> <span id="lblMarkSecMob">${readNow ? ui("Đã học", "Done") : ui("Đánh dấu học", "Mark Read")}</span></button>
               <button type="button" class="btn btn-sm" id="btnPracticeChMob">${I.target} ${ui(`Đề Ch.0${ch.id}`, `Ch.0${ch.id} Quiz`)}</button>
               <button type="button" class="btn btn-sm" id="btnLabChMob">${I.sliders} ${ui("Mô hình", "Model")}</button>
+              ${ch.id === 2 ? `<button type="button" class="btn btn-sm btn-primary" id="btnAuctionCh2Mob">${I.gavel} ${ui("Đấu giá CP", "Auction")}</button>` : ""}
             </div>
             <div class="acc-grid no-gap" id="mobTocAcc">
               <div class="acc-inner">
@@ -3137,6 +3162,7 @@
             <button class="btn btn-sm ${readNow ? "btn-ok" : ""}" id="btnMarkSec" style="justify-content:flex-start" data-tip="${readNow ? ui("Đã hoàn thành · Bấm để bỏ đánh dấu (Phím M)", "Completed · Click to unmark (Key M)") : ui("Đánh dấu hoàn thành mục này (Phím M)", "Mark section completed (Key M)")}" data-tip-pos="left"><span id="icMarkSec">${readNow ? I.checkDraw : I.check}</span> <span id="lblMarkSec">${readNow ? ui("Đã hoàn thành", "Completed") : ui("Đánh dấu đã học", "Mark as completed")}</span></button>
             <button class="btn btn-sm" id="btnPracticeCh" style="justify-content:flex-start">${I.target} ${ui(`Luyện đề Chương 0${ch.id}`, `Practice Ch.0${ch.id} MCQs`)}</button>
             <button class="btn btn-sm" id="btnLabCh" style="justify-content:flex-start">${I.sliders} ${ui(`Mô hình Chương 0${ch.id}`, `Open Ch.0${ch.id} Model`)}</button>
+            ${ch.id === 2 ? `<button class="btn btn-sm btn-primary" id="btnAuctionCh2" style="justify-content:flex-start">${I.gavel} ${ui("Thực hành Đấu giá CP", "Share Auction Studio")}</button>` : ""}
           </div>
         </aside>
       </div>
@@ -3400,6 +3426,8 @@
     if ($("#btnPracticeChMob")) $("#btnPracticeChMob").onclick = () => startQuickPractice(ch.id);
     $("#btnLabCh").onclick = () => nav("labs", { labGroup: "ch", labKey: String(ch.id) });
     if ($("#btnLabChMob")) $("#btnLabChMob").onclick = () => nav("labs", { labGroup: "ch", labKey: String(ch.id) });
+    if ($("#btnAuctionCh2")) $("#btnAuctionCh2").onclick = () => nav("auction");
+    if ($("#btnAuctionCh2Mob")) $("#btnAuctionCh2Mob").onclick = () => nav("auction");
     if ($("#btnDocPrev")) $("#btnDocPrev").onclick = () => nav("chapter", { ch: prevTarget.ch, sec: prevTarget.sec });
     if ($("#btnDocNext")) $("#btnDocNext").onclick = () => nav("chapter", { ch: nextTarget.ch, sec: nextTarget.sec });
     if ($("#btnDocFinish")) $("#btnDocFinish").onclick = () => nav("exam");
@@ -6123,6 +6151,27 @@
       });
     });
 
+    if (window.IB_AUCTION_STUDIO) {
+      docs.push({
+        cat: "case",
+        prio: 20,
+        idNorm: "auction",
+        ico: I.gavel,
+        badge: ui("Thực hành · Ch.02", "Practice · Ch.02"),
+        title: ui("Phòng Thực hành Đấu giá Cổ phiếu (Slide 38–57)", "Share Issuance Auction Studio (Slides 38–57)"),
+        sub: ui("Xưởng giải Sổ lệnh Slide 52–57, BlueStar 32.475đ, Đấu trường 4 vòng săn 2+/1+ & 10 câu bẫy quy định", "Order-book workbench, BlueStar 32,475, 4-round 2+/1+ arena & 10 regulation trap questions"),
+        body: "dau gia co phan co phieu share auction slide 38 52 54 56 57 pro rata chia ty le trung gia buoc gia tick size tien coc 10% bluestar 32475 71550 71900 pay as bid winners curse split bid 2 muc gia co phan le",
+        titleNorm: normVi("dau gia co phieu co phan share auction studio thuc hanh chuong 2 slide 54 57"),
+        subNorm: normVi("so lenh pro rata chia ty le trung gia buoc gia tien coc 10% bluestar 2+ 1+ winners curse"),
+        bodyNorm: normVi("dau gia co phan co phieu share auction slide 38 52 54 56 57 pro rata chia ty le trung gia buoc gia tick size tien coc 10% bluestar 32475 71550 71900 pay as bid winners curse split bid 2 muc gia co phan le"),
+        allLower: "phòng thực hành đấu giá cổ phiếu share auction slide 52 54 56 57 bluestar pro-rata",
+        open: (rawQ) => {
+          pushRecentSearch(rawQ);
+          nav("auction");
+        }
+      });
+    }
+
     // 4. Multiple-Choice Bank (1,024 MCQs) + True/False & Short Q&As (37)
     const LV_SHORT = isEn()
       ? { 1: "Lv.1", 2: "Lv.2", 3: "Lv.3", 4: "Lv.4" }
@@ -6710,7 +6759,7 @@
     const bar = $("#mobTabbar");
     if (!bar) return;
     const drawerOpen = document.body.classList.contains("mob-rail-open");
-    const moreViews = new Set(["syllabus", "essays", "revision", "cases", "caseRead", "labs", "stats"]);
+    const moreViews = new Set(["syllabus", "essays", "revision", "cases", "caseRead", "labs", "auction", "stats"]);
     const curKey = drawerOpen
       ? "more"
       : (state.view === "examRun" ? "exam" : (moreViews.has(state.view) ? "more" : state.view));
@@ -6799,6 +6848,7 @@
       case "cases": renderCasesList(main); break;
       case "caseRead": renderCaseRead(main); break;
       case "labs": renderLabs(main); break;
+      case "auction": renderAuctionStudio(main); break;
       case "stats": renderStats(main); break;
       default: renderHome(main);
     }
@@ -6807,6 +6857,21 @@
     syncSlidingControls(main);
     onWindowScroll();
   }
+
+    function renderAuctionStudio(main) {
+      if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.mount === "function") {
+        window.IB_AUCTION_STUDIO.mount(main, {
+          SFX,
+          showToast,
+          spawnMicroBurst,
+          syncSlidingControls,
+          enhanceInteractiveA11y,
+          upgradeNativeTitles
+        });
+      } else {
+        main.innerHTML = `<div class="panel panel-pad"><p class="muted">${ui("Đang tải Phòng Thực hành Đấu giá Cổ phiếu...", "Loading Share Auction Studio...")}</p></div>`;
+      }
+    }
 
   function syncTocInk(immediate) {
     const tocEl = $("#onPageToc");
@@ -6937,7 +7002,7 @@
     try {
       const sp = new URLSearchParams(window.location.search);
       const qView = sp.get("view");
-      const validViews = new Set(["home", "syllabus", "chapter", "exam", "examRun", "bank", "essays", "revision", "cases", "caseRead", "labs", "stats"]);
+      const validViews = new Set(["home", "syllabus", "chapter", "exam", "examRun", "bank", "essays", "revision", "cases", "caseRead", "labs", "auction", "stats"]);
       if (qView && validViews.has(qView)) {
         if (qView === "examRun" && !state.quiz) {
           state.view = "exam";
