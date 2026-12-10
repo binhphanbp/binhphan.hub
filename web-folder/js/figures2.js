@@ -77,7 +77,7 @@
       box(30, 198, 380, 60, "#fff", C.brand) + txt(220, 220, "③ Quản lý đấu giá", { fw: 700, fs: 11 }) + txt(220, 240, "Tạo sức ép cạnh tranh giữa các bên mua", { fs: 10, c: C.grey }) +
       box(470, 198, 380, 60, "#fff", C.amber) + txt(660, 220, "③ Thẩm định chi tiết (due diligence)", { fw: 700, fs: 11 }) + txt(660, 240, "Tài chính · pháp lý · thuế · thương mại", { fs: 10, c: C.grey }) +
       arr(415, 92, 462, 92, C.grey, 1) + arr(462, 160, 415, 160, C.grey, 1) + arr(415, 228, 462, 228, C.grey, 1) +
-      box(230, 270, 420, 46, "#f0fdf4", C.green) + txt(440, 290, "④ Đàm phán hợp đồng · Xin chấp thuận cơ quan quản lý · Hoàn tất", { fw: 700, fs: 11, c: C.green }) +
+      box(120, 270, 640, 48, "#f0fdf4", C.green) + txt(440, 290, "④ Đàm phán hợp đồng · Xin chấp thuận cơ quan quản lý · Hoàn tất", { fw: 700, fs: 11, c: C.green }) +
       txt(440, 310, "Giá chỉ là một biến số — điều khoản bảo đảm, điều kiện tiên quyết và khoản phí phá vỡ quyết định phần còn lại", { fs: 10, c: C.grey })
     )
   });

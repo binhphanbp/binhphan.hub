@@ -71,25 +71,29 @@ F["1|1.1"] = [
 
 { title:"Figure 1.2 — Six defining characteristics",
   cap:"The six criteria used in the course to separate the two institutions. Note especially <b>funding</b>: an investment bank may not take public deposits, so its largest source is <b>secured borrowing</b> (repo, sell &amp; buy-back, securities lending, margin agreements), and its second is unsecured borrowing (bank loans, bonds, commercial paper).",
-  svg: svg(720,300, [
+  svg: svg(720,304, [
     ...[["Business model","Capital market intermediary","Balance-sheet intermediary"],
         ["Income","Fees + spreads + trading P&L","Net interest margin"],
-        ["Funding","Secured &amp; unsecured borrowing<tspan> (no public deposits)</tspan>","Public deposits"],
+        ["Funding","Secured &amp; unsecured borrowing<tspan>(no public deposits)</tspan>","Public deposits"],
         ["ALM orientation","Use of funds drives funding","Funding drives use of funds"],
         ["Leverage","High (liquid, pledgeable assets)","Low (Basel capital ratios)"],
         ["Main market","Capital market","Money market"]
        ].map((r,i)=>{
-      const y = 56 + i*38;
-      return box(20,y-20,200,32,i%2?"#f8fafc":"#fff",C.line,6) +
-             box(230,y-20,240,32,C.soft,C.brand,6) +
-             box(480,y-20,220,32,"#eef1f6",C.muted,6) +
-             txt(30,y,r[0],{a:"start",s:11,w:700}) +
-             txt(240,y,r[1],{a:"start",s:10.5,c:C.dark}) +
-             txt(490,y,r[2],{a:"start",s:10.5});
+      const y = 58 + i*39;
+      const hasMulti = r[1].includes("<tspan>");
+      const midParts = hasMulti ? r[1].split("<tspan>").map(s=>s.replace("</tspan>","").trim()) : null;
+      return box(16,y-20,186,34,i%2?"#f8fafc":"#fff",C.line,6) +
+             box(208,y-20,278,34,C.soft,C.brand,6) +
+             box(492,y-20,212,34,"#eef1f6",C.muted,6) +
+             txt(24,y+1,r[0],{a:"start",s:10.5,w:700}) +
+             (hasMulti
+               ? lines(218,y-5,midParts,{a:"start",s:9.5,c:C.dark,lh:12.5})
+               : txt(218,y+1,r[1],{a:"start",s:10.2,c:C.dark})) +
+             txt(502,y+1,r[2],{a:"start",s:10.2});
     }),
-    txt(30,32,"Criterion",{a:"start",s:11,w:800,c:C.muted}),
-    txt(240,32,"Investment bank",{a:"start",s:11,w:800,c:C.brand}),
-    txt(490,32,"Commercial bank",{a:"start",s:11,w:800,c:C.muted})
+    txt(24,32,"Criterion",{a:"start",s:11,w:800,c:C.muted}),
+    txt(218,32,"Investment bank",{a:"start",s:11,w:800,c:C.brand}),
+    txt(502,32,"Commercial bank",{a:"start",s:11,w:800,c:C.muted})
   ].join("")) }
 ];
 
@@ -98,17 +102,17 @@ F["1|1.2"] = [
   cap:"Each statute redrew the boundary between commercial and investment banking. <b>Glass-Steagall (1933)</b> forced firms to choose — J.P. Morgan &amp; Co. kept commercial banking while its people left to found Morgan Stanley. <b>Gramm-Leach-Bliley (1999)</b> reversed it, enabling Citigroup and the Chase–J.P. Morgan merger. <b>Dodd-Frank (2010)</b> added capital, liquidity and stress-testing requirements after 2008.",
   svg: svg(720,250, [
     `<line x1="40" y1="120" x2="690" y2="120" stroke="${C.line}" stroke-width="3"/>`,
-    ...[["1927","McFadden Act","Banks limited to<tspan>their own state</tspan>",C.muted,60],
-        ["1933","Glass-Steagall","Commercial and<tspan>investment banking</tspan><tspan>separated</tspan>",C.red,215],
-        ["1999","Gramm-Leach-Bliley","Repeal: universal<tspan>banking returns</tspan>",C.green,395],
-        ["2010","Dodd-Frank","Capital, liquidity,<tspan>Volcker Rule,</tspan><tspan>stress tests</tspan>",C.brand,560]
+    ...[["1927","McFadden Act","Banks limited to<tspan>their own state</tspan>",C.muted,24],
+        ["1933","Glass-Steagall","Commercial and<tspan>investment banking</tspan><tspan>separated</tspan>",C.red,196],
+        ["1999","Gramm-Leach-Bliley","Repeal: universal<tspan>banking returns</tspan>",C.green,374],
+        ["2010","Dodd-Frank","Capital, liquidity,<tspan>Volcker Rule,</tspan><tspan>stress tests</tspan>",C.brand,554]
        ].map(([yr,name,desc,col,x])=>{
       const parts = desc.split("<tspan>").map(s=>s.replace("</tspan>",""));
-      return `<circle cx="${x+55}" cy="120" r="8" fill="${col}"/>` +
-        txt(x+55,100,yr,{s:13,w:800,c:col}) +
-        box(x,140,110,66,"#fff",col,7) +
-        txt(x+55,158,name,{s:10.5,w:800,c:col}) +
-        lines(x+55,174,parts,{s:9.5,c:C.muted,lh:12});
+      return `<circle cx="${x+68}" cy="120" r="8" fill="${col}"/>` +
+        txt(x+68,100,yr,{s:13,w:800,c:col}) +
+        box(x,140,136,68,"#fff",col,7) +
+        txt(x+68,158,name,{s:10.5,w:800,c:col}) +
+        lines(x+68,174,parts,{s:9.5,c:C.muted,lh:12});
     }),
     txt(360,40,"Separation → repeal → re-regulation",{s:12,w:700,c:C.dark}),
     txt(360,62,"The pendulum of investment-bank regulation",{s:10.5,c:C.muted})
@@ -169,8 +173,8 @@ F["1|1.3"] = [
     box(550,168,130,66,"#eef1f6",C.muted), lines(615,200,["Buyers"],{s:12,w:700}),
     arrow(172,192,293,192), txt(232,184,"buys at BID",{s:9.5,c:C.muted}),
     arrow(427,192,548,192), txt(487,184,"sells at ASK",{s:9.5,c:C.muted}),
-    box(240,248,240,30,C.amberSoft,C.amber),
-    txt(360,268,"Ask = Bid + spread  →  dealer profit",{s:11.5,c:C.amber,w:700})
+    box(195,248,330,30,C.amberSoft,C.amber),
+    txt(360,268,"Ask = Bid + spread  →  dealer profit",{s:11,c:C.amber,w:700})
   ].join("")) }
 ];
 
@@ -193,10 +197,10 @@ F["1|1.4"] = [
     txt(60,232,"BACK OFFICE — processing",{a:"start",s:12,w:800,c:C.muted}),
     ...["Operations","Settlement &amp; custody","Technology","Finance / HR"].map((s,i)=>
       box(36+i*168,240,152,28,"#fff",C.muted,7) + txt(112+i*168,258,s,{s:10,c:C.muted})),
-    box(150,292,180,28,C.greenSoft,C.green,7), txt(240,310,"PRIVATE SIDE (inside info)",{s:10,c:"#0a6b45",w:700}),
+    box(106,292,238,28,C.greenSoft,C.green,7), txt(225,310,"PRIVATE SIDE (inside info)",{s:10,c:"#0a6b45",w:700}),
     `<line x1="360" y1="288" x2="360" y2="324" stroke="${C.red}" stroke-width="3" stroke-dasharray="5 4"/>`,
     txt(360,286,"Chinese wall",{s:9.5,c:C.red,w:800}),
-    box(390,292,180,28,C.soft,C.brand,7), txt(480,310,"PUBLIC SIDE (research/trading)",{s:10,c:C.dark,w:700})
+    box(376,292,238,28,C.soft,C.brand,7), txt(495,310,"PUBLIC SIDE (research/trading)",{s:10,c:C.dark,w:700})
   ].join("")) },
 
 { title:"Figure 1.8 — Who may perform investment-banking operations in Vietnam",
@@ -239,20 +243,20 @@ F["1|1.5"] = [
 F["2|2.1"] = [
 { title:"Figure 2.1 — Underwriting: who carries the placement risk",
   cap:"Underwriting rents the bank's <b>balance sheet</b> and <b>distribution network</b> to the issuer. The four commitment types differ only in where the risk of unsold securities lands — and the gross spread the issuer pays rises with the risk the bank absorbs.",
-  svg: svg(720,250, [
-    ...[["Firm commitment","Bank buys the entire issue","BANK bears risk",C.red,40],
-        ["Best efforts","Bank only agrees to try","ISSUER bears risk",C.green,220],
-        ["Bought deal","Bank buys the block instantly","BANK — highest risk",C.red,400],
-        ["Standby","Bank buys the unsubscribed rest","BANK — residual",C.amber,580]
-       ].map(([n,d,r,col,x])=>
-      box(x-15,50,150,120,"#fff",col,9) +
-      txt(x+60,74,n,{s:11.5,w:800,c:C.dark}) +
-      txt(x+60,100,d,{s:9.5,c:C.muted}) +
-      box(x+5,120,110,30,col===C.red?C.redSoft:(col===C.green?C.greenSoft:C.amberSoft),col,6) +
-      txt(x+60,140,r,{s:9.5,c:col,w:700})),
+  svg: svg(720,256, [
+    ...[["Firm commitment",["Bank buys the","entire issue"],["BANK","bears risk"],C.red,12],
+        ["Best efforts",["Bank only agrees","to try"],["ISSUER","bears risk"],C.green,189],
+        ["Bought deal",["Bank buys the","block instantly"],["BANK —","highest risk"],C.red,366],
+        ["Standby",["Bank buys the","unsubscribed rest"],["BANK —","residual"],C.amber,543]
+       ].map(([n,dLines,rLines,col,x])=>
+      box(x,46,165,134,"#fff",col,9) +
+      txt(x+82.5,69,n,{s:11,w:800,c:C.dark}) +
+      lines(x+82.5,91,dLines,{s:9.5,c:C.muted,lh:13}) +
+      box(x+8,125,149,40,col===C.red?C.redSoft:(col===C.green?C.greenSoft:C.amberSoft),col,6) +
+      lines(x+82.5,142,rLines,{s:9.2,c:col,w:700,lh:13})),
     txt(360,26,"Placement risk transfers at the underwriting agreement",{s:12,w:700,c:C.brand}),
-    box(140,196,440,32,C.soft,C.brand,7),
-    txt(360,216,"Gross spread = (Offer price − Proceeds to issuer) / Offer price",{s:11.5,c:C.dark,w:700})
+    box(66,198,588,34,C.soft,C.brand,7),
+    txt(360,219,"Gross spread = (Offer price − Proceeds to issuer) / Offer price",{s:11,c:C.dark,w:700})
   ].join("")) }
 ];
 
@@ -279,14 +283,14 @@ F["2|2.2"] = [
 { title:"Figure 2.3 — Where the money goes in an offering",
   cap:"A worked waterfall: 10m shares at $20 with a 15% greenshoe raises <b>$230m gross</b>; a 6% gross spread pays the syndicate <b>$13.8m</b>, leaving <b>$216.2m</b> for the issuer. If the shares then close above the offer price, further value — &lsquo;money left on the table&rsquo; — accrues to the allocated investors rather than to the company.",
   svg: svg(720,250, [
-    ...[["Base deal 10m × $20","200",200,C.brand,40],
-        ["+ greenshoe 1.5m","30",30,C.green,190],
-        ["Gross proceeds","230",230,C.dark,330],
-        ["− spread 6%","13.8",14,C.red,480],
-        ["Net to issuer","216.2",216,C.green,610]
+    ...[["Base deal 10m × $20","200",200,C.brand,78],
+        ["+ greenshoe 1.5m","30",30,C.green,219],
+        ["Gross proceeds","230",230,C.dark,360],
+        ["− spread 6%","13.8",14,C.red,501],
+        ["Net to issuer","216.2",216,C.green,642]
        ].map(([n,v,h,col,x])=>{
       const H = Number(h)*0.62, y = 190-H;
-      return `<rect x="${x-42}" y="${y}" width="84" height="${H}" rx="5" fill="${col}"/>` +
+      return `<rect x="${x-40}" y="${y}" width="80" height="${H}" rx="5" fill="${col}"/>` +
              txt(x,y-8,"$"+v+"m",{s:11,w:800,c:col}) +
              txt(x,208,n,{s:9.5,c:C.muted});
     }),
@@ -507,15 +511,15 @@ F["4|4.4"] = [
         ["4. Review &amp; rebalance","Performance vs goals,<tspan>life events, drift</tspan>",C.amber]
        ].map(([n,d,col],i)=>{
       const parts = d.split("<tspan>").map(t=>t.replace("</tspan>",""));
-      const x = 20 + i*176;
-      return box(x,60,160,84,col===C.green?C.greenSoft:(col===C.amber?C.amberSoft:C.soft),col,9) +
-             txt(x+80,84,n,{s:11,w:800,c:col}) + lines(x+80,106,parts,{s:9.5,c:C.muted,lh:13}) +
-             (i<3? arrow(x+164,102,x+174,102,col) : "");
+      const x = 12 + i*176;
+      return box(x,60,166,84,col===C.green?C.greenSoft:(col===C.amber?C.amberSoft:C.soft),col,9) +
+             txt(x+83,84,n,{s:10,w:800,c:col}) + lines(x+83,106,parts,{s:9.3,c:C.muted,lh:13}) +
+             (i<3? arrow(x+169,102,x+185,102,col) : "");
     }),
-    `<path d="M690 102 q26 60 -330 60 q-356 0 -330 -60" fill="none" stroke="${C.line}" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ah)"/>`,
+    `<path d="M694 102 q22 60 -334 60 q-356 0 -334 -60" fill="none" stroke="${C.line}" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ah)"/>`,
     txt(360,196,"continuous cycle — the IPS is revisited at every review",{s:10,c:C.muted}),
     txt(360,30,"Goals-based advice, not product selling",{s:12,w:800,c:C.dark}),
-    box(210,214,300,28,C.redSoft,C.red,7),
+    box(130,214,460,28,C.redSoft,C.red,7),
     txt(360,233,"Suitability + disclosure = the sector's key legal duty",{s:10.5,c:C.red,w:700})
   ].join("")) }
 ];

@@ -5187,7 +5187,7 @@
     "id": "QB-129",
     "ch": 2,
     "level": 3,
-    "q": "Under the same auction in the previous question, the lowest successful bid price (clearing price) is approximately:",
+    "q": "Company Z conducts a public auction of 200,000 shares (starting price 20,000 VND/share) with bids received: A (60,000 @ 25,000), B (80,000 @ 22,000), C (50,000 @ 21,000), and D (40,000 @ 19,500). The lowest successful bid price (clearing price) is approximately:",
     "opts": [
       "25,000 VND",
       "22,000 VND",
@@ -5198,7 +5198,7 @@
     "expl": "The correct choice is &ldquo;21,000 VND&rdquo;. Review Chapter 2 &mdash; Capital Raising Support Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #129 &middot; Ch.2",
     "srcVi": "Faculty question bank #129 &middot; Chương 2",
-    "qVi": "Cũng trong cuộc đấu giá ở câu trước, mức giá trúng thấp nhất (giá thanh toán) xấp xỉ:",
+    "qVi": "Công ty Z tổ chức đấu giá công khai 200.000 cổ phần (giá khởi điểm 20.000 đồng/cổ phần) với các hồ sơ đặt mua: A (60.000 @ 25.000), B (80.000 @ 22.000), C (50.000 @ 21.000) và D (40.000 @ 19.500). Mức giá trúng thấp nhất (giá thanh toán) xấp xỉ:",
     "optsVi": [
       "25.000 đồng",
       "22.000 đồng",
@@ -5499,7 +5499,7 @@
     "id": "QB-142",
     "ch": 2,
     "level": 3,
-    "q": "Following the same auction (offering 100,000 shares, with bidders as above), the lowest successful price (clearing price) is approximately:",
+    "q": "An issuer holds a public auction of 100,000 shares with bids: A (30,000 @ 50,000 VND), B (40,000 @ 48,000 VND), and C (50,000 @ 47,500 VND). The lowest successful price (clearing price) is approximately:",
     "opts": [
       "50,000 VND",
       "48,000 VND",
@@ -5510,7 +5510,7 @@
     "expl": "The correct choice is &ldquo;47,500 VND&rdquo;. Review Chapter 2 &mdash; Capital Raising Support Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #142 &middot; Ch.2",
     "srcVi": "Faculty question bank #142 &middot; Chương 2",
-    "qVi": "Cũng trong cuộc đấu giá đó (chào bán 100.000 cổ phần, với các bên đặt giá như trên), mức giá trúng thấp nhất (giá thanh toán) xấp xỉ:",
+    "qVi": "Một tổ chức phát hành tổ chức đấu giá công khai 100.000 cổ phần với các hồ sơ đặt mua: A (30.000 @ 50.000 đồng), B (40.000 @ 48.000 đồng) và C (50.000 @ 47.500 đồng). Mức giá trúng thấp nhất (giá thanh toán) xấp xỉ:",
     "optsVi": [
       "50.000 đồng",
       "48.000 đồng",
@@ -5595,7 +5595,7 @@
     "id": "QB-146",
     "ch": 2,
     "level": 4,
-    "q": "Using the same rights issue (10,000,000 shares at 50,000 VND, new shares at 40,000 VND, 4 rights per new share), the theoretical ex-rights price (TERP) is approximately:",
+    "q": "In a rights issue (10,000,000 shares at 50,000 VND, new shares at 40,000 VND, 4 rights per new share), the theoretical ex-rights price (TERP) is approximately:",
     "opts": [
       "48,000 VND",
       "50,000 VND",
@@ -5606,7 +5606,7 @@
     "expl": "The correct choice is &ldquo;48,000 VND&rdquo;. Review Chapter 2 &mdash; Capital Raising Support Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #146 &middot; Ch.2",
     "srcVi": "Faculty question bank #146 &middot; Chương 2",
-    "qVi": "Vẫn với đợt phát hành quyền mua đó (10.000.000 cổ phần ở 50.000 đồng, cổ phần mới ở 40.000 đồng, 4 quyền cho mỗi cổ phần mới), giá lý thuyết sau khi tách quyền (TERP) xấp xỉ:",
+    "qVi": "Trong một đợt phát hành quyền mua (10.000.000 cổ phần ở 50.000 đồng, cổ phần mới ở 40.000 đồng, 4 quyền cho mỗi cổ phần mới), giá lý thuyết sau khi tách quyền (TERP) xấp xỉ:",
     "optsVi": [
       "48.000 đồng",
       "50.000 đồng",
@@ -5619,7 +5619,7 @@
     "id": "QB-147",
     "ch": 2,
     "level": 4,
-    "q": "Using the same data (cum-rights price 50,000 VND, subscription price 40,000 VND, 4 rights per new share), the theoretical value of one right is approximately:",
+    "q": "For a rights issue with cum-rights price 50,000 VND, subscription price 40,000 VND, and 4 rights per new share, the theoretical value of one right is approximately:",
     "opts": [
       "2,000 VND",
       "8,000 VND",
@@ -5630,7 +5630,7 @@
     "expl": "The correct choice is &ldquo;2,000 VND&rdquo;. Review Chapter 2 &mdash; Capital Raising Support Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #147 &middot; Ch.2",
     "srcVi": "Faculty question bank #147 &middot; Chương 2",
-    "qVi": "Vẫn với dữ liệu đó (giá kèm quyền 50.000 đồng, giá đăng ký mua 40.000 đồng, 4 quyền cho mỗi cổ phần mới), giá trị lý thuyết của một quyền xấp xỉ:",
+    "qVi": "Với đợt phát hành quyền mua có giá kèm quyền 50.000 đồng, giá đăng ký mua 40.000 đồng và 4 quyền cho mỗi cổ phần mới, giá trị lý thuyết của một quyền xấp xỉ:",
     "optsVi": [
       "2.000 đồng",
       "8.000 đồng",
@@ -7707,7 +7707,7 @@
     "id": "QB-234",
     "ch": 3,
     "level": 4,
-    "q": "Using the same projections as the previous question but with WACC = 12%, the approximate enterprise value at the start of Year 1 will:",
+    "q": "A target has projected free cash flows of 10, 20, 30, 40, and 50 billion VND in Years 1–5 and a Year 5 terminal value of 1,000 billion VND. If the discount rate rises from WACC = 10% to WACC = 12%, the approximate enterprise value at the start of Year 1 will:",
     "opts": [
       "Increase relative to the WACC = 10% case",
       "Decrease relative to the WACC = 10% case",
@@ -7718,7 +7718,7 @@
     "expl": "The correct choice is &ldquo;Decrease relative to the WACC = 10% case&rdquo;. Review Chapter 3 &mdash; Mergers & Acquisitions (M&A) Support Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #234 &middot; Ch.3",
     "srcVi": "Faculty question bank #234 &middot; Chương 3",
-    "qVi": "Vẫn với dự phóng như câu trước nhưng với WACC = 12%, giá trị doanh nghiệp xấp xỉ tại đầu Năm 1 sẽ:",
+    "qVi": "Một công ty mục tiêu có dòng tiền tự do dự phóng 10, 20, 30, 40 và 50 tỷ đồng trong các Năm 1–5 cùng giá trị cuối kỳ tại cuối Năm 5 là 1.000 tỷ đồng. Nếu tỷ suất chiết khấu tăng từ WACC = 10% lên WACC = 12%, giá trị doanh nghiệp xấp xỉ tại đầu Năm 1 sẽ:",
     "optsVi": [
       "Tăng so với trường hợp WACC = 10%",
       "Giảm so với trường hợp WACC = 10%",
@@ -7779,7 +7779,7 @@
     "id": "QB-237",
     "ch": 3,
     "level": 4,
-    "q": "Using the same LBO data, the rough multiple of money (MoM) on the equity investment is approximately:",
+    "q": "In an LBO, an equity sponsor invests 200 billion VND alongside 800 billion VND of debt to buy a target for 1,000 billion VND, then sells it after 5 years for 1,800 billion VND with 400 billion VND of debt remaining (equity proceeds of 1,400 billion VND). The rough multiple of money (MoM) on the equity investment is approximately:",
     "opts": [
       "2x",
       "7x",
@@ -7790,7 +7790,7 @@
     "expl": "The correct choice is &ldquo;7x&rdquo;. Review Chapter 3 &mdash; Mergers & Acquisitions (M&A) Support Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #237 &middot; Ch.3",
     "srcVi": "Faculty question bank #237 &middot; Chương 3",
-    "qVi": "Vẫn với dữ liệu LBO đó, bội số tiền (MoM) xấp xỉ trên khoản đầu tư vốn chủ là:",
+    "qVi": "Trong một thương vụ LBO, nhà tài trợ đầu tư 200 tỷ đồng vốn chủ cùng 800 tỷ đồng nợ để mua công ty mục tiêu với giá 1.000 tỷ đồng, sau 5 năm bán lại với giá 1.800 tỷ đồng khi còn 400 tỷ đồng nợ (vốn chủ thu về 1.400 tỷ đồng). Bội số tiền (MoM) xấp xỉ trên khoản đầu tư vốn chủ là:",
     "optsVi": [
       "2 lần",
       "7 lần",
@@ -9195,7 +9195,7 @@
     "id": "QB-296",
     "ch": 4,
     "level": 3,
-    "q": "Using the same data (NAV = 16 billion VND) and 1,600,000 fund certificates outstanding, NAV per certificate is:",
+    "q": "A mutual fund has a net asset value (NAV) of 16 billion VND and 1,600,000 fund certificates outstanding. The NAV per certificate is:",
     "opts": [
       "10,000 VND",
       "12,500 VND",
@@ -9206,7 +9206,7 @@
     "expl": "The correct choice is &ldquo;10,000 VND&rdquo;. Review Chapter 4 &mdash; Asset Management Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #296 &middot; Ch.4",
     "srcVi": "Faculty question bank #296 &middot; Chương 4",
-    "qVi": "Vẫn với dữ liệu đó (NAV = 16 tỷ đồng) và 1.600.000 chứng chỉ quỹ đang lưu hành, NAV mỗi chứng chỉ là:",
+    "qVi": "Một quỹ đầu tư có giá trị tài sản ròng (NAV) bằng 16 tỷ đồng và 1.600.000 chứng chỉ quỹ đang lưu hành. NAV mỗi chứng chỉ quỹ là:",
     "optsVi": [
       "10.000 đồng",
       "12.500 đồng",
@@ -9819,7 +9819,7 @@
     "id": "QB-322",
     "ch": 4,
     "level": 4,
-    "q": "Using the same data, the multiple of money (MoM) on the equity investment is approximately:",
+    "q": "A PE fund invests 100 billion VND of equity alongside 400 billion VND of debt to buy a target for 500 billion VND, and exits after 5 years at 700 billion VND with 100 billion VND of debt remaining (equity proceeds of 600 billion VND). The multiple of money (MoM) on the equity investment is approximately:",
     "opts": [
       "6x",
       "2x",
@@ -9830,7 +9830,7 @@
     "expl": "The correct choice is &ldquo;6x&rdquo;. Review Chapter 4 &mdash; Asset Management Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #322 &middot; Ch.4",
     "srcVi": "Faculty question bank #322 &middot; Chương 4",
-    "qVi": "Vẫn với dữ liệu đó, bội số tiền (MoM) trên khoản đầu tư vốn chủ xấp xỉ:",
+    "qVi": "Một quỹ vốn cổ phần tư nhân đầu tư 100 tỷ đồng vốn chủ cùng 400 tỷ đồng nợ để mua công ty mục tiêu giá 500 tỷ đồng, và thoái vốn sau 5 năm ở mức 700 tỷ đồng khi còn 100 tỷ đồng nợ (vốn chủ thu về 600 tỷ đồng). Bội số tiền (MoM) trên khoản đầu tư vốn chủ xấp xỉ:",
     "optsVi": [
       "6 lần",
       "2 lần",
@@ -13299,7 +13299,7 @@
     "id": "QB-467",
     "ch": 6,
     "level": 3,
-    "q": "Using the same margin example (margin loan 50 million VND, total value 100 million VND, interest rate 10% per year), the interest expense after one year is approximately:",
+    "q": "In a margin account with a margin loan of 50 million VND, total position value of 100 million VND, and an interest rate of 10% per year, the interest expense after one year is approximately:",
     "opts": [
       "5 million VND",
       "10 million VND",
@@ -13310,7 +13310,7 @@
     "expl": "The correct choice is &ldquo;5 million VND&rdquo;. Review Chapter 6 &mdash; Secondary Market Transaction Support Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #467 &middot; Ch.6",
     "srcVi": "Faculty question bank #467 &middot; Chương 6",
-    "qVi": "Vẫn với ví dụ ký quỹ đó (khoản vay 50 triệu đồng, tổng giá trị 100 triệu đồng, lãi suất 10%/năm), chi phí lãi sau một năm xấp xỉ:",
+    "qVi": "Trong tài khoản ký quỹ có khoản vay 50 triệu đồng, tổng giá trị vị thế 100 triệu đồng và lãi suất 10%/năm, chi phí lãi vay sau một năm xấp xỉ:",
     "optsVi": [
       "5 triệu đồng",
       "10 triệu đồng",
@@ -13731,7 +13731,7 @@
     "id": "QB-485",
     "ch": 6,
     "level": 4,
-    "q": "Using the same margin example (initial equity 100 million VND, total position 200 million VND), if share P falls to 40,000 VND after one year, the loss (before interest) is:",
+    "q": "An investor uses 100 million VND of equity and a 100 million VND margin loan to buy 4,000 shares of P at 50,000 VND/share (total position 200 million VND). If share P falls to 40,000 VND after one year, the loss (before interest) is:",
     "opts": [
       "40 million VND (a 40% loss on equity)",
       "20 million VND",
@@ -13742,7 +13742,7 @@
     "expl": "The correct choice is &ldquo;40 million VND (a 40% loss on equity)&rdquo;. Review Chapter 6 &mdash; Secondary Market Transaction Support Operations &mdash; for the underlying concept.",
     "src": "Faculty question bank #485 &middot; Ch.6",
     "srcVi": "Faculty question bank #485 &middot; Chương 6",
-    "qVi": "Vẫn với ví dụ ký quỹ đó (vốn chủ ban đầu 100 triệu đồng, tổng vị thế 200 triệu đồng), nếu cổ phiếu P giảm xuống 40.000 đồng sau một năm, khoản lỗ (trước lãi vay) là:",
+    "qVi": "Một nhà đầu tư dùng 100 triệu đồng vốn chủ và vay ký quỹ 100 triệu đồng để mua 4.000 cổ phiếu P giá 50.000 đồng/cổ phần (tổng vị thế 200 triệu đồng). Nếu cổ phiếu P giảm xuống 40.000 đồng sau một năm, khoản lỗ (trước lãi vay) là:",
     "optsVi": [
       "40 triệu đồng (lỗ 40% trên vốn chủ)",
       "20 triệu đồng",
@@ -14739,7 +14739,7 @@
     "id": "X2-07",
     "ch": 2,
     "level": 3,
-    "q": "Using the previous data (cum-rights VND 60,000, TERP VND 56,000, 1-for-4), the theoretical value of one right is:",
+    "q": "For a 1-for-4 rights issue with cum-rights price VND 60,000 and TERP VND 56,000, the theoretical value of one right is:",
     "opts": [
       "VND 2,000",
       "VND 20,000",
@@ -14750,7 +14750,7 @@
     "expl": "Value of a right = cum-rights price − TERP = 60,000 − 56,000 = VND 4,000. Equivalently (TERP − subscription price)/N = (56,000 − 40,000)/4 = 4,000.",
     "src": "[2] Ch.5 §5.5.2",
     "srcVi": "[2] Chương 5 §5.5.2",
-    "qVi": "Dùng dữ liệu ở câu trước (giá kèm quyền 60.000 đồng, TERP 56.000 đồng, tỷ lệ 1:4), giá trị lý thuyết của một quyền là:",
+    "qVi": "Với đợt phát hành quyền mua tỷ lệ 1:4 có giá kèm quyền 60.000 đồng và TERP 56.000 đồng, giá trị lý thuyết của một quyền là:",
     "optsVi": [
       "2.000 đồng",
       "20.000 đồng",
@@ -15291,7 +15291,7 @@
     "id": "X3-10",
     "ch": 3,
     "level": 2,
-    "q": "Due diligence in an M&A transaction primarily aims to:",
+    "q": "Before a buyer signs a binding M&A purchase agreement, what is the primary operational purpose of due diligence?",
     "opts": [
       "Replace the audit",
       "Set the exchange's listing price",
@@ -15302,7 +15302,7 @@
     "expl": "Due diligence covers commercial, financial, tax, legal, environmental, HR and IT matters, validating the basis of the price and shaping warranties and indemnities.",
     "src": "Ch.3 §3.2.2; [2] Ch.6 §6.3.3",
     "srcVi": "Chương 3 §3.2.2; [2] Chương 6 §6.3.3",
-    "qVi": "Thẩm định trong một giao dịch M&A chủ yếu nhằm:",
+    "qVi": "Trước khi bên mua ký hợp đồng mua bán M&A ràng buộc, mục đích nghiệp vụ cốt lõi của hoạt động thẩm định (due diligence) là gì?",
     "optsVi": [
       "Thay thế việc kiểm toán",
       "Ấn định giá niêm yết của sở giao dịch",
@@ -17643,7 +17643,7 @@
     "id": "Y2-06",
     "ch": 2,
     "level": 3,
-    "q": "Using the previous figures, the value of one right is:",
+    "q": "In a 1-for-5 rights issue at VND 20,000 when existing shares trade cum-rights at VND 32,000 (TERP VND 30,000), the theoretical value of one right is:",
     "opts": [
       "VND 1,667",
       "VND 2,000",
@@ -17654,7 +17654,7 @@
     "expl": "Right = cum-rights − TERP = 32,000 − 30,000 = VND 2,000.",
     "src": "[2] Ch.5 §5.5.2",
     "srcVi": "[2] Chương 5 §5.5.2",
-    "qVi": "Dùng các số liệu ở câu trước, giá trị của một quyền là:",
+    "qVi": "Trong đợt phát hành quyền mua tỷ lệ 1:5 ở giá 20.000 đồng khi cổ phiếu giao dịch kèm quyền ở 32.000 đồng (TERP 30.000 đồng), giá trị lý thuyết của một quyền là:",
     "optsVi": [
       "1.667 đồng",
       "2.000 đồng",
@@ -21939,7 +21939,7 @@
     "id": "Z6-14",
     "ch": 6,
     "level": 4,
-    "q": "Using the previous data with a 30% maintenance margin, the client is:",
+    "q": "A margin account holds equity of VND 300m and a margin loan of VND 500m (position market value VND 800m). With a 30% maintenance margin, the client is:",
     "opts": [
       "Unable to be assessed",
       "Above the requirement, with an equity ratio of 37.5%",
@@ -21950,7 +21950,7 @@
     "expl": "37.5% exceeds the 30% maintenance level, so no call arises — though the buffer is modest.",
     "src": "Ch.6 §6.4.1",
     "srcVi": "Chương 6 §6.4.1",
-    "qVi": "Dùng dữ liệu ở câu trước với ký quỹ duy trì 30%, khách hàng đang:",
+    "qVi": "Một tài khoản ký quỹ có vốn chủ 300 triệu đồng và khoản vay ký quỹ 500 triệu đồng (giá trị thị trường vị thế 800 triệu đồng). Với tỷ lệ ký quỹ duy trì 30%, khách hàng đang:",
     "optsVi": [
       "Không thể đánh giá được",
       "Trên mức yêu cầu, với tỷ lệ vốn chủ 37,5%",
@@ -22467,7 +22467,7 @@
     "id": "W2-06",
     "ch": 2,
     "level": 3,
-    "q": "Using the previous figures, the value of one right is:",
+    "q": "In a 1-for-2 rights issue at VND 24,000 when existing shares trade cum-rights at VND 45,000 (TERP VND 38,000), the theoretical value of one right is:",
     "opts": [
       "VND 3,500",
       "VND 14,000",
@@ -22478,7 +22478,7 @@
     "expl": "Right = cum-rights − TERP = 45,000 − 38,000 = VND 7,000.",
     "src": "[2] Ch.5 §5.5.2",
     "srcVi": "[2] Chương 5 §5.5.2",
-    "qVi": "Dùng các số liệu ở câu trước, giá trị của một quyền là:",
+    "qVi": "Trong đợt phát hành quyền mua tỷ lệ 1:2 ở giá 24.000 đồng khi cổ phiếu giao dịch kèm quyền ở 45.000 đồng (TERP 38.000 đồng), giá trị lý thuyết của một quyền là:",
     "optsVi": [
       "3.500 đồng",
       "14.000 đồng",
@@ -22731,7 +22731,7 @@
     "id": "W3-03",
     "ch": 3,
     "level": 4,
-    "q": "Continuing the previous question, if the premium offered is VND 3,000bn, the acquirer is:",
+    "q": "An acquirer identifies annual M&A synergies of VND 300bn (taxed at 20%, discounted at 10% in perpetuity, PV = VND 2,400bn). If the acquisition premium offered is VND 3,000bn, the acquirer is:",
     "opts": [
       "Creating value of VND 600bn",
       "Overpaying by about VND 600bn relative to the synergies identified",
@@ -22742,7 +22742,7 @@
     "expl": "Paying more than the present value of the benefits transfers value to the target's shareholders — the standard explanation for acquirers' poor average returns.",
     "src": "Ch.3 §3.3",
     "srcVi": "Chương 3 §3.3",
-    "qVi": "Tiếp câu trước, nếu mức thặng dư chào ra là 3.000 tỷ đồng, bên thâu tóm đang:",
+    "qVi": "Một bên thâu tóm xác định được cộng hưởng M&A 300 tỷ đồng/năm (thuế suất 20%, chiết khấu 10% vĩnh viễn, hiện giá 2.400 tỷ đồng). Nếu mức thặng dư chào mua là 3.000 tỷ đồng, bên thâu tóm đang:",
     "optsVi": [
       "Tạo ra giá trị 600 tỷ đồng",
       "Trả thừa khoảng 600 tỷ đồng so với các cộng hưởng đã nhận diện",
@@ -23379,7 +23379,7 @@
     "id": "W5-04",
     "ch": 5,
     "level": 4,
-    "q": "The previous result suggests that for this company EV/EBITDA:",
+    "q": "A capital-intensive company has EBITDA of VND 900bn and capex of VND 600bn; at 8× EV/EBITDA its EV/(EBITDA − capex) jumps to 24.0×. This contrast suggests that for such a firm, EV/EBITDA:",
     "opts": [
       "Materially flatters the valuation by ignoring the capital required to sustain the business",
       "Cannot be computed",
@@ -23390,7 +23390,7 @@
     "expl": "For capital-intensive firms EBITDA overstates distributable cash, so EV/EBIT or EV/(EBITDA − capex) discriminates better.",
     "src": "[2] Ch.4 §4.8.4.1",
     "srcVi": "[2] Chương 4 §4.8.4.1",
-    "qVi": "Kết quả ở câu trước gợi ý rằng với công ty này, EV/EBITDA:",
+    "qVi": "Một công ty thâm dụng vốn có EBITDA 900 tỷ đồng và chi tiêu vốn 600 tỷ đồng; ở mức 8× EV/EBITDA thì bội số EV/(EBITDA − chi tiêu vốn) tăng vọt lên 24,0 lần. Sự tương phản này gợi ý rằng với doanh nghiệp như vậy, EV/EBITDA:",
     "optsVi": [
       "Tô hồng mức định giá một cách đáng kể bằng cách bỏ qua lượng vốn cần thiết để duy trì doanh nghiệp",
       "Không thể tính được",
@@ -24095,7 +24095,7 @@
     "id": "B7-05",
     "ch": 3,
     "level": 4,
-    "q": "Continuing the previous question: the chief executive argues the deal must create value because it is accretive. The correct rebuttal is:",
+    "q": "An acquirer trading at 20× P/E buys a target at 16.25× P/E in an all-stock deal, making the transaction EPS-accretive. The chief executive argues the deal must create value because it is accretive. The correct rebuttal is:",
     "opts": [
       "The accretion figure was calculated incorrectly",
       "Accretion follows automatically whenever a high-P/E acquirer buys a lower-P/E target, and would still occur even if the deal destroyed value each year — the test of value is whether the present value of synergies exceeds the premium",
@@ -24104,7 +24104,7 @@
     ],
     "ans": 1,
     "expl": "A measure that can be satisfied while value is being destroyed is not a measure of value. Accretion is a consequence of the two P/E ratios, not evidence about synergies. This is one of the most frequently examined points in the chapter.",
-    "qVi": "Tiếp câu trên: tổng giám đốc lập luận rằng thương vụ chắc chắn tạo giá trị vì nó làm tăng lãi cơ bản. Cách bác lại đúng là:",
+    "qVi": "Một bên mua đang giao dịch ở P/E 20 lần thâu tóm công ty mục tiêu ở P/E 16,25 lần hoàn toàn bằng cổ phiếu, khiến thương vụ làm tăng EPS. Tổng giám đốc lập luận rằng thương vụ chắc chắn tạo giá trị vì làm tăng lãi cơ bản. Cách bác lại đúng là:",
     "optsVi": [
       "Con số tăng lãi cơ bản đã tính sai",
       "Tăng lãi cơ bản tự động xảy ra mỗi khi bên mua có P/E cao mua doanh nghiệp có P/E thấp hơn, và vẫn xảy ra ngay cả khi thương vụ phá huỷ giá trị mỗi năm — phép thử giá trị là hiện giá cộng hưởng có vượt thặng dư chào mua hay không",
@@ -24325,7 +24325,7 @@
     "id": "B7-15",
     "ch": 5,
     "level": 4,
-    "q": "Same company, same buyback of 20 million shares at 50,000đ — but funded by borrowing 1,000 bn đ at 10% with a 20% tax rate. The new EPS is:",
+    "q": "A company earns 400 bn đ on 200 million shares (EPS 2,000đ) with shares at 50,000đ. It buys back 20 million shares at 50,000đ, funded by borrowing 1,000 bn đ at 10% with a 20% tax rate. The new EPS is:",
     "opts": [
       "2,222đ, the same as the cash-funded case",
       "1,778đ, a decrease of 11.1%",
@@ -24334,7 +24334,7 @@
     ],
     "ans": 1,
     "expl": "After-tax interest = 1,000 × 10% × (1 − 20%) = 80 bn. Earnings fall to 320 bn; 320/180m = 1,778đ. The identical transaction is accretive when funded with cash and dilutive when funded with debt — proof that 'EPS rises' says nothing about value until you ask what paid for it.",
-    "qVi": "Vẫn doanh nghiệp đó, vẫn mua lại 20 triệu cổ phần giá 50.000đ — nhưng tài trợ bằng khoản vay 1.000 tỷ đồng lãi suất 10%, thuế suất 20%. EPS mới là:",
+    "qVi": "Một doanh nghiệp có lợi nhuận 400 tỷ đồng trên 200 triệu cổ phần (EPS 2.000đ), giá cổ phiếu 50.000đ. Doanh nghiệp mua lại 20 triệu cổ phần giá 50.000đ bằng khoản vay 1.000 tỷ đồng lãi suất 10%, thuế suất 20%. EPS mới là:",
     "optsVi": [
       "2.222đ, giống hệt trường hợp dùng tiền mặt",
       "1.778đ, giảm 11,1%",

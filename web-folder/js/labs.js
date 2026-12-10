@@ -16,7 +16,7 @@ function LG(){ return (window.I18N && window.I18N.lang) || "en"; }
 /** Bộ định dạng theo một ngôn ngữ cố định — "bi" dùng quy ước tiếng Việt. */
 function FMT(lg){
   const vi = lg !== "en", loc = vi ? "vi-VN" : "en-US";
-  const n = (v,d)=>{ d = d==null?2:d; v = +v; if(!isFinite(v)) return String(v);
+  const n = (v,d)=>{ d = d==null?2:d; v = +v; if(!isFinite(v)) return "—";
     if(Math.abs(v) < 0.5*Math.pow(10,-d)) v = 0;
     return v.toLocaleString(loc, {minimumFractionDigits:d, maximumFractionDigits:d}); };
   return { vi, n,
@@ -42,7 +42,11 @@ function NA(){ return LG()==="en" ? "n/a" : "không xác định"; }
 function plot(canvas, opts){
   const ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
-  const {xmin,xmax,ymin,ymax} = opts;
+  let {xmin,xmax,ymin,ymax} = opts;
+  if(!isFinite(xmin)) xmin = 0; if(!isFinite(xmax)) xmax = 1;
+  if(!isFinite(ymin)) ymin = 0; if(!isFinite(ymax)) ymax = 1;
+  if(Math.abs(xmax - xmin) < 1e-9){ xmin -= 1; xmax += 1; }
+  if(Math.abs(ymax - ymin) < 1e-9){ ymin -= 1; ymax += 1; }
   const xlabel = String(opts.xlabel||"").replace(/\n/g, "  ·  ");
   const yl = String(opts.ylabel||"").split("\n");
   const m = {l: yl.length>1 ? 84 : 70, r:18, t:16, b:42};
@@ -182,14 +186,14 @@ window.LABS = {
     <div class="lab-panel">
       <div class="lab-controls">
         <h4>${th("Deal terms","Điều khoản đợt chào bán")}</h4>
-        <div class="ctl"><label>${th("Base shares offered (m)","Số cổ phần chào bán cơ sở (triệu)")}</label><input type="number" id="u_sh" value="10" step="0.5"></div>
-        <div class="ctl"><label>${th("Offer price ($)","Giá chào bán ($)")}</label><input type="number" id="u_p" value="20" step="0.5"></div>
+        <div class="ctl"><label>${th("Base shares offered (m)","Số cổ phần chào bán cơ sở (triệu)")}</label><input type="number" id="u_sh" value="10" min="0" step="0.5"></div>
+        <div class="ctl"><label>${th("Offer price ($)","Giá chào bán ($)")}</label><input type="number" id="u_p" value="20" min="0" step="0.5"></div>
         <div class="ctl"><label>${th("Gross spread","Phí bảo lãnh gộp (gross spread)")} <span class="val" id="u_sv">6.0%</span></label>
           <input type="range" id="u_s" min="0" max="10" step="0.25" value="6"></div>
         <div class="ctl"><label>${th("Greenshoe exercised","Tỷ lệ thực hiện quyền greenshoe")} <span class="val" id="u_gv">15%</span></label>
           <input type="range" id="u_g" min="0" max="15" step="1" value="15"></div>
         <h4 style="margin-top:12px">${th("Aftermarket","Thị trường sau phát hành")}</h4>
-        <div class="ctl"><label>${th("First-day closing price ($)","Giá đóng cửa ngày giao dịch đầu tiên ($)")}</label><input type="number" id="u_d1" value="24" step="0.5"></div>
+        <div class="ctl"><label>${th("First-day closing price ($)","Giá đóng cửa ngày giao dịch đầu tiên ($)")}</label><input type="number" id="u_d1" value="24" min="0" step="0.5"></div>
       </div>
       <div class="lab-output">
         <div class="result-strip" id="u_out"></div>
@@ -238,13 +242,13 @@ window.LABS = {
     <div class="lab-panel">
       <div class="lab-controls">
         <h4>${th("Acquirer","Bên mua")}</h4>
-        <div class="ctl"><label>EPS ($)</label><input type="number" id="m_eps" value="4.00" step="0.1"></div>
-        <div class="ctl"><label>${th("Shares (m)","Số cổ phần (triệu)")}</label><input type="number" id="m_sh" value="100" step="5"></div>
-        <div class="ctl"><label>${th("Share price ($)","Giá cổ phiếu ($)")}</label><input type="number" id="m_px" value="60" step="1"></div>
+        <div class="ctl"><label>EPS ($)</label><input type="number" id="m_eps" value="4.00" min="0" step="0.1"></div>
+        <div class="ctl"><label>${th("Shares (m)","Số cổ phần (triệu)")}</label><input type="number" id="m_sh" value="100" min="0" step="5"></div>
+        <div class="ctl"><label>${th("Share price ($)","Giá cổ phiếu ($)")}</label><input type="number" id="m_px" value="60" min="0" step="1"></div>
         <h4 style="margin-top:12px">${th("Target","Doanh nghiệp mục tiêu")}</h4>
-        <div class="ctl"><label>${th("Net income ($m)","Lợi nhuận ròng (triệu $)")}</label><input type="number" id="m_tni" value="150" step="5"></div>
-        <div class="ctl"><label>${th("Shares (m)","Số cổ phần (triệu)")}</label><input type="number" id="m_tsh" value="50" step="5"></div>
-        <div class="ctl"><label>${th("Unaffected price ($)","Giá trước khi có tin thương vụ ($)")}</label><input type="number" id="m_tpx" value="40" step="1"></div>
+        <div class="ctl"><label>${th("Net income ($m)","Lợi nhuận ròng (triệu $)")}</label><input type="number" id="m_tni" value="150" min="0" step="5"></div>
+        <div class="ctl"><label>${th("Shares (m)","Số cổ phần (triệu)")}</label><input type="number" id="m_tsh" value="50" min="0" step="5"></div>
+        <div class="ctl"><label>${th("Unaffected price ($)","Giá trước khi có tin thương vụ ($)")}</label><input type="number" id="m_tpx" value="40" min="0" step="1"></div>
         <h4 style="margin-top:12px">${th("Deal terms","Điều khoản thương vụ")}</h4>
         <div class="ctl"><label>${th("Premium","Phần bù")} <span class="val" id="m_prv">25%</span></label>
           <input type="range" id="m_pr" min="0" max="80" step="1" value="25"></div>
@@ -295,19 +299,25 @@ window.LABS = {
       line(p, [[0,0],[100,0]], "#b8c0cf", 1.5, [5,4]);
       line(p, pts, "#14507d", 3);
       dot(p, stockPct, r.accr*100, r.accr>=0?"#0e9f6e":"#dc2626", 6, pct(r.accr*100));
-      const paidPe = r.pfNi? (r.equityPurchase/num("m_tni")) : 0;
-      const acqPe = num("m_px")/num("m_eps");
+      const tniVal = num("m_tni"), epsVal = num("m_eps");
+      const paidPe = (r.pfNi && tniVal > 0) ? (r.equityPurchase / tniVal) : null;
+      const acqPe = epsVal > 0 ? (num("m_px") / epsVal) : null;
+      const hasPePair = paidPe !== null && acqPe !== null;
       document.getElementById("m_note").innerHTML = nn(f => f.vi
         ? `EPS hợp nhất là <b>${f.usd(r.pfEps,3)}</b> so với <b>${f.usd(r.eps)}</b> khi đứng riêng → <b>${r.accr>=0?"làm tăng":"làm giảm"} EPS ${f.p(Math.abs(r.accr*100))}</b>. ` +
-          `Bên mua đang được giao dịch ở mức <b>${f.x(acqPe,1)}</b> lợi nhuận và trả <b>${f.x(paidPe,1)}</b> cho doanh nghiệp mục tiêu. ` +
-          (acqPe > paidPe
-            ? `Vì trả mức P/E <i>thấp hơn</i> P/E của chính mình, riêng phần thanh toán bằng cổ phiếu đã làm tăng EPS.`
-            : `Vì trả mức P/E <i>cao hơn</i> P/E của chính mình, phần thanh toán bằng cổ phiếu làm giảm EPS — thương vụ phải dựa vào nợ vay rẻ và cộng hưởng mới đạt hiệu quả.`)
+          (hasPePair
+            ? `Bên mua đang được giao dịch ở mức <b>${f.x(acqPe,1)}</b> lợi nhuận và trả <b>${f.x(paidPe,1)}</b> cho doanh nghiệp mục tiêu. ` +
+              (acqPe > paidPe
+                ? `Vì trả mức P/E <i>thấp hơn</i> P/E của chính mình, riêng phần thanh toán bằng cổ phiếu đã làm tăng EPS.`
+                : `Vì trả mức P/E <i>cao hơn</i> P/E của chính mình, phần thanh toán bằng cổ phiếu làm giảm EPS — thương vụ phải dựa vào nợ vay rẻ và cộng hưởng mới đạt hiệu quả.`)
+            : `Hệ số P/E chỉ xác định khi lợi nhuận ròng mục tiêu và EPS bên mua đều lớn hơn 0 (hiện tại: P/E bên mua ${acqPe !== null ? f.x(acqPe,1) : "—"}, P/E trả mua ${paidPe !== null ? f.x(paidPe,1) : "—"}).`)
         : `Pro forma EPS is <b>${f.usd(r.pfEps,3)}</b> vs a standalone <b>${f.usd(r.eps)}</b> → <b>${r.accr>=0?"accretive":"dilutive"} ${f.p(Math.abs(r.accr*100))}</b>. ` +
-          `The acquirer trades at <b>${f.x(acqPe,1)}</b> earnings and is paying <b>${f.x(paidPe,1)}</b> for the target. ` +
-          (acqPe > paidPe
-            ? `Since it is paying a <i>lower</i> P/E than its own, the stock component itself is accretive.`
-            : `Since it is paying a <i>higher</i> P/E than its own, the stock component is dilutive — the deal depends on cheap debt and synergies to work.`));
+          (hasPePair
+            ? `The acquirer trades at <b>${f.x(acqPe,1)}</b> earnings and is paying <b>${f.x(paidPe,1)}</b> for the target. ` +
+              (acqPe > paidPe
+                ? `Since it is paying a <i>lower</i> P/E than its own, the stock component itself is accretive.`
+                : `Since it is paying a <i>higher</i> P/E than its own, the stock component is dilutive — the deal depends on cheap debt and synergies to work.`)
+            : `P/E multiples require positive acquirer EPS and target net income (current: acquirer P/E ${acqPe !== null ? f.x(acqPe,1) : "—"}, offer P/E ${paidPe !== null ? f.x(paidPe,1) : "—"}).`));
     };
     bind(el, ["m_eps","m_sh","m_px","m_tni","m_tsh","m_tpx","m_pr","m_st","m_kd","m_syn"], upd);
   }
@@ -322,7 +332,7 @@ window.LABS = {
     <div class="lab-panel">
       <div class="lab-controls">
         <h4>${th("Fund terms","Điều khoản quỹ")}</h4>
-        <div class="ctl"><label>${th("AUM ($m)","Tài sản quản lý – AUM (triệu $)")}</label><input type="number" id="f_aum" value="500" step="50"></div>
+        <div class="ctl"><label>${th("AUM ($m)","Tài sản quản lý – AUM (triệu $)")}</label><input type="number" id="f_aum" value="500" min="0" step="50"></div>
         <div class="ctl"><label>${th("Management fee","Phí quản lý")} <span class="val" id="f_mv">2.00%</span></label>
           <input type="range" id="f_m" min="0" max="3" step="0.05" value="2"></div>
         <div class="ctl"><label>${th("Carried interest","Phí thưởng hiệu quả (carry)")} <span class="val" id="f_cv">20%</span></label>
@@ -390,7 +400,7 @@ window.LABS = {
         <h4>${th("Subject company","Doanh nghiệp cần định giá")}</h4>
         <div class="ctl"><label>${th("EBITDA ($m)","EBITDA (triệu $)")}</label><input type="number" id="c_eb" value="120" step="5"></div>
         <div class="ctl"><label>${th("Net debt ($m)","Nợ ròng (triệu $)")}</label><input type="number" id="c_nd" value="200" step="10"></div>
-        <div class="ctl"><label>${th("Diluted shares (m)","Số cổ phần pha loãng (triệu)")}</label><input type="number" id="c_sh" value="50" step="1"></div>
+        <div class="ctl"><label>${th("Diluted shares (m)","Số cổ phần pha loãng (triệu)")}</label><input type="number" id="c_sh" value="50" min="0" step="1"></div>
         <div class="ctl"><label>EPS ($)</label><input type="number" id="c_eps" value="3.00" step="0.1"></div>
         <h4 style="margin-top:12px">${th("Peer multiples","Bội số của nhóm so sánh")}</h4>
         <div class="ctl"><label>${th("Median EV/EBITDA","EV/EBITDA trung vị")} <span class="val" id="c_mv">9.0×</span></label>
@@ -448,8 +458,8 @@ window.LABS = {
     <div class="lab-panel">
       <div class="lab-controls">
         <h4>${th("Position","Vị thế")}</h4>
-        <div class="ctl"><label>${th("Shares purchased","Số cổ phiếu mua")}</label><input type="number" id="g_n" value="2000" step="100"></div>
-        <div class="ctl"><label>${th("Purchase price ($)","Giá mua ($)")}</label><input type="number" id="g_p" value="60" step="1"></div>
+        <div class="ctl"><label>${th("Shares purchased","Số cổ phiếu mua")}</label><input type="number" id="g_n" value="2000" min="0" step="100"></div>
+        <div class="ctl"><label>${th("Purchase price ($)","Giá mua ($)")}</label><input type="number" id="g_p" value="60" min="0" step="1"></div>
         <h4 style="margin-top:12px">${th("Margin requirements","Yêu cầu ký quỹ")}</h4>
         <div class="ctl"><label>${th("Initial margin","Tỷ lệ ký quỹ ban đầu")} <span class="val" id="g_iv">50%</span></label>
           <input type="range" id="g_i" min="10" max="100" step="5" value="50"></div>
@@ -494,20 +504,21 @@ window.LABS = {
       line(p, [[-70,0],[70,0]], "#c9d0dd", 1.5, [5,4]);
       line(p, pts2, "#8a92a3", 2, [6,4]);
       line(p, pts, "#14507d", 3);
-      const callPct = (callPx/p0-1)*100;
-      if(callPct>=-70 && callPct<=70) line(p, [[callPct,-160],[callPct,160]], "#dc2626", 2, [4,4]);
+      const callPct = p0 > 0 ? (callPx/p0-1)*100 : 0;
+      const headroom = callPx > 0 ? (p1/callPx-1)*100 : 0;
+      if(p0 > 0 && callPct>=-70 && callPct<=70) line(p, [[callPct,-160],[callPct,160]], "#dc2626", 2, [4,4]);
       dot(p, d, ret, called?"#dc2626":"#0e9f6e", 6, pct(ret));
       document.getElementById("g_note").innerHTML = nn(f => f.vi
         ? `Đòn bẩy <b>${f.x(lev,2)}</b> biến mức thay đổi giá ${f.p(d,0)} thành tỷ suất sinh lời <b>${f.p(ret)}</b> trên vốn tự có của khách hàng (đường xanh liền so với đường xám nét đứt khi không vay). ` +
           `Giá bị gọi ký quỹ là <b>${f.usd(callPx)}</b> (đường đỏ). ` +
           (called
             ? `Tại ${f.usd(p1)} vị thế <b>đã vi phạm</b> tỷ lệ ký quỹ duy trì ${mm}% — khách hàng phải nộp thêm tiền hoặc bị bán giải chấp, hiện thực hoá khoản lỗ vào đúng thời điểm bất lợi nhất.`
-            : `Tại ${f.usd(p1)} vị thế vẫn ở trên mức đó, còn ${f.p((p1/callPx-1)*100)} dư địa trước khi bị gọi ký quỹ.`)
+            : (callPx > 0 ? `Tại ${f.usd(p1)} vị thế vẫn ở trên mức đó, còn ${f.p(headroom)} dư địa trước khi bị gọi ký quỹ.` : `Vị thế hiện không chịu rủi ro gọi ký quỹ ở mức giá đầu vào hiện tại.`))
         : `Leverage of <b>${f.x(lev,2)}</b> turns a ${f.p(d,0)} price move into a <b>${f.p(ret)}</b> return on the client's equity (solid blue vs the dashed grey unlevered line). ` +
           `The margin call price is <b>${f.usd(callPx)}</b> (red line). ` +
           (called
             ? `At ${f.usd(p1)} the position <b>has breached</b> the ${mm}% maintenance requirement — the client must deposit funds or be liquidated, crystallising the loss at the worst possible moment.`
-            : `At ${f.usd(p1)} the position is still above it, with ${f.p((p1/callPx-1)*100)} of headroom before a call.`));
+            : (callPx > 0 ? `At ${f.usd(p1)} the position is still above it, with ${f.p(headroom)} of headroom before a call.` : `The position has no active margin-call threshold at the current inputs.`)));
     };
     bind(el, ["g_n","g_p","g_i","g_m","g_d"], upd);
   }
@@ -542,7 +553,7 @@ dcf: {
           <input type="range" id="d_t" min="0" max="5" step="0.25" value="2.5"></div>
         <h4 style="margin-top:12px">${th("Bridge","Từ EV sang giá trị vốn chủ sở hữu")}</h4>
         <div class="ctl"><label>${th("Net debt ($m)","Nợ ròng (triệu $)")}</label><input type="number" id="d_nd" value="200" step="10"></div>
-        <div class="ctl"><label>${th("Diluted shares (m)","Số cổ phần pha loãng (triệu)")}</label><input type="number" id="d_sh" value="50" step="1"></div>
+        <div class="ctl"><label>${th("Diluted shares (m)","Số cổ phần pha loãng (triệu)")}</label><input type="number" id="d_sh" value="50" min="0" step="1"></div>
       </div>
       <div class="lab-output">
         <div class="result-strip" id="d_out"></div>
@@ -602,7 +613,7 @@ lbo: {
     <div class="lab-panel">
       <div class="lab-controls">
         <h4>${th("Entry","Thời điểm mua")}</h4>
-        <div class="ctl"><label>${th("Entry EBITDA ($m)","EBITDA lúc mua (triệu $)")}</label><input type="number" id="b_eb" value="100" step="5"></div>
+        <div class="ctl"><label>${th("Entry EBITDA ($m)","EBITDA lúc mua (triệu $)")}</label><input type="number" id="b_eb" value="100" min="0" step="5"></div>
         <div class="ctl"><label>${th("Entry multiple","Bội số mua vào")} <span class="val" id="b_env">9.0×</span></label>
           <input type="range" id="b_en" min="4" max="16" step="0.5" value="9"></div>
         <div class="ctl"><label>${th("Debt / EBITDA","Nợ / EBITDA")} <span class="val" id="b_lv">5.0×</span></label>
@@ -651,7 +662,7 @@ lbo: {
         pill(th("Money multiple","Bội số vốn (MoM)"), c.x(mom,2), mom>=2?"good":"") +
         pill("IRR", pct(irr), irr>=20?"good":(irr<0?"bad":""));
       const p = plot(document.getElementById("b_c"), {xmin:0,xmax:yrs,ymin:0,
-        ymax:Math.max(entryEv, exitEv, debt0)*1.15, xlabel:tc("Year","Năm"), ylabel:tc("$m","triệu $")});
+        ymax:Math.max(entryEv, exitEv, debt0, 1)*1.15, xlabel:tc("Year","Năm"), ylabel:tc("$m","triệu $")});
       line(p, [[0,debt0]].concat(path.map(r=>[r.y, r.debt])), "#dc2626", 3);
       line(p, [[0,equity0]].concat(path.map(r=>[r.y, r.equity])), "#0e9f6e", 3);
       line(p, [[0,entryEv]].concat(path.map(r=>[r.y, r.ebitda*ex])), "#14507d", 2, [6,4]);
@@ -692,7 +703,7 @@ bond: {
     <div class="lab-panel">
       <div class="lab-controls">
         <h4>${th("Bond terms","Điều khoản trái phiếu")}</h4>
-        <div class="ctl"><label>${th("Face value ($)","Mệnh giá ($)")}</label><input type="number" id="o_f" value="100" step="10"></div>
+        <div class="ctl"><label>${th("Face value ($)","Mệnh giá ($)")}</label><input type="number" id="o_f" value="100" min="0" step="10"></div>
         <div class="ctl"><label>${th("Coupon rate","Lãi suất coupon")} <span class="val" id="o_cv">8.0%</span></label>
           <input type="range" id="o_c" min="0" max="15" step="0.25" value="8"></div>
         <div class="ctl"><label>${th("Years to maturity","Số năm đến đáo hạn")} <span class="val" id="o_nv">5</span></label>
@@ -730,7 +741,7 @@ bond: {
       const dy = d/10000;
       const durEst = -a.mod*dy*100;
       const convEst = durEst + 0.5*a.conv*dy*dy*100;
-      const actual = (analytics(F,c,y+dy,n).price/a.price-1)*100;
+      const actual = a.price > 0 ? (analytics(F,c,y+dy,n).price/a.price-1)*100 : 0;
       document.getElementById("o_out").innerHTML =
         pill(th("Price","Giá"), k.usd(a.price), a.price>=F?"good":"bad") +
         pill(th("Macaulay dur.","Thời lượng Macaulay"), k.n(a.mac,2)+(k.vi?" năm":" yr")) +
@@ -740,8 +751,10 @@ bond: {
       const pts=[];
       for(let yy=Math.max(0.005,y-0.05); yy<=y+0.05; yy+=0.0025) pts.push([yy*100, analytics(F,c,yy,n).price]);
       const ys=pts.map(p=>p[1]);
+      const yMinRaw = Math.min(...ys), yMaxRaw = Math.max(...ys);
+      const ySpan = Math.abs(yMaxRaw - yMinRaw);
       const p = plot(document.getElementById("o_c2"), {xmin:pts[0][0],xmax:pts[pts.length-1][0],
-        ymin:Math.min(...ys)*0.98,ymax:Math.max(...ys)*1.02, xlabel:tc("Yield to maturity (%)","Lợi suất đến đáo hạn (%)"), ylabel:tc("Price ($)","Giá ($)")});
+        ymin: ySpan > 1e-6 ? yMinRaw*0.98 : yMinRaw - 1, ymax: ySpan > 1e-6 ? yMaxRaw*1.02 : yMaxRaw + 1, xlabel:tc("Yield to maturity (%)","Lợi suất đến đáo hạn (%)"), ylabel:tc("Price ($)","Giá ($)")});
       const tangent = pts.map(q=>[q[0], a.price*(1 - a.mod*(q[0]/100-y))]);
       line(p, tangent, "#d97706", 2, [6,4]);
       line(p, pts, "#14507d", 3);
@@ -770,12 +783,12 @@ mm: {
     <div class="lab-panel">
       <div class="lab-controls">
         <h4>${th("Quote","Báo giá")}</h4>
-        <div class="ctl"><label>${th("Mid price ($)","Giá giữa ($)")}</label><input type="number" id="k_mid" value="20" step="0.5"></div>
+        <div class="ctl"><label>${th("Mid price ($)","Giá giữa ($)")}</label><input type="number" id="k_mid" value="20" min="0" step="0.5"></div>
         <div class="ctl"><label>${th("Half-spread (cents)","Nửa chênh lệch (cent)")} <span class="val" id="k_sv">5¢</span></label>
           <input type="range" id="k_s" min="1" max="30" step="1" value="5"></div>
         <h4 style="margin-top:12px">${th("Flow","Dòng lệnh")}</h4>
-        <div class="ctl"><label>${th("Round-trips per day","Số vòng mua – bán mỗi ngày")}</label><input type="number" id="k_n" value="400" step="50"></div>
-        <div class="ctl"><label>${th("Average trade size (shares)","Khối lượng bình quân mỗi lệnh (cổ phiếu)")}</label><input type="number" id="k_q" value="500" step="100"></div>
+        <div class="ctl"><label>${th("Round-trips per day","Số vòng mua – bán mỗi ngày")}</label><input type="number" id="k_n" value="400" min="0" step="50"></div>
+        <div class="ctl"><label>${th("Average trade size (shares)","Khối lượng bình quân mỗi lệnh (cổ phiếu)")}</label><input type="number" id="k_q" value="500" min="0" step="100"></div>
         <div class="ctl"><label>${th("Informed flow share","Tỷ trọng lệnh có thông tin")} <span class="val" id="k_iv">20%</span></label>
           <input type="range" id="k_i" min="0" max="100" step="5" value="20"></div>
         <div class="ctl"><label>${th("Adverse move per informed trade (cents)","Biến động giá bất lợi mỗi lệnh có thông tin (cent)")} <span class="val" id="k_av">12¢</span></label>

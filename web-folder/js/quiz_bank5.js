@@ -360,7 +360,7 @@ window.QUIZ_BANK5 = [
   opts:["VND 800 million","VND 200 million","VND 300 million","VND 500 million"],
   ans:0, expl:"Equity = market value − loan, so market value = 300 + 500 = VND 800m; the equity ratio is 37.5%.", src:"Ch.6 §6.4.1" },
 
-{ id:"Z6-14", ch:6, level:4, q:"Using the previous data with a 30% maintenance margin, the client is:",
+{ id:"Z6-14", ch:6, level:4, q:"A margin account holds equity of VND 300m and a margin loan of VND 500m (position market value VND 800m). With a 30% maintenance margin, the client is:",
   opts:["Unable to be assessed","Above the requirement, with an equity ratio of 37.5%","Below the requirement and facing a call","Exactly at the requirement"],
   ans:1, expl:"37.5% exceeds the 30% maintenance level, so no call arises — though the buffer is modest.", src:"Ch.6 §6.4.1" },
 

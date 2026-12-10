@@ -255,8 +255,22 @@
   const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}\u{FE0F}]/gu;
   const cleanEmoji = (s) => String(s == null ? "" : s).replace(EMOJI_RE, "").replace(/\s{2,}/g, " ");
 
+  /* ---------------- Safe Storage Wrappers (Private Mode / Restricted WebViews) ---------------- */
+  function safeLSGet(k, fallback) {
+    try { const v = localStorage.getItem(k); return v !== null ? v : fallback; } catch (e) { return fallback; }
+  }
+  function safeLSSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function safeLSRemove(k) {
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
+  function safeSSRemove(k) {
+    try { sessionStorage.removeItem(k); } catch (e) {}
+  }
+
   /* ---------------- Subtle Tactile Web Audio Synthesizer ---------------- */
-  let soundOn = localStorage.getItem("ibc_sfx") !== "0";
+  let soundOn = safeLSGet("ibc_sfx", "1") !== "0";
   let audioCtx = null;
   function getAudio() {
     if (!soundOn) return null;
@@ -830,14 +844,11 @@
       "ibc_fc_known",
       "ibc_active_quiz",
       "ibc_ma_mo",
-      "ibc_recent_searches"
+      "ibc_recent_searches",
+      "ibc_highlights"
     ];
-    try {
-      STUDY_KEYS.forEach((k) => localStorage.removeItem(k));
-    } catch (e) {}
-    try {
-      sessionStorage.removeItem("ibc_autoscroll_off");
-    } catch (e) {}
+    STUDY_KEYS.forEach((k) => safeLSRemove(k));
+    safeSSRemove("ibc_autoscroll_off");
 
     unlockedCases.clear();
     streak = 0;
@@ -907,6 +918,64 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
   }
 
+  /* ---------------- Keyboard Accessibility & Modal Focus Trap ---------------- */
+  const INTERACTIVE_NON_NATIVE_SEL = [
+    ".nav-item", ".nav-sub", ".stat-cell", ".launch-card", ".opt-row",
+    ".pager-card", ".toc-link", ".fc-3d-card", ".related-case-card",
+    ".fig-card", ".cmd-row", ".case-card", ".syl-ch-row", ".ch-card", ".rail-head"
+  ].join(", ");
+
+  function enhanceInteractiveA11y(root) {
+    const scope = root || document;
+    scope.querySelectorAll(INTERACTIVE_NON_NATIVE_SEL).forEach((el) => {
+      const tag = (el.tagName || "").toUpperCase();
+      if (tag === "BUTTON" || tag === "A" || tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (!el.hasAttribute("role")) el.setAttribute("role", "button");
+      if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+    });
+  }
+
+  let activeTrapOverlay = null;
+  let lastFocusedBeforeModal = null;
+  const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+  function getVisibleFocusables(root) {
+    if (!root) return [];
+    return [...root.querySelectorAll(FOCUSABLE_SEL)].filter((el) => {
+      if (el.closest(".hidden")) return false;
+      const cs = getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden" && (el.offsetWidth > 0 || el.offsetHeight > 0);
+    });
+  }
+
+  function activateModalFocusTrap(overlayEl, initialFocusEl) {
+    if (!overlayEl) return;
+    if (!activeTrapOverlay && document.activeElement && document.activeElement !== document.body) {
+      lastFocusedBeforeModal = document.activeElement;
+    }
+    activeTrapOverlay = overlayEl;
+    const focusNow = () => {
+      if (activeTrapOverlay !== overlayEl || overlayEl.classList.contains("hidden")) return;
+      if (initialFocusEl && typeof initialFocusEl.focus === "function") {
+        try { initialFocusEl.focus(); } catch (e) {}
+      } else {
+        const list = getVisibleFocusables(overlayEl);
+        if (list.length) try { list[0].focus(); } catch (e) {}
+      }
+    };
+    focusNow();
+    setTimeout(focusNow, 35);
+  }
+
+  function releaseModalFocusTrap() {
+    activeTrapOverlay = null;
+    const prev = lastFocusedBeforeModal;
+    lastFocusedBeforeModal = null;
+    if (prev && prev.isConnected && typeof prev.focus === "function") {
+      try { prev.focus(); } catch (e) {}
+    }
+  }
+
   function openConfirmModal(opts) {
     const ov = $("#confirmOverlay");
     $("#confirmTitle").textContent = opts.title || "";
@@ -947,9 +1016,11 @@
 
     ov.classList.remove("hidden");
     pushOverlayHistory();
+    activateModalFocusTrap(ov, (opts.requirePin && pinInp) ? pinInp : $("#confirmCancelBtn"));
     const close = () => {
       if (pinInp) pinInp.value = "";
       ov.classList.add("hidden");
+      releaseModalFocusTrap();
       scheduleOverlayHistoryRelease();
     };
     $("#confirmCancelBtn").onclick = close;
@@ -971,6 +1042,7 @@
         pinInp.value = "";
       }
       ov.classList.add("hidden");
+      releaseModalFocusTrap();
       if (opts.onConfirm) opts.onConfirm();
       scheduleOverlayHistoryRelease();
     };
@@ -1138,6 +1210,7 @@
     if (!ov || ov.classList.contains("hidden")) return;
     clearTimeout(lbHintTimer);
     ov.classList.add("hidden");
+    releaseModalFocusTrap();
     scheduleOverlayHistoryRelease();
   }
 
@@ -1168,6 +1241,7 @@
     ov.classList.remove("hidden");
     mountLightboxSlide(lbIdx);
     pushOverlayHistory();
+    activateModalFocusTrap(ov, $("#lightboxClose"));
   }
 
   function bindDiagramCards(root) {
@@ -1355,10 +1429,162 @@
     });
   }
 
+  /* ---------------- Multi-Node Text Highlighting & Persistence ---------------- */
+  function getHighlightContextKey() {
+    if (state.view === "chapter") {
+      const ch = CHAPTERS.find((c) => c.id === state.ch) || CHAPTERS[0];
+      const sec = ch && (ch.sections[state.sec] || ch.sections[0]);
+      if (ch && sec) return `ch:${ch.id}|${sec.id}|${LANG()}`;
+    } else if (state.view === "caseRead" && state.caseId) {
+      return `case:${state.caseId}|${LANG()}`;
+    }
+    return null;
+  }
+
+  function getHighlightRootForRange(range) {
+    if (!range) return null;
+    const anc = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer
+      : range.commonAncestorContainer.parentElement;
+    if (!anc) return null;
+    return anc.closest("#lectureBody") || anc.closest(".prose");
+  }
+
+  function getRangeTextOffsets(container, range) {
+    if (!container || !range) return null;
+    const pre = document.createRange();
+    pre.selectNodeContents(container);
+    pre.setEnd(range.startContainer, range.startOffset);
+    const start = pre.toString().length;
+    const len = range.toString().length;
+    return { start, end: start + len };
+  }
+
+  function createRangeFromOffsets(container, start, end) {
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+    let pos = 0;
+    let startNode = null, startOff = 0, endNode = null, endOff = 0;
+    let node;
+    while ((node = walker.nextNode())) {
+      const len = node.data.length;
+      if (!startNode && start >= pos && start <= pos + len) {
+        startNode = node;
+        startOff = start - pos;
+      }
+      if (startNode && end >= pos && end <= pos + len) {
+        endNode = node;
+        endOff = end - pos;
+        break;
+      }
+      pos += len;
+    }
+    if (!startNode || !endNode) return null;
+    const r = document.createRange();
+    r.setStart(startNode, startOff);
+    r.setEnd(endNode, endOff);
+    return r;
+  }
+
+  function removeHighlightGroup(hlId, container, silent) {
+    const root = container || document;
+    const marks = [...root.querySelectorAll(`mark.user-hl[data-hl-id="${hlId}"]`)];
+    const parents = new Set();
+    marks.forEach((m) => {
+      const p = m.parentNode;
+      if (!p) return;
+      parents.add(p);
+      while (m.firstChild) p.insertBefore(m.firstChild, m);
+      p.removeChild(m);
+    });
+    parents.forEach((p) => { try { p.normalize(); } catch (e) {} });
+    const ctxKey = getHighlightContextKey();
+    if (ctxKey) {
+      const all = store.get("highlights", {});
+      if (Array.isArray(all[ctxKey])) {
+        all[ctxKey] = all[ctxKey].filter((rec) => rec.id !== hlId);
+        if (!all[ctxKey].length) delete all[ctxKey];
+        store.set("highlights", all);
+      }
+    }
+    if (!silent) {
+      SFX.tap();
+      showToast(ui("Đã bỏ tô sáng", "Highlight removed"));
+    }
+  }
+
+  function wrapRangeMultiNode(container, range, hlId) {
+    if (!container || !range || range.collapsed) return [];
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.data || !node.data.length) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const tag = p.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "SVG" || p.closest("svg, mark.user-hl, .hd-anchor, .fig-zoom-pill, button")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        try {
+          return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        } catch (e) {
+          return NodeFilter.FILTER_REJECT;
+        }
+      }
+    });
+    const segments = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      const sOff = (n === range.startContainer) ? range.startOffset : 0;
+      const eOff = (n === range.endContainer) ? range.endOffset : n.data.length;
+      if (eOff > sOff && n.data.slice(sOff, eOff).trim().length > 0) {
+        segments.push({ node: n, start: sOff, end: eOff });
+      }
+    }
+    const created = [];
+    segments.forEach(({ node, start, end }) => {
+      let target = node;
+      if (end < target.data.length) target.splitText(end);
+      if (start > 0) target = target.splitText(start);
+      const mark = document.createElement("mark");
+      mark.className = "user-hl";
+      mark.dataset.hlId = hlId;
+      mark.setAttribute("data-tip", ui("Bấm để bỏ tô sáng", "Click to remove highlight"));
+      mark.onclick = (ev) => {
+        ev.stopPropagation();
+        removeHighlightGroup(hlId, container, false);
+      };
+      target.parentNode.insertBefore(mark, target);
+      mark.appendChild(target);
+      created.push(mark);
+    });
+    return created;
+  }
+
+  function restoreProseHighlights(container) {
+    if (!container) return;
+    const ctxKey = getHighlightContextKey();
+    if (!ctxKey) return;
+    const all = store.get("highlights", {});
+    const list = all[ctxKey];
+    if (!Array.isArray(list) || !list.length) return;
+    const fullText = container.textContent || "";
+    list.forEach((rec) => {
+      if (!rec || !rec.id || typeof rec.start !== "number" || typeof rec.end !== "number") return;
+      let s = rec.start, e = rec.end;
+      if (rec.text && fullText.slice(s, e) !== rec.text) {
+        const foundIdx = fullText.indexOf(rec.text);
+        if (foundIdx === -1) return;
+        s = foundIdx;
+        e = foundIdx + rec.text.length;
+      }
+      const r = createRangeFromOffsets(container, s, e);
+      if (r) wrapRangeMultiNode(container, r, rec.id);
+    });
+  }
+
   /* ---------------- Theme, Pastel Palette (Circular View-Transition!), Zen & Scale ---------------- */
-  let theme = localStorage.getItem("ibc_theme") || "light";
-  let palette = localStorage.getItem("ibc_palette") || "rose";
-  let scale = localStorage.getItem("ibc_scale") || "md";
+  let theme = safeLSGet("ibc_theme", "light") || "light";
+  let palette = safeLSGet("ibc_palette", "rose") || "rose";
+  let scale = safeLSGet("ibc_scale", "md") || "md";
   let zenMode = false;
   const SCALES = ["sm", "md", "lg", "xl"];
   const PALETTES = [
@@ -1767,41 +1993,72 @@
   /* ---------------- Text-to-Speech ---------------- */
   const synth = window.speechSynthesis;
   const tts = { queue: [], idx: 0, playing: false, paused: false };
+  let ttsSessionId = 0;
   let voices = [];
   if (synth) {
     voices = synth.getVoices();
     synth.onvoiceschanged = () => { voices = synth.getVoices(); };
   }
+  function chunkTextForTTS(rawText) {
+    const clean = String(rawText || "").replace(/\s+/g, " ").trim();
+    if (!clean) return [];
+    const chunks = clean.match(/[^.!?;:\n]+[.!?;:]*/g) || [clean];
+    const merged = [];
+    let buf = "";
+    chunks.forEach((rawC) => {
+      const c = rawC.trim();
+      if (!c) return;
+      if (buf && (buf.length + 1 + c.length) > 220) {
+        merged.push(buf);
+        buf = c;
+      } else {
+        buf = buf ? (buf + " " + c) : c;
+      }
+    });
+    if (buf) merged.push(buf);
+    return merged;
+  }
   function startTTS(label, rawText) {
     if (!synth) { showToast(ui("Trình duyệt không hỗ trợ đọc giọng nói", "Speech synthesis unsupported")); return; }
     stopTTS();
-    const chunks = rawText.replace(/\s+/g, " ").match(/[^.!?;:]+[.!?;:]+|\S+$/g) || [rawText];
-    const merged = [];
-    let buf = "";
-    chunks.forEach((c) => {
-      if ((buf + c).length > 220) { if (buf) merged.push(buf); buf = c; }
-      else buf += c;
-    });
-    if (buf) merged.push(buf);
+    const merged = chunkTextForTTS(rawText);
+    if (!merged.length) return;
+    ttsSessionId++;
+    const sid = ttsSessionId;
     tts.queue = merged; tts.idx = 0; tts.playing = true; tts.paused = false;
     $("#ttsBar").classList.remove("hidden");
     $("#ttsLabel").textContent = label;
     $("#ttsPauseBtn").innerHTML = I.pause;
-    speakStep();
+    speakStep(sid);
   }
-  function speakStep() {
-    if (!tts.playing || tts.idx >= tts.queue.length) { stopTTS(); return; }
+  function speakStep(sid) {
+    if (sid !== ttsSessionId || !tts.playing || tts.idx >= tts.queue.length) {
+      if (sid === ttsSessionId && tts.playing) stopTTS();
+      return;
+    }
     const u = new SpeechSynthesisUtterance(tts.queue[tts.idx]);
     const v = voices.find((x) => x.lang.toLowerCase().startsWith(isEn() ? "en" : "vi")) || voices[0];
     if (v) u.voice = v;
-    u.rate = parseFloat(($("#ttsSpeed") || {}).value || "1");
-    u.onend = () => { tts.idx++; speakStep(); };
-    u.onerror = () => { tts.idx++; speakStep(); };
+    const spdEl = $("#ttsSpeed");
+    u.rate = parseFloat((spdEl && spdEl.value) || "1") || 1;
+    u.onend = () => {
+      if (sid !== ttsSessionId || !tts.playing) return;
+      tts.idx++;
+      speakStep(sid);
+    };
+    u.onerror = (ev) => {
+      if (sid !== ttsSessionId || !tts.playing) return;
+      const err = ev && ev.error;
+      if (err === "canceled" || err === "interrupted") return;
+      tts.idx++;
+      speakStep(sid);
+    };
     synth.speak(u);
   }
   function stopTTS() {
-    if (synth) synth.cancel();
-    tts.playing = false; tts.queue = [];
+    ttsSessionId++;
+    tts.playing = false; tts.paused = false; tts.queue = []; tts.idx = 0;
+    if (synth) { try { synth.cancel(); } catch (e) {} }
     const bar = $("#ttsBar");
     if (bar) bar.classList.add("hidden");
   }
@@ -1908,12 +2165,16 @@
   }
 
   function closeAllTransientOverlays() {
+    const hadModal = (!!$("#cmdOverlay") && !$("#cmdOverlay").classList.contains("hidden"))
+      || (!!$("#lightboxOverlay") && !$("#lightboxOverlay").classList.contains("hidden"))
+      || (!!$("#confirmOverlay") && !$("#confirmOverlay").classList.contains("hidden"));
     closeCustomSelect();
     hideFloatTip(true);
     document.body.classList.remove("mob-rail-open", "mob-exam-sheet-open");
     if ($("#cmdOverlay")) $("#cmdOverlay").classList.add("hidden");
     if ($("#lightboxOverlay")) $("#lightboxOverlay").classList.add("hidden");
     if ($("#confirmOverlay")) $("#confirmOverlay").classList.add("hidden");
+    if (hadModal) releaseModalFocusTrap();
   }
 
   function pushOverlayHistory() {
@@ -2286,6 +2547,7 @@
         <div class="meter-track"><div class="meter-fill ${totalPct === 100 ? "ok" : ""}" style="width:${totalPct}%"></div></div>
       `;
     }
+    enhanceInteractiveA11y($("#rail"));
   }
 
   function updateCrumb() {
@@ -2894,6 +3156,8 @@
       activeHeadings = [...lb.querySelectorAll("h2, h3")];
       wrapTablesForScroll(lb);
       upgradeNativeTitles(lb);
+      restoreProseHighlights(lb);
+      enhanceInteractiveA11y(lb);
       const tocEl = $("#onPageToc");
       const mobTocEl = $("#mobOnPageToc");
       if (activeHeadings.length) {
@@ -5011,6 +5275,8 @@
     `;
     wrapTablesForScroll(main);
     bindDiagramCards(main);
+    const caseProse = main.querySelector(".prose");
+    if (caseProse) restoreProseHighlights(caseProse);
 
     $("#btnBackCases").onclick = () => nav("cases");
     if ($("#btnSingleUnlock")) {
@@ -6020,13 +6286,14 @@
       clr.classList.toggle("hidden", !inp.value);
     }
     renderCmdList(inp.value);
+    activateModalFocusTrap($("#cmdOverlay"), inp);
     setTimeout(() => {
-      inp.focus();
       if (inp.value) inp.select();
-    }, 20);
+    }, 35);
   }
   function closeCmd() {
     $("#cmdOverlay").classList.add("hidden");
+    releaseModalFocusTrap();
     scheduleOverlayHistoryRelease();
   }
 
@@ -6536,6 +6803,7 @@
       default: renderHome(main);
     }
     upgradeNativeTitles(main);
+    enhanceInteractiveA11y(main);
     syncSlidingControls(main);
     onWindowScroll();
   }
@@ -7079,6 +7347,8 @@
       if (!rect.width && !rect.height) return;
       currentSelectedText = txt;
       currentSelectedRange = range.cloneRange();
+      clearTimeout(autoScrollBootTimer);
+      stopAutoScroll(false);
       pop.classList.add("show");
       const halfW = Math.min(window.innerWidth / 2 - 8, ((pop.offsetWidth || 280) / 2) + 8);
       const x = Math.max(halfW, Math.min(window.innerWidth - halfW, rect.left + rect.width / 2));
@@ -7097,21 +7367,26 @@
       pop.onpointerdown = (e) => e.preventDefault(); // Keep text selection intact while clicking toolbar!
       $("#selBtnHl").onclick = () => {
         if (!currentSelectedRange) return;
+        const root = getHighlightRootForRange(currentSelectedRange);
         try {
-          const mark = document.createElement("mark");
-          mark.className = "user-hl";
-          mark.setAttribute("data-tip", ui("Bấm để bỏ tô sáng", "Click to remove highlight"));
-          mark.onclick = function (ev) {
-            ev.stopPropagation();
-            SFX.tap();
-            const parent = this.parentNode;
-            while (this.firstChild) parent.insertBefore(this.firstChild, this);
-            parent.removeChild(this);
-          };
-          currentSelectedRange.surroundContents(mark);
-          SFX.correct(1);
-          spawnMicroBurst(mark, "var(--warn)");
-          showToast(ui("Đã tô sáng đoạn văn bản", "Highlighted passage"));
+          const offsets = root ? getRangeTextOffsets(root, currentSelectedRange) : null;
+          const exactText = currentSelectedRange.toString();
+          const hlId = "hl_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+          const marks = root ? wrapRangeMultiNode(root, currentSelectedRange, hlId) : [];
+          if (marks.length) {
+            const ctxKey = getHighlightContextKey();
+            if (ctxKey && offsets) {
+              const all = store.get("highlights", {});
+              if (!Array.isArray(all[ctxKey])) all[ctxKey] = [];
+              all[ctxKey].push({ id: hlId, start: offsets.start, end: offsets.end, text: exactText });
+              store.set("highlights", all);
+            }
+            SFX.correct(1);
+            spawnMicroBurst(marks[0], "var(--warn)");
+            showToast(ui("Đã tô sáng & lưu đoạn văn bản", "Highlighted & saved passage"));
+          } else {
+            throw new Error("No wrappable text segments");
+          }
         } catch (err) {
           if (navigator.clipboard) navigator.clipboard.writeText(currentSelectedText).catch(() => {});
           SFX.tap();
@@ -7496,7 +7771,9 @@
         }
       });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("sw.js").then((reg) => {
+        if (/^\/web-folder(\/|$)/.test(window.location.pathname)) return;
+        const swUrl = window.location.protocol.startsWith("http") ? "/sw.js" : "sw.js";
+        navigator.serviceWorker.register(swUrl).then((reg) => {
           if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
           reg.addEventListener("updatefound", () => {
             const nw = reg.installing;
@@ -7577,6 +7854,52 @@
       }
     };
     $("#ttsStopBtn").onclick = stopTTS;
+    const ttsSpeedEl = $("#ttsSpeed");
+    if (ttsSpeedEl) {
+      ttsSpeedEl.onchange = () => {
+        if (!synth || !tts.playing || tts.paused || tts.idx >= tts.queue.length) return;
+        ttsSessionId++;
+        const sid = ttsSessionId;
+        try { synth.cancel(); } catch (e) {}
+        speakStep(sid);
+      };
+    }
+
+    // Delegated keyboard activation (Enter / Space) for role="button" elements
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Tab" && activeTrapOverlay && !activeTrapOverlay.classList.contains("hidden")) {
+        if (activeTrapOverlay.id === "cmdOverlay" && document.activeElement === $("#cmdInput")) {
+          const scopeBar = $("#cmdScopeBar");
+          if (scopeBar && !scopeBar.classList.contains("hidden") && scopeBar.querySelectorAll("[data-cscope]").length > 1) {
+            return; // Handled by cmdInput scope switcher
+          }
+        }
+        const focusables = getVisibleFocusables(activeTrapOverlay);
+        if (focusables.length) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey) {
+            if (document.activeElement === first || !activeTrapOverlay.contains(document.activeElement)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last || !activeTrapOverlay.contains(document.activeElement)) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+        return;
+      }
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const t = e.target;
+      if (!t || !t.matches || !t.matches('[role="button"][tabindex="0"]')) return;
+      const tTag = (t.tagName || "").toUpperCase();
+      if (tTag === "BUTTON" || tTag === "A" || tTag === "INPUT" || tTag === "TEXTAREA" || tTag === "SELECT") return;
+      e.preventDefault();
+      t.click();
+    });
 
     window.addEventListener("scroll", onWindowScroll, { passive: true });
 
@@ -7710,7 +8033,8 @@
     if (!reduceMotionMedia.matches && !userPausedSession && state.view !== "examRun") {
       syncAutoScrollButtons();
       autoScrollBootTimer = setTimeout(() => {
-        if (!userPausedSession && state.view !== "examRun" && !hasOpenOverlay()) {
+        const hasSel = ($("#selPopover") && $("#selPopover").classList.contains("show")) || (window.getSelection && !window.getSelection().isCollapsed);
+        if (!userPausedSession && state.view !== "examRun" && !hasOpenOverlay() && !hasSel) {
           startAutoScroll(false);
         }
       }, 950);

@@ -75,7 +75,7 @@ window.QUIZ_BANK6 = [
   opts:["VND 42,000","VND 30,000","VND 34,500","VND 38,000"],
   ans:3, expl:"TERP = (2 × 45,000 + 1 × 24,000) ÷ 3 = 114,000 ÷ 3 = VND 38,000.", src:"[2] Ch.5 §5.5.1" },
 
-{ id:"W2-06", ch:2, level:3, q:"Using the previous figures, the value of one right is:",
+{ id:"W2-06", ch:2, level:3, q:"In a 1-for-2 rights issue at VND 24,000 when existing shares trade cum-rights at VND 45,000 (TERP VND 38,000), the theoretical value of one right is:",
   opts:["VND 3,500","VND 14,000","VND 21,000","VND 7,000"],
   ans:3, expl:"Right = cum-rights − TERP = 45,000 − 38,000 = VND 7,000.", src:"[2] Ch.5 §5.5.2" },
 
@@ -119,7 +119,7 @@ window.QUIZ_BANK6 = [
   opts:["VND 600 billion","VND 3,000 billion","VND 2,400 billion","VND 240 billion"],
   ans:2, expl:"After-tax synergies = 300 × 0.8 = VND 240bn; PV = 240 ÷ 0.10 = VND 2,400bn — the maximum premium justifiable before costs to achieve.", src:"Ch.3 §3.3" },
 
-{ id:"W3-03", ch:3, level:4, q:"Continuing the previous question, if the premium offered is VND 3,000bn, the acquirer is:",
+{ id:"W3-03", ch:3, level:4, q:"An acquirer identifies annual M&A synergies of VND 300bn (taxed at 20%, discounted at 10% in perpetuity, PV = VND 2,400bn). If the acquisition premium offered is VND 3,000bn, the acquirer is:",
   opts:["Creating value of VND 600bn","Overpaying by about VND 600bn relative to the synergies identified","Exactly break-even","Unable to complete the deal"],
   ans:1, expl:"Paying more than the present value of the benefits transfers value to the target's shareholders — the standard explanation for acquirers' poor average returns.", src:"Ch.3 §3.3" },
 
@@ -227,7 +227,7 @@ window.QUIZ_BANK6 = [
   opts:["8.0×","10.7×","24.0×","4.0×"],
   ans:2, expl:"EV = 7,200bn; EBITDA − capex = 300bn; ratio = 7,200 ÷ 300 = 24.0×, revealing how capital-intensive the business really is.", src:"[2] Ch.4 §4.8.4.1" },
 
-{ id:"W5-04", ch:5, level:4, q:"The previous result suggests that for this company EV/EBITDA:",
+{ id:"W5-04", ch:5, level:4, q:"A capital-intensive company has EBITDA of VND 900bn and capex of VND 600bn; at 8\u00d7 EV/EBITDA its EV/(EBITDA \u2212 capex) jumps to 24.0\u00d7. This contrast suggests that for such a firm, EV/EBITDA:",
   opts:["Materially flatters the valuation by ignoring the capital required to sustain the business","Cannot be computed","Overstates the risk","Is the most reliable multiple"],
   ans:0, expl:"For capital-intensive firms EBITDA overstates distributable cash, so EV/EBIT or EV/(EBITDA − capex) discriminates better.", src:"[2] Ch.4 §4.8.4.1" },
 

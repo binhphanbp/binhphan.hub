@@ -426,7 +426,7 @@
 "W5-03": { q: "Một công ty có EBITDA 900 tỷ đồng, chi tiêu vốn 600 tỷ đồng và được định giá ở 8× EBITDA. Bội số EV/(EBITDA − chi tiêu vốn) của nó là:",
  o: ["8,0 lần", "10,7 lần", "24,0 lần", "4,0 lần"],
  e: "EV = 7.200 tỷ; EBITDA − chi tiêu vốn = 300 tỷ; tỷ số = 7.200 ÷ 300 = 24,0 lần, cho thấy doanh nghiệp thực sự thâm dụng vốn đến mức nào." },
-"W5-04": { q: "Kết quả ở câu trước gợi ý rằng với công ty này, EV/EBITDA:",
+"W5-04": { q: "Một công ty thâm dụng vốn có EBITDA 900 tỷ đồng và chi tiêu vốn 600 tỷ đồng; ở mức 8× EV/EBITDA thì bội số EV/(EBITDA − chi tiêu vốn) tăng vọt lên 24,0 lần. Sự tương phản này gợi ý rằng với doanh nghiệp như vậy, EV/EBITDA:",
  o: ["Tô hồng mức định giá một cách đáng kể bằng cách bỏ qua lượng vốn cần thiết để duy trì doanh nghiệp", "Không thể tính được", "Phóng đại rủi ro", "Là bội số đáng tin cậy nhất"],
  e: "Với các doanh nghiệp thâm dụng vốn, EBITDA phóng đại lượng tiền có thể phân phối, nên EV/EBIT hoặc EV/(EBITDA − chi tiêu vốn) phân biệt tốt hơn." },
 "W5-05": { q: "Một cổ phiếu giao dịch ở 60.000 đồng với EPS 5.000 đồng và giá trị sổ sách mỗi cổ phần 25.000 đồng. P/E và P/B của nó là:",

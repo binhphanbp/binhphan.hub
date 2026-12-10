@@ -113,7 +113,7 @@ window.QUIZ_BANK3 = [
   opts:["VND 56,000","VND 60,000","VND 50,000","VND 44,000"],
   ans:0, expl:"TERP = (4×60,000 + 1×40,000) ÷ 5 = 280,000 ÷ 5 = VND 56,000.", src:"[2] Ch.5 §5.5.1" },
 
-{ id:"X2-07", ch:2, level:3, q:"Using the previous data (cum-rights VND 60,000, TERP VND 56,000, 1-for-4), the theoretical value of one right is:",
+{ id:"X2-07", ch:2, level:3, q:"For a 1-for-4 rights issue with cum-rights price VND 60,000 and TERP VND 56,000, the theoretical value of one right is:",
   opts:["VND 2,000","VND 20,000","VND 16,000","VND 4,000"],
   ans:3, expl:"Value of a right = cum-rights price − TERP = 60,000 − 56,000 = VND 4,000. Equivalently (TERP − subscription price)/N = (56,000 − 40,000)/4 = 4,000.", src:"[2] Ch.5 §5.5.2" },
 
@@ -205,7 +205,7 @@ window.QUIZ_BANK3 = [
   opts:["Headcount reduction in duplicated functions","Revenue synergies from cross-selling","Procurement savings from combined volume","Facility consolidation"],
   ans:1, expl:"Revenue synergies depend on customer behaviour and are hardest to deliver; cost synergies are largely within management's control.", src:"Ch.3 §3.3" },
 
-{ id:"X3-10", ch:3, level:2, q:"Due diligence in an M&A transaction primarily aims to:",
+{ id:"X3-10", ch:3, level:2, q:"Before a buyer signs a binding M&A purchase agreement, what is the primary operational purpose of due diligence?",
   opts:["Replace the audit","Set the exchange's listing price","Advertise the target to investors","Verify assumptions and identify risks and liabilities before commitment"],
   ans:3, expl:"Due diligence covers commercial, financial, tax, legal, environmental, HR and IT matters, validating the basis of the price and shaping warranties and indemnities.", src:"Ch.3 §3.2.2; [2] Ch.6 §6.3.3" },
 

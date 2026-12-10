@@ -37,7 +37,7 @@
     /* Hình 1.2 */
     "Business model": "Mô hình kinh doanh", "Capital market intermediary": "Trung gian thị trường vốn", "Balance-sheet intermediary": "Trung gian qua bảng cân đối",
     "Income": "Thu nhập", "Fees + spreads + trading P&L": "Phí + chênh lệch giá + lãi/lỗ giao dịch", "Net interest margin": "Biên lãi ròng",
-    "Funding": "Nguồn vốn", "(no public deposits)": "(không nhận tiền gửi công chúng)", "Public deposits": "Tiền gửi của công chúng",
+    "Funding": "Nguồn vốn", "Secured &amp; unsecured borrowing": "Vay có &amp; không tài sản bảo đảm", "(no public deposits)": "(không nhận tiền gửi công chúng)", "Public deposits": "Tiền gửi của công chúng",
     "ALM orientation": "Định hướng quản lý tài sản – nợ", "Use of funds drives funding": "Sử dụng vốn quyết định huy động", "Funding drives use of funds": "Huy động quyết định sử dụng vốn",
     "Leverage": "Đòn bẩy", "High (liquid, pledgeable assets)": "Cao (tài sản thanh khoản, cầm cố được)", "Low (Basel capital ratios)": "Thấp (tỷ lệ vốn Basel)",
     "Main market": "Thị trường chính", "Capital market": "Thị trường vốn", "Money market": "Thị trường tiền tệ",
@@ -85,9 +85,13 @@
     "Commercial banks": "Ngân hàng thương mại", "Custody &amp; settlement": "Lưu ký &amp; thanh toán", "Research firms": "Công ty phân tích", "Due diligence": "Thẩm định",
     /* Hình 2.1 */
     "Firm commitment": "Cam kết chắc chắn", "Bank buys the entire issue": "Ngân hàng mua toàn bộ đợt phát hành", "BANK bears risk": "NGÂN HÀNG chịu rủi ro",
+    "Bank buys the": "Ngân hàng mua", "entire issue": "toàn bộ đợt phát hành", "BANK": "NGÂN HÀNG", "bears risk": "chịu rủi ro",
     "Best efforts": "Nỗ lực tối đa", "Bank only agrees to try": "Ngân hàng chỉ cam kết cố gắng bán", "ISSUER bears risk": "TỔ CHỨC PHÁT HÀNH chịu rủi ro",
+    "Bank only agrees": "Ngân hàng chỉ", "to try": "cam kết cố gắng bán", "ISSUER": "TỔ CHỨC PHÁT HÀNH",
     "Bought deal": "Mua trọn lô", "Bank buys the block instantly": "Ngân hàng mua ngay cả lô", "BANK — highest risk": "NGÂN HÀNG — rủi ro cao nhất",
+    "block instantly": "ngay trọn cả lô", "BANK —": "NGÂN HÀNG", "highest risk": "rủi ro cao nhất",
     "Standby": "Bảo lãnh dự phòng", "Bank buys the unsubscribed rest": "Ngân hàng mua phần không ai đăng ký", "BANK — residual": "NGÂN HÀNG — phần còn lại",
+    "unsubscribed rest": "phần không ai đăng ký", "residual": "phần còn lại",
     "Placement risk transfers at the underwriting agreement": "Rủi ro phân phối chuyển giao khi ký hợp đồng bảo lãnh",
     "Gross spread = (Offer price − Proceeds to issuer) / Offer price": "Chênh lệch gộp = (Giá chào bán − Tiền về tổ chức phát hành) / Giá chào bán",
     /* Hình 2.2 */

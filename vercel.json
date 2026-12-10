@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/web-folder", "destination": "/", "permanent": false },
+    { "source": "/web-folder/", "destination": "/", "permanent": false },
+    { "source": "/web-folder/index.html", "destination": "/", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -776,7 +776,7 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #128 &middot; Ch.2" },
 
 { id:"QB-129", ch:2, level:3,
-  q:"Under the same auction in the previous question, the lowest successful bid price (clearing price) is approximately:",
+  q:"Company Z conducts a public auction of 200,000 shares (starting price 20,000 VND/share) with bids received: A (60,000 @ 25,000), B (80,000 @ 22,000), C (50,000 @ 21,000), and D (40,000 @ 19,500). The lowest successful bid price (clearing price) is approximately:",
   opts:["25,000 VND","22,000 VND","21,000 VND","19,500 VND"],
   ans:2, expl:"The correct choice is &ldquo;21,000 VND&rdquo;. Review Chapter 2 &mdash; Capital Raising Support Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #129 &middot; Ch.2" },
@@ -854,7 +854,7 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #141 &middot; Ch.2" },
 
 { id:"QB-142", ch:2, level:3,
-  q:"Following the same auction (offering 100,000 shares, with bidders as above), the lowest successful price (clearing price) is approximately:",
+  q:"An issuer holds a public auction of 100,000 shares with bids: A (30,000 @ 50,000 VND), B (40,000 @ 48,000 VND), and C (50,000 @ 47,500 VND). The lowest successful price (clearing price) is approximately:",
   opts:["50,000 VND","48,000 VND","47,500 VND","30,000 VND"],
   ans:2, expl:"The correct choice is &ldquo;47,500 VND&rdquo;. Review Chapter 2 &mdash; Capital Raising Support Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #142 &middot; Ch.2" },
@@ -878,13 +878,13 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #145 &middot; Ch.2" },
 
 { id:"QB-146", ch:2, level:4,
-  q:"Using the same rights issue (10,000,000 shares at 50,000 VND, new shares at 40,000 VND, 4 rights per new share), the theoretical ex-rights price (TERP) is approximately:",
+  q:"In a rights issue (10,000,000 shares at 50,000 VND, new shares at 40,000 VND, 4 rights per new share), the theoretical ex-rights price (TERP) is approximately:",
   opts:["48,000 VND","50,000 VND","42,000 VND","46,000 VND"],
   ans:0, expl:"The correct choice is &ldquo;48,000 VND&rdquo;. Review Chapter 2 &mdash; Capital Raising Support Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #146 &middot; Ch.2" },
 
 { id:"QB-147", ch:2, level:4,
-  q:"Using the same data (cum-rights price 50,000 VND, subscription price 40,000 VND, 4 rights per new share), the theoretical value of one right is approximately:",
+  q:"For a rights issue with cum-rights price 50,000 VND, subscription price 40,000 VND, and 4 rights per new share, the theoretical value of one right is approximately:",
   opts:["2,000 VND","8,000 VND","10,000 VND","5,000 VND"],
   ans:0, expl:"The correct choice is &ldquo;2,000 VND&rdquo;. Review Chapter 2 &mdash; Capital Raising Support Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #147 &middot; Ch.2" },
@@ -1406,7 +1406,7 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #233 &middot; Ch.3" },
 
 { id:"QB-234", ch:3, level:4,
-  q:"Using the same projections as the previous question but with WACC = 12%, the approximate enterprise value at the start of Year 1 will:",
+  q:"A target has projected free cash flows of 10, 20, 30, 40, and 50 billion VND in Years 1\u20135 and a Year 5 terminal value of 1,000 billion VND. If the discount rate rises from WACC = 10% to WACC = 12%, the approximate enterprise value at the start of Year 1 will:",
   opts:["Increase relative to the WACC = 10% case","Decrease relative to the WACC = 10% case","Stay exactly the same","Become negative"],
   ans:1, expl:"The correct choice is &ldquo;Decrease relative to the WACC = 10% case&rdquo;. Review Chapter 3 &mdash; Mergers & Acquisitions (M&A) Support Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #234 &middot; Ch.3" },
@@ -1424,7 +1424,7 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #236 &middot; Ch.3" },
 
 { id:"QB-237", ch:3, level:4,
-  q:"Using the same LBO data, the rough multiple of money (MoM) on the equity investment is approximately:",
+  q:"In an LBO, an equity sponsor invests 200 billion VND alongside 800 billion VND of debt to buy a target for 1,000 billion VND, then sells it after 5 years for 1,800 billion VND with 400 billion VND of debt remaining (equity proceeds of 1,400 billion VND). The rough multiple of money (MoM) on the equity investment is approximately:",
   opts:["2x","7x","9x (1,800 / 200)","Negative"],
   ans:1, expl:"The correct choice is &ldquo;7x&rdquo;. Review Chapter 3 &mdash; Mergers & Acquisitions (M&A) Support Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #237 &middot; Ch.3" },
@@ -1778,7 +1778,7 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #295 &middot; Ch.4" },
 
 { id:"QB-296", ch:4, level:3,
-  q:"Using the same data (NAV = 16 billion VND) and 1,600,000 fund certificates outstanding, NAV per certificate is:",
+  q:"A mutual fund has a net asset value (NAV) of 16 billion VND and 1,600,000 fund certificates outstanding. The NAV per certificate is:",
   opts:["10,000 VND","12,500 VND","8,000 VND","5,000 VND"],
   ans:0, expl:"The correct choice is &ldquo;10,000 VND&rdquo;. Review Chapter 4 &mdash; Asset Management Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #296 &middot; Ch.4" },
@@ -1934,7 +1934,7 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #321 &middot; Ch.4" },
 
 { id:"QB-322", ch:4, level:4,
-  q:"Using the same data, the multiple of money (MoM) on the equity investment is approximately:",
+  q:"A PE fund invests 100 billion VND of equity alongside 400 billion VND of debt to buy a target for 500 billion VND, and exits after 5 years at 700 billion VND with 100 billion VND of debt remaining (equity proceeds of 600 billion VND). The multiple of money (MoM) on the equity investment is approximately:",
   opts:["6x","2x","0.5x","1x"],
   ans:0, expl:"The correct choice is &ldquo;6x&rdquo;. Review Chapter 4 &mdash; Asset Management Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #322 &middot; Ch.4" },
@@ -2804,7 +2804,7 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #466 &middot; Ch.6" },
 
 { id:"QB-467", ch:6, level:3,
-  q:"Using the same margin example (margin loan 50 million VND, total value 100 million VND, interest rate 10% per year), the interest expense after one year is approximately:",
+  q:"In a margin account with a margin loan of 50 million VND, total position value of 100 million VND, and an interest rate of 10% per year, the interest expense after one year is approximately:",
   opts:["5 million VND","10 million VND","1 million VND","50 million VND"],
   ans:0, expl:"The correct choice is &ldquo;5 million VND&rdquo;. Review Chapter 6 &mdash; Secondary Market Transaction Support Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #467 &middot; Ch.6" },
@@ -2912,7 +2912,7 @@ window.QUIZ_BANK2 = [
   src:"Faculty question bank #484 &middot; Ch.6" },
 
 { id:"QB-485", ch:6, level:4,
-  q:"Using the same margin example (initial equity 100 million VND, total position 200 million VND), if share P falls to 40,000 VND after one year, the loss (before interest) is:",
+  q:"An investor uses 100 million VND of equity and a 100 million VND margin loan to buy 4,000 shares of P at 50,000 VND/share (total position 200 million VND). If share P falls to 40,000 VND after one year, the loss (before interest) is:",
   opts:["40 million VND (a 40% loss on equity)","20 million VND","10 million VND","200 million VND"],
   ans:0, expl:"The correct choice is &ldquo;40 million VND (a 40% loss on equity)&rdquo;. Review Chapter 6 &mdash; Secondary Market Transaction Support Operations &mdash; for the underlying concept.",
   src:"Faculty question bank #485 &middot; Ch.6" },

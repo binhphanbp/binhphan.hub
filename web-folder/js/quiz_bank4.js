@@ -87,7 +87,7 @@ window.QUIZ_BANK4 = [
   opts:["VND 28,000","VND 30,000","VND 32,000","VND 26,000"],
   ans:1, expl:"TERP = (5×32,000 + 1×20,000) ÷ 6 = 180,000 ÷ 6 = VND 30,000.", src:"[2] Ch.5 §5.5.1" },
 
-{ id:"Y2-06", ch:2, level:3, q:"Using the previous figures, the value of one right is:",
+{ id:"Y2-06", ch:2, level:3, q:"In a 1-for-5 rights issue at VND 20,000 when existing shares trade cum-rights at VND 32,000 (TERP VND 30,000), the theoretical value of one right is:",
   opts:["VND 1,667","VND 2,000","VND 10,000","VND 12,000"],
   ans:1, expl:"Right = cum-rights − TERP = 32,000 − 30,000 = VND 2,000.", src:"[2] Ch.5 §5.5.2" },
 

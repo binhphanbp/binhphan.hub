@@ -121,6 +121,7 @@ const TYPE_CLS = { "essay": "b-blue", "calc-essay": "b-amber", "case": "b-green"
 let showGuide = true;
 
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function normVi(s){ return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase(); }
 function htmlBlock(vi, en, lg){
   if (lg === "en") return en || vi || "";
   if (lg === "vi") return vi || en || "";
@@ -133,16 +134,16 @@ function render(){
   const tp = document.getElementById("fType").value;
   const ex = document.getElementById("fExam").value;
   const lg = document.getElementById("fLang").value;
-  const q = document.getElementById("fSearch").value.trim().toLowerCase();
+  const qNorm = normVi(document.getElementById("fSearch").value.trim());
 
   const filtered = ESSAYS.filter(e => {
     if (ch && e.ch !== ch) return false;
     if (tp && e.type !== tp) return false;
     const eExam = e.exam || "both";
     if (ex && eExam !== ex && eExam !== "both") return false;
-    if (q) {
-      const hay = [e.id, e.q, e.qVi, e.guide, e.guideVi, e.rubric, e.rubricVi].filter(Boolean).join(" ").toLowerCase();
-      if (!hay.includes(q)) return false;
+    if (qNorm) {
+      const hay = normVi([e.id, e.q, e.qVi, e.guide, e.guideVi, e.rubric, e.rubricVi].filter(Boolean).join(" "));
+      if (!hay.includes(qNorm)) return false;
     }
     return true;
   });
