@@ -5600,6 +5600,365 @@ mark.search-hl {
   resize: vertical;
 }
 
+/* Header Help Actions, Numbered Step Tabs, Welcome Roadmap & Next-Step Bar */
+.auc-help-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.auc-tab-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--bg-muted);
+  color: var(--ink-2);
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.auc-tab-step .ico {
+  width: 12px;
+  height: 12px;
+}
+.uline-tab.active .auc-tab-step {
+  background: var(--brand);
+  color: #ffffff;
+  border-color: var(--brand);
+}
+.auc-tab-step.is-done,
+.uline-tab.active .auc-tab-step.is-done {
+  background: var(--ok-soft);
+  color: var(--ok-ink);
+  border-color: var(--ok-border);
+}
+
+.auc-welcome-card {
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, var(--brand-soft) 0%, var(--surface) 58%);
+  border: 1.5px solid var(--brand-border);
+  box-shadow: var(--shadow-xs);
+}
+[data-theme="dark"] .auc-welcome-card {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 14%, var(--surface)) 0%, var(--surface) 64%);
+}
+.auc-welcome-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.auc-roadmap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.auc-roadmap-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s var(--ease-out), box-shadow 0.16s ease;
+}
+.auc-roadmap-step:hover {
+  border-color: var(--brand);
+  transform: translateY(-1.5px);
+  box-shadow: var(--shadow-xs);
+}
+.auc-roadmap-step b {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 660;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.auc-roadmap-step p {
+  margin: 0;
+  line-height: 1.48;
+}
+.auc-roadmap-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-ink);
+  font-size: 0.78rem;
+  font-weight: 720;
+  flex-shrink: 0;
+}
+
+.auc-next-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  margin-top: 16px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.auc-next-bar b {
+  display: block;
+  font-size: 0.94rem;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+/* 6-Step Interactive Spotlight Guided Tour */
+@keyframes aucFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.auc-tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  overflow: hidden;
+  pointer-events: auto;
+  animation: aucFadeIn 0.16s var(--ease-out);
+}
+.auc-tour-click-shield {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: transparent;
+}
+.auc-tour-spot {
+  position: fixed;
+  z-index: 1;
+  border-radius: var(--r-md);
+  border: 2px solid var(--brand);
+  box-shadow: 0 0 0 9999px rgba(15, 10, 18, 0.58), 0 0 0 4px var(--brand-glow);
+  pointer-events: none;
+  transition: left 0.24s var(--ease-out), top 0.24s var(--ease-out), width 0.24s var(--ease-out), height 0.24s var(--ease-out), opacity 0.18s ease;
+}
+[data-theme="dark"] .auc-tour-spot {
+  box-shadow: 0 0 0 9999px rgba(4, 3, 8, 0.72), 0 0 0 4px var(--brand-glow);
+}
+.auc-tour-card {
+  position: fixed;
+  z-index: 2;
+  width: min(376px, calc(100vw - 24px));
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  background: var(--surface-elevated);
+  border: 1.5px solid var(--brand-border);
+  box-shadow: 0 18px 42px rgba(15, 10, 18, 0.28), 0 2px 8px rgba(15, 10, 18, 0.12);
+  color: var(--ink);
+}
+.auc-tour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.auc-tour-progress {
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--bg-muted);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.auc-tour-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--brand);
+  transition: width 0.24s var(--ease-out);
+}
+.auc-tour-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.38;
+  margin: 0 0 6px;
+}
+.auc-tour-body {
+  font-size: 0.87rem;
+  color: var(--ink-2);
+  line-height: 1.58;
+  margin: 0 0 14px;
+}
+.auc-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.auc-tour-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.auc-tour-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--border-strong);
+  transition: width 0.18s var(--ease-out), background-color 0.18s ease;
+}
+.auc-tour-dot.done {
+  background: var(--brand-border);
+}
+.auc-tour-dot.active {
+  width: 16px;
+  background: var(--brand);
+}
+
+/* Interactive User Manual Modal */
+body.auc-modal-lock {
+  overflow: hidden !important;
+}
+.auc-manual-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  background: rgba(15, 10, 18, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  animation: aucFadeIn 0.18s var(--ease-out);
+}
+[data-theme="dark"] .auc-manual-overlay {
+  background: rgba(4, 3, 8, 0.72);
+}
+.auc-manual-dialog {
+  width: 100%;
+  max-width: 720px;
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 24px 60px rgba(15, 10, 18, 0.28);
+  overflow: hidden;
+}
+.auc-manual-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  flex-shrink: 0;
+}
+.auc-manual-body {
+  padding: 18px 22px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+  min-height: 0;
+}
+.auc-manual-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 13px 15px;
+  border-radius: var(--r-md);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--ink);
+}
+.auc-manual-sec h3 {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+.auc-manual-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.auc-manual-card {
+  padding: 12px 13px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.auc-manual-card b {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.auc-manual-card p {
+  margin: 0;
+  line-height: 1.52;
+}
+.auc-manual-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.auc-manual-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+.auc-manual-row b {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+.auc-manual-row p {
+  margin: 0;
+  line-height: 1.54;
+}
+.auc-manual-row [data-manual-jump] {
+  flex-shrink: 0;
+  align-self: center;
+}
+.auc-manual-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 13px 22px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+  flex-shrink: 0;
+}
+
 @media (max-width: 860px) {
   .auc-steps-grid {
     grid-template-columns: 1fr;
@@ -5704,6 +6063,86 @@ mark.search-hl {
   }
   .auc-tally-left {
     font-size: 0.86rem;
+  }
+
+  /* Mobile Welcome Roadmap, Docked Bottom Tour Sheet & Slide-Up User Manual */
+  .auc-welcome-card {
+    padding: 15px 15px;
+  }
+  .auc-roadmap-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .auc-roadmap-step {
+    padding: 11px 12px;
+  }
+  .auc-help-actions .btn {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 0.82rem;
+  }
+  .auc-tour-card {
+    left: 10px !important;
+    right: 10px !important;
+    top: auto !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto;
+    max-width: none;
+    padding: 15px 16px;
+    border-radius: 16px;
+  }
+  .auc-tour-title {
+    font-size: 1rem;
+  }
+  .auc-tour-body {
+    font-size: 0.92rem;
+    line-height: 1.56;
+  }
+  .auc-tour-actions .btn {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 0.88rem;
+  }
+  .auc-manual-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .auc-manual-dialog {
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 18px 18px 0 0;
+    border-bottom: 0;
+  }
+  .auc-manual-head {
+    padding: 16px 16px 12px;
+  }
+  .auc-manual-body {
+    padding: 14px 16px;
+    gap: 15px;
+  }
+  .auc-manual-grid {
+    grid-template-columns: 1fr;
+  }
+  .auc-manual-row {
+    flex-direction: column;
+  }
+  .auc-manual-row [data-manual-jump] {
+    width: 100%;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .auc-manual-hero .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .auc-manual-foot {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .auc-manual-foot .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
   }
 }
 
@@ -5815,19 +6254,27 @@ mark.search-hl {
 
 @media (max-width: 520px) {
   .auc-home-spot-actions,
-  .auc-home-spot-actions .btn {
+  .auc-home-spot-actions .btn,
+  .auc-welcome-card .auc-action-row .btn,
+  .auc-next-bar .btn {
     width: 100%;
     justify-content: center;
   }
 }
 
 @media (max-width: 440px) {
-  #aucMainTabs .uline-tab .ico {
-    display: none;
-  }
   #aucMainTabs .uline-tab {
-    font-size: 0.79rem;
-    padding: 9px 3px;
+    font-size: 0.78rem;
+    padding: 9px 2px;
+    gap: 3px;
+  }
+  .auc-tab-step {
+    width: 17px;
+    height: 17px;
+    font-size: 0.65rem;
+  }
+  .auc-tour-dots {
+    display: none;
   }
   .auc-leg-inputs {
     grid-template-columns: 1fr;
@@ -5887,7 +6334,8 @@ mark.search-hl {
   .rail, .topbar, .toolbar-sticky, .reader-toc, .mob-chapter-bar, .mob-exam-bar,
   .mob-tabbar, .mob-dock-scrim, .doc-pager, .tts-bar, .overlay, .toast,
   .scroll-fab, .float-tip, .sel-popover, .sec-complete-card, .fig-zoom-pill,
-  .callout-copy-btn, .uline-tabs, .related-case-cta, .hd-anchor, .csel-portal {
+  .callout-copy-btn, .uline-tabs, .related-case-cta, .hd-anchor, .csel-portal,
+  .auc-tour-layer, .auc-manual-overlay, .auc-help-actions, .auc-next-bar {
     display: none !important;
   }
   .page { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
@@ -26616,15 +27064,20 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 /* ==========================================================================
    BAF736 · Chapter 02 Share Issuance Auction Studio (Slides 38-57)
    100% Additive & Isolated Module — Zero Side-Effects on Core Course Data
-   Sub-modules:
-     1. Order-Book Lab (Slide 54 Step-by-Step Worksheet + Live Calculator)
-     2. 4-Round Auction Arena (2+ / 1+ Bidding Simulator + Same-Book Replay)
-     3. 60s Reference Sheet + Live Bid Validator + 10-Question Regulation Drill
+   3-Step Natural Learning Flow:
+     Step 1: Rules, 10s Live Bid Validator & 10-Question Trap Drill
+     Step 2: Order-Book Lab (Slide 54 Interactive Worksheet + Instant Calculator)
+     Step 3: 4-Round Auction Arena (2+ / 1+ Bidding Simulator + Same-Book Replay)
+   Onboarding & Help System:
+     - First-Visit 3-Step Welcome Roadmap Card
+     - 6-Step Interactive Spotlight Guided Tour (Desktop Popover + Mobile Sheet)
+     - Complete Interactive User Manual Modal with Quick-Jump Actions
    ========================================================================== */
 (function () {
   "use strict";
 
   const STORAGE_KEY = "ibc_auction_stats";
+  const TOUR_SEEN_KEY = "ibc_auction_tour_seen";
 
   function lang() {
     return (window.I18N && window.I18N.lang) || "vi";
@@ -26695,6 +27148,12 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   /* ---------------- Safe Storage ---------------- */
+  function safeGet(k) {
+    try { return localStorage.getItem(k); } catch (e) { return null; }
+  }
+  function safeSet(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
   function loadStats() {
     const def = {
       worksheetsPassed: {},
@@ -26706,7 +27165,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       drillAttempts: 0
     };
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = safeGet(STORAGE_KEY);
       if (!raw) return def;
       const parsed = JSON.parse(raw);
       return Object.assign(def, parsed && typeof parsed === "object" ? parsed : {});
@@ -26715,9 +27174,13 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     }
   }
   function saveStats(st) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
-    } catch (e) {}
+    safeSet(STORAGE_KEY, JSON.stringify(st));
+  }
+  function isTourSeen() {
+    return safeGet(TOUR_SEEN_KEY) === "1";
+  }
+  function markTourSeen() {
+    safeSet(TOUR_SEEN_KEY, "1");
   }
 
   /* ---------------- Inline Vector Icons (1.5px stroke, zero emoji) ---------------- */
@@ -26728,6 +27191,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     calc: svgIco(`<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/>`),
     trophy: svgIco(`<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>`),
     shield: svgIco(`<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>`),
+    compass: svgIco(`<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>`, "ico-sm"),
+    book: svgIco(`<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>`, "ico-sm"),
     check: svgIco(`<polyline points="20 6 9 17 4 12"/>`, "ico-sm"),
     x: svgIco(`<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>`, "ico-sm"),
     alert: svgIco(`<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>`, "ico-sm"),
@@ -26736,6 +27201,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     shuffle: svgIco(`<polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/>`, "ico-sm"),
     rotate: svgIco(`<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>`, "ico-sm"),
     eye: svgIco(`<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>`, "ico-sm"),
+    arrowL: svgIco(`<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>`, "ico-sm"),
     arrowR: svgIco(`<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>`, "ico-sm"),
     spark: svgIco(`<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>`, "ico-sm"),
     paste: svgIco(`<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>`, "ico-sm"),
@@ -26792,7 +27258,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       }
     });
 
-    // Exact non-duplicated per-row deposit share for each investor group
     const perRowDeposit = new Array(inputList.length).fill(0);
     invTotals.forEach((agg) => {
       const invRegQty = agg.explicitReg != null ? agg.explicitReg : agg.sumReg;
@@ -27114,7 +27579,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   /* ==========================================================================
-     2. FOUR CANONICAL PRESETS (Spoiler-Free Prompts · Crisp Post-Grade Notes)
+     2. FOUR CANONICAL PRESETS
      ========================================================================== */
   const PRESETS = [
     {
@@ -27407,7 +27872,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   /* ==========================================================================
-     4. FOUR-ROUND AUCTION ARENA (Crisp Scenarios · Dynamic Demand Moods)
+     4. FOUR-ROUND AUCTION ARENA
      ========================================================================== */
   const MOODS = [
     {
@@ -27600,18 +28065,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · Q5 (tr. 174)",
       qVi: "Trong cổ phần hoá doanh nghiệp nhà nước tại Việt Nam, cơ chế định giá nào được sử dụng rộng rãi nhất?",
       qEn: "Which pricing mechanism has been widely used in Vietnam for SOE IPOs?",
-      optsVi: [
-        "A. Dựng sổ (Book-building)",
-        "B. Đấu giá cổ phần (Auction)",
-        "C. Chào bán giá cố định không cạnh tranh",
-        "D. Chào bán riêng lẻ thuần tuý"
-      ],
-      optsEn: [
-        "A. Book-building",
-        "B. Auction",
-        "C. Fixed-price offering",
-        "D. Pure private placement"
-      ],
+      optsVi: ["A. Dựng sổ (Book-building)", "B. Đấu giá cổ phần (Auction)", "C. Chào bán giá cố định không cạnh tranh", "D. Chào bán riêng lẻ thuần tuý"],
+      optsEn: ["A. Book-building", "B. Auction", "C. Fixed-price offering", "D. Pure private placement"],
       ans: 1,
       explVi: "Đấu giá cổ phần công khai qua Sở GDCK là cơ chế định giá phổ biến nhất trong cổ phần hoá DNNN tại Việt Nam (Slide Ch.2, tr. 37 & Q5 tr. 174).",
       explEn: "Public share auctions have been widely used in Vietnam's SOE IPOs (Ch.2 Slides, p. 37 & Q5 p. 174)."
@@ -27621,18 +28076,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · tr. 37 & Q6 (tr. 175)",
       qVi: "Điểm khác biệt cốt lõi về thanh toán giữa Dựng sổ (Book-building) và Đấu giá cổ phần (Auction) là gì?",
       qEn: "What is the key pricing difference between Book-building and a Share Auction?",
-      optsVi: [
-        "A. Dựng sổ trả theo giá đặt từng NĐT; Đấu giá trả theo 1 giá chung",
-        "B. Cả hai phương thức đều áp dụng 1 mức giá thanh toán chung",
-        "C. Dựng sổ áp dụng 1 giá chung; Đấu giá mỗi NĐT trúng trả đúng giá mình đặt",
-        "D. Đấu giá luôn có giá trần, còn Dựng sổ không có giá khởi điểm"
-      ],
-      optsEn: [
-        "A. Book-building is pay-as-bid; Auction uses one clearing price",
-        "B. Both use a single uniform clearing price",
-        "C. Book-building sets one clearing price; Auction is pay-as-bid (winners pay own bid)",
-        "D. Auction enforces a ceiling whereas book-building has no floor"
-      ],
+      optsVi: ["A. Dựng sổ trả theo giá đặt từng NĐT; Đấu giá trả theo 1 giá chung", "B. Cả hai phương thức đều áp dụng 1 mức giá thanh toán chung", "C. Dựng sổ áp dụng 1 giá chung; Đấu giá mỗi NĐT trúng trả đúng giá mình đặt", "D. Đấu giá luôn có giá trần, còn Dựng sổ không có giá khởi điểm"],
+      optsEn: ["A. Book-building is pay-as-bid; Auction uses one clearing price", "B. Both use a single uniform clearing price", "C. Book-building sets one clearing price; Auction is pay-as-bid (winners pay own bid)", "D. Auction enforces a ceiling whereas book-building has no floor"],
       ans: 2,
       explVi: "Trong đấu giá cổ phần, mỗi NĐT trúng thanh toán đúng mức giá mình đã đặt (pay-as-bid), khác dựng sổ dùng một giá thanh toán chung (Slide 37, 50 & Q6 tr. 175).",
       explEn: "In a share auction, each winner pays their own winning bid (pay-as-bid), unlike book-building's uniform clearing price (Slides 37, 50 & Q6 p. 175)."
@@ -27642,18 +28087,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · Q7 (tr. 176)",
       qVi: "Còn lại 90.000 cổ phần tại mức giá trúng thấp nhất. NĐT X đặt mua 200.000 CP và NĐT Y đặt mua 100.000 CP cùng mức giá đó. NĐT X được phân bổ bao nhiêu cổ phần?",
       qEn: "90,000 shares remain at the lowest winning price. Investor X bid 200,000 and Investor Y bid 100,000 at that price. How many shares does X receive?",
-      optsVi: [
-        "A. 60.000 cổ phần",
-        "B. 45.000 cổ phần",
-        "C. 90.000 cổ phần",
-        "D. 30.000 cổ phần"
-      ],
-      optsEn: [
-        "A. 60,000 shares",
-        "B. 45,000 shares",
-        "C. 90,000 shares",
-        "D. 30,000 shares"
-      ],
+      optsVi: ["A. 60.000 cổ phần", "B. 45.000 cổ phần", "C. 90.000 cổ phần", "D. 30.000 cổ phần"],
+      optsEn: ["A. 60,000 shares", "B. 45,000 shares", "C. 90,000 shares", "D. 30,000 shares"],
       ans: 0,
       explVi: "Chia tỷ lệ theo Slide 49: Q_X = 90.000 × 200.000 / (200.000 + 100.000) = 60.000 CP (Y nhận 30.000 CP).",
       explEn: "Pro-rata formula (Slide 49): Q_X = 90,000 × 200,000 / 300,000 = 60,000 shares (Y gets 30,000)."
@@ -27663,18 +28098,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · tr. 47 & 53",
       qVi: "Ở ví dụ Slide 53 (khởi điểm 30.500 đ, bước giá 100 đ), vì sao phiếu NĐT D (71.250 đ · 150.000 CP) bị loại dù giá đặt cao hơn giá khởi điểm?",
       qEn: "In Slide 53 (reserve 30,500; tick 100), why is Investor D's bid (71,250 · 150,000 shares) rejected?",
-      optsVi: [
-        "A. Vượt quá giá trần của phiên đấu giá",
-        "B. Khối lượng 150.000 CP không chia hết cho 100",
-        "C. Giá 71.250 đ vi phạm bước giá 100 đ (lẻ 50 đ)",
-        "D. NĐT D nộp phiếu muộn hơn người khác"
-      ],
-      optsEn: [
-        "A. Exceeds the price ceiling",
-        "B. 150,000 shares is not a multiple of 100",
-        "C. 71,250 breaches the 100-VND tick-size rule",
-        "D. Submitted later than other bidders"
-      ],
+      optsVi: ["A. Vượt quá giá trần của phiên đấu giá", "B. Khối lượng 150.000 CP không chia hết cho 100", "C. Giá 71.250 đ vi phạm bước giá 100 đ (lẻ 50 đ)", "D. NĐT D nộp phiếu muộn hơn người khác"],
+      optsEn: ["A. Exceeds the price ceiling", "B. 150,000 shares is not a multiple of 100", "C. 71,250 breaches the 100-VND tick-size rule", "D. Submitted later than other bidders"],
       ans: 2,
       explVi: "Bước giá quy định là 100 đ nên 71.250 đ (lẻ 50 đ) không hợp lệ, bị loại ở Bước 1 và tịch thu tiền cọc (Slide 47).",
       explEn: "With a 100-VND tick size, 71,250 is off-tick → rejected in Step 1 with deposit forfeiture (Slide 47)."
@@ -27684,18 +28109,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · tr. 53–56",
       qVi: "Trong ví dụ Slide 53 (khởi điểm 30.500 đ, bước giá 100 đ), NĐT C đặt 290.000 CP với giá 250.000 đ. Phiếu của C được xử lý thế nào?",
       qEn: "In Slide 53 (reserve 30,500; tick 100), Investor C bids 250,000 for 290,000 shares. How is C treated?",
-      optsVi: [
-        "A. Bị loại vì quá cao bất thường",
-        "B. Hợp lệ, được phân bổ đầu tiên 290.000 CP và trả đúng 250.000 đ/CP",
-        "C. Hợp lệ và chỉ thanh toán theo giá bình quân 71.550 đ/CP",
-        "D. Hợp lệ và chỉ thanh toán theo giá trúng thấp nhất 67.800 đ/CP"
-      ],
-      optsEn: [
-        "A. Rejected as an abnormal outlier",
-        "B. Valid, filled first (290,000 shares), and pays 250,000/share",
-        "C. Valid, paying the 71,550 weighted average price",
-        "D. Valid, paying the 67,800 lowest winning price"
-      ],
+      optsVi: ["A. Bị loại vì quá cao bất thường", "B. Hợp lệ, được phân bổ đầu tiên 290.000 CP và trả đúng 250.000 đ/CP", "C. Hợp lệ và chỉ thanh toán theo giá bình quân 71.550 đ/CP", "D. Hợp lệ và chỉ thanh toán theo giá trúng thấp nhất 67.800 đ/CP"],
+      optsEn: ["A. Rejected as an abnormal outlier", "B. Valid, filled first (290,000 shares), and pays 250,000/share", "C. Valid, paying the 71,550 weighted average price", "D. Valid, paying the 67,800 lowest winning price"],
       ans: 1,
       explVi: "Đấu giá cổ phần không có giá trần. Giá 250.000 đ ≥ 30.500 đ và đúng bước giá 100 đ nên hợp lệ, ưu tiên khớp trước và trả đúng 250.000 đ/CP.",
       explEn: "Share auctions have no price ceiling. 250,000 meets reserve & tick rules, fills first, and pays 250,000/share."
@@ -27705,18 +28120,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · tr. 57",
       qVi: "Biến thể Slide 57: Nếu cả E (10 triệu CP) và F (19,51 triệu CP) cùng đặt 71.000 đ khi đã phân bổ 25,29 triệu trong tổng 59,44 triệu CP, có phải chia tỷ lệ cho E và F không?",
       qEn: "Slide 57: If E (10M) and F (19.51M) both bid 71,000 when 25.29M of 59.44M shares are allocated, do E and F get pro-rated?",
-      optsVi: [
-        "A. Có, cứ trùng giá là phải chia tỷ lệ",
-        "B. Không, vì cung còn lại (34,15 triệu) ≥ tổng cầu E + F (29,51 triệu) nên cả hai trúng 100%",
-        "C. Ưu tiên người nộp phiếu sớm hơn",
-        "D. Ưu tiên F vì đặt khối lượng lớn hơn"
-      ],
-      optsEn: [
-        "A. Yes, tied prices always pro-rate",
-        "B. No, remaining supply (34.15M) ≥ E+F demand (29.51M), so both fill 100%",
-        "C. Prioritize the earlier submission",
-        "D. Prioritize F for bidding more shares"
-      ],
+      optsVi: ["A. Có, cứ trùng giá là phải chia tỷ lệ", "B. Không, vì cung còn lại (34,15 triệu) ≥ tổng cầu E + F (29,51 triệu) nên cả hai trúng 100%", "C. Ưu tiên người nộp phiếu sớm hơn", "D. Ưu tiên F vì đặt khối lượng lớn hơn"],
+      optsEn: ["A. Yes, tied prices always pro-rate", "B. No, remaining supply (34.15M) ≥ E+F demand (29.51M), so both fill 100%", "C. Prioritize the earlier submission", "D. Prioritize F for bidding more shares"],
       ans: 1,
       explVi: "Chỉ chia tỷ lệ khi tổng cầu tại mức giá trùng vượt quá lượng CP còn lại. Ở đây 34,15 triệu ≥ 29,51 triệu nên cả E và F đều trúng trọn.",
       explEn: "Pro-rata applies only when tied demand exceeds remaining supply. Here 34.15M ≥ 29.51M, so both receive 100%."
@@ -27726,18 +28131,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · tr. 50",
       qVi: "Khi chia tỷ lệ tại mức giá trúng thấp nhất phát sinh cổ phần lẻ, phần cổ phần lẻ đó được phân bổ cho ai?",
       qEn: "When pro-rata allocation at the lowest winning price leaves odd-lot residual shares, who receives them?",
-      optsVi: [
-        "A. Huỷ bỏ không phân bổ",
-        "B. NĐT nộp phiếu sớm nhất tại mức giá đó",
-        "C. NĐT có khối lượng đặt mua lớn nhất tại mức giá trùng đó",
-        "D. Chia đều cho tất cả NĐT tham gia"
-      ],
-      optsEn: [
-        "A. Cancelled and left unsold",
-        "B. Earliest bidder at that price",
-        "C. Investor with the largest bid quantity at that tied price",
-        "D. Split evenly across all participants"
-      ],
+      optsVi: ["A. Huỷ bỏ không phân bổ", "B. NĐT nộp phiếu sớm nhất tại mức giá đó", "C. NĐT có khối lượng đặt mua lớn nhất tại mức giá trùng đó", "D. Chia đều cho tất cả NĐT tham gia"],
+      optsEn: ["A. Cancelled and left unsold", "B. Earliest bidder at that price", "C. Investor with the largest bid quantity at that tied price", "D. Split evenly across all participants"],
       ans: 2,
       explVi: "Theo nguyên tắc phân bổ Slide 50, cổ phần lẻ (nếu có) được cộng cho nhà đầu tư có khối lượng đặt mua lớn nhất tại mức giá đó.",
       explEn: "Per Slide 50, odd-lot shares are awarded to the investor with the largest bid quantity at that tied price."
@@ -27747,18 +28142,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · tr. 40 & 45",
       qVi: "NĐT đăng ký mua 1.000 CP (khởi điểm 20.000 đ) và đặt phiếu hợp lệ giá 26.000 đ nhưng không trúng vì giá cắt là 28.000 đ. Tiền cọc 10% được tính và xử lý thế nào?",
       qEn: "An investor registers 1,000 shares (reserve 20,000) and submits a valid 26,000 bid, but loses to a 28,000 cutoff. How is the 10% deposit handled?",
-      optsVi: [
-        "A. Cọc 2.600.000 đ (theo giá đặt) và bị tịch thu",
-        "B. Cọc 2.000.000 đ (theo giá khởi điểm) và được hoàn trả 100%",
-        "C. Cọc 2.000.000 đ và bị tịch thu 50%",
-        "D. Cọc 2.800.000 đ (theo giá cắt) và được hoàn trả"
-      ],
-      optsEn: [
-        "A. 2,600,000 (of bid price) and forfeited",
-        "B. 2,000,000 (of reserve price) and refunded in full",
-        "C. 2,000,000 with 50% forfeited",
-        "D. 2,800,000 (of cutoff price) and refunded"
-      ],
+      optsVi: ["A. Cọc 2.600.000 đ (theo giá đặt) và bị tịch thu", "B. Cọc 2.000.000 đ (theo giá khởi điểm) và được hoàn trả 100%", "C. Cọc 2.000.000 đ và bị tịch thu 50%", "D. Cọc 2.800.000 đ (theo giá cắt) và được hoàn trả"],
+      optsEn: ["A. 2,600,000 (of bid price) and forfeited", "B. 2,000,000 (of reserve price) and refunded in full", "C. 2,000,000 with 50% forfeited", "D. 2,800,000 (of cutoff price) and refunded"],
       ans: 1,
       explVi: "Tiền cọc 10% luôn tính trên Giá khởi điểm × KL đăng ký (2.000.000 đ). Phiếu hợp lệ nhưng không trúng giá được hoàn cọc 100%.",
       explEn: "The 10% deposit is always based on Reserve × Registered Qty (2,000,000). Valid unsuccessful bids receive a full refund."
@@ -27768,18 +28153,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · tr. 40, 46, 47",
       qVi: "Trường hợp nào sau đây KHÔNG bị loại phiếu và KHÔNG mất tiền đặt cọc?",
       qEn: "Which case does NOT invalidate a bid form or forfeit the deposit?",
-      optsVi: [
-        "A. Đăng ký 1.000 CP nhưng ghi trên phiếu 1.200 CP",
-        "B. Đã đăng ký nhưng không nộp phiếu hoặc nộp phiếu trắng",
-        "C. Đặt 2 mức giá hợp lệ trên 1 phiếu (thể lệ cho tối đa 2 mức) với tổng KL ≤ KL đăng ký",
-        "D. Trúng đấu giá nhưng từ chối thanh toán nhận cổ phần"
-      ],
-      optsEn: [
-        "A. Registering 1,000 shares but bidding for 1,200",
-        "B. Failing to submit or submitting a blank form",
-        "C. Bidding 2 valid price levels on one form (max 2 allowed) with total qty ≤ registered",
-        "D. Winning shares but refusing to pay"
-      ],
+      optsVi: ["A. Đăng ký 1.000 CP nhưng ghi trên phiếu 1.200 CP", "B. Đã đăng ký nhưng không nộp phiếu hoặc nộp phiếu trắng", "C. Đặt 2 mức giá hợp lệ trên 1 phiếu (thể lệ cho tối đa 2 mức) với tổng KL ≤ KL đăng ký", "D. Trúng đấu giá nhưng từ chối thanh toán nhận cổ phần"],
+      optsEn: ["A. Registering 1,000 shares but bidding for 1,200", "B. Failing to submit or submitting a blank form", "C. Bidding 2 valid price levels on one form (max 2 allowed) with total qty ≤ registered", "D. Winning shares but refusing to pay"],
       ans: 2,
       explVi: "A, B, D đều vi phạm quy chế đấu giá và mất cọc (Slide 40, 47). Đặt tối đa 2 mức giá hợp lệ trong hạn mức đăng ký (Slide 52) là hoàn toàn hợp lệ.",
       explEn: "A, B, and D breach auction rules and forfeit deposit (Slides 40, 47). Up to 2 valid levels within registered qty (Slide 52) is valid."
@@ -27789,18 +28164,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       src: "Slide Ch.2 · tr. 50 & 56",
       qVi: "Phiên đấu giá phân bổ hết 10.000.000 CP thu 324,75 tỷ đồng (giá trúng thấp nhất 29.500 đ, cao nhất 35.500 đ). Giá đấu giá thành công bình quân là bao nhiêu?",
       qEn: "An auction places 10,000,000 shares for 324.75 billion VND (lowest win 29,500; highest 35,500). What is the weighted average successful price?",
-      optsVi: [
-        "A. 32.500 đ (trung bình cộng cao nhất và thấp nhất)",
-        "B. 32.475 đ (tổng giá trị trúng / tổng cổ phần trúng)",
-        "C. 29.500 đ (bằng giá trúng thấp nhất)",
-        "D. 32.800 đ (làm tròn lên theo bước giá)"
-      ],
-      optsEn: [
-        "A. 32,500 (simple midpoint of high and low)",
-        "B. 32,475 (total proceeds / total shares allocated)",
-        "C. 29,500 (lowest winning price)",
-        "D. 32,800 (rounded up)"
-      ],
+      optsVi: ["A. 32.500 đ (trung bình cộng cao nhất và thấp nhất)", "B. 32.475 đ (tổng giá trị trúng / tổng cổ phần trúng)", "C. 29.500 đ (bằng giá trúng thấp nhất)", "D. 32.800 đ (làm tròn lên theo bước giá)"],
+      optsEn: ["A. 32,500 (simple midpoint of high and low)", "B. 32,475 (total proceeds / total shares allocated)", "C. 29,500 (lowest winning price)", "D. 32,800 (rounded up)"],
       ans: 1,
       explVi: "Giá thành công bình quân là trung bình gia quyền theo khối lượng trúng: 324.750.000.000 / 10.000.000 = 32.475 đ.",
       explEn: "Weighted average successful price = Total Proceeds / Total Allocated Shares = 324.75B / 10M = 32,475 VND."
@@ -27808,7 +28173,61 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   ];
 
   /* ==========================================================================
-     6. MODULE INTERNAL UI STATE
+     6. GUIDED ONBOARDING TOUR STEPS (6 Interactive Spotlight Steps)
+     ========================================================================== */
+  const TOUR_STEPS = [
+    {
+      tab: "radar",
+      target: "#aucMainTabs",
+      titleVi: "Lộ trình 3 bước từ cơ bản đến thực chiến",
+      titleEn: "3-Step Path: Rules → Order Book → Live Arena",
+      bodyVi: "Phòng thực hành chia đúng 3 bước nối tiếp từ trái sang phải: (1) Nắm quy định đấu giá, (2) Luyện giải sổ lệnh phân bổ, và (3) Đấu thử 4 vòng săn mốc 2+ / 1+.",
+      bodyEn: "Follow the 3 tabs from left to right: (1) Learn the rules, (2) Solve allocation order books, and (3) Practice 4 bidding rounds for 2+ / 1+."
+    },
+    {
+      tab: "radar",
+      target: "#aucRulesStepsCard",
+      titleVi: "Bước 1: Nắm 5 bước phân bổ & quy chế trong 60 giây",
+      titleEn: "Step 1: Master the 5 Allocation Steps in 60s",
+      bodyVi: "Xem nhanh 5 bước chuẩn Slide 51 (Lọc phiếu → Xếp giá giảm dần → Phân bổ dần → Chia tỷ lệ → Thanh toán), 6 điều kiện hợp lệ và 8 lỗi bị loại mất cọc 10%.",
+      bodyEn: "Review the 5-step sequence (Slide 51), 6 valid-form checks, and 8 deposit-forfeit traps before solving problems."
+    },
+    {
+      tab: "radar",
+      target: "#aucPreflightCard",
+      titleVi: "Kiểm tra nhanh phiếu đặt giá ngay trên lớp",
+      titleEn: "Validate Your Bid Before Sealing in Class",
+      bodyVi: "Khi giảng viên công bố giá khởi điểm, bước giá và bội lô, nhập nhanh vào đây trước khi ghi phiếu giấy để đảm bảo không mất cọc và nhận cảnh báo tránh trùng số tròn.",
+      bodyEn: "Enter the lecturer's live reserve, tick, and lot rules here to verify 100% bid validity, compute your 10% deposit, and avoid round-number ties."
+    },
+    {
+      tab: "workbench",
+      target: "#aucWbModeSeg",
+      titleVi: "Bước 2: Tự làm bài tập hoặc dùng Máy tính sổ lệnh",
+      titleEn: "Step 2: Interactive Worksheet vs. Instant Calculator",
+      bodyVi: "Chọn \"Tự luyện Slide 54\" để tự phân bổ bài tập kinh điển có chấm điểm từng dòng, hoặc chuyển sang \"Tính sổ lệnh\" để nhập/dán bất kỳ đề nào và xem đáp án tức thì.",
+      bodyEn: "Use \"Worksheet\" to solve Slide 52–57 problems with step-by-step grading, or \"Order-Book Calc\" to enter/paste any order book for instant results."
+    },
+    {
+      tab: "workbench",
+      target: "#aucWsToolbar",
+      titleVi: "Trợ lý nháp giúp tính nhanh không sai số",
+      titleEn: "Smart Scratchpad Tools While Solving",
+      bodyVi: "Bấm \"Xếp giá giảm dần\" để sắp sẵn bảng như giấy nháp, theo dõi tổng cổ phần đã điền theo thời gian thực và bấm \"Điền 0 ô trống\" cho các lệnh không trúng.",
+      bodyEn: "Sort bids descending like scratch paper, watch your live allocated share tally, and fill remaining losing rows with 0 in one tap."
+    },
+    {
+      tab: "arena",
+      target: "#aucArenaStepper",
+      titleVi: "Bước 3: Đấu thử 4 vòng săn 2+ / 1+",
+      titleEn: "Step 3: 4-Round 2+ / 1+ Bidding Arena",
+      bodyVi: "Chọn lần lượt 4 vòng tăng độ khó (cơ bản, bước giá 500 đ, đám đông trùng số tròn, đặt 2 mức giá). Đọc mức cầu của phòng rồi đặt giá kín — trúng ở giá thấp nhất đạt 2+, thấp hơn bình quân đạt 1+.",
+      bodyEn: "Play 4 progressive rounds against simulated classmates. Read the room demand mood and seal your bid — hit the lowest winning price for 2+ or beat the weighted average for 1+."
+    }
+  ];
+
+  /* ==========================================================================
+     7. MODULE INTERNAL UI STATE (Starts at Step 1: "radar" for logical flow)
      ========================================================================== */
   function clonePreset(p) {
     return {
@@ -27834,7 +28253,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   const localState = {
-    tab: "workbench",
+    tab: "radar", // Natural order: "radar" (1. Nắm luật) -> "workbench" (2. Sổ lệnh) -> "arena" (3. Đấu thử)
     wbMode: "worksheet",
     presetId: "slide52",
     activeProblem: clonePreset(PRESETS[0]),
@@ -27873,7 +28292,12 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       bidPrice: "35000",
       bidQty: "1000"
     },
-    drillPicked: {}
+    drillPicked: {},
+
+    // Onboarding Tour & User Manual overlay state
+    tourActive: false,
+    tourIdx: 0,
+    manualOpen: false
   };
 
   function resetWorksheetForProblem(prob) {
@@ -27925,7 +28349,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   loadArenaRound(1, false);
 
   /* ==========================================================================
-     7. SHARED RENDERERS
+     8. SHARED RENDERERS
      ========================================================================== */
   function renderFiveStepBreakdown(res, extraTranches) {
     const invTxt = res.invalidRows.length
@@ -27933,7 +28357,6 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       : t("Không có phiếu vi phạm.", "No invalid bids.");
 
     const tierOrderTxt = res.tiers.map((tr) => `${tr.rows.map((r) => esc(r.investor)).join("+")} (${fmtInt(tr.price)})`).join(" → ");
-
     const bindingTier = res.tiers.find((tr) => tr.tieType === "binding");
     const nonBindingTies = res.tiers.filter((tr) => tr.tieType === "non-binding");
     const partialTier = res.tiers.find((tr) => tr.tieType === "single-partial");
@@ -28042,13 +28465,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
 
   function statusTagHtml(r) {
     if (!r.valid) return `<span class="tag tag-err">${t("Loại · Mất cọc", "Invalid")}</span>`;
-    if (r.status === "full") {
-      if (r.tieType === "non-binding") return `<span class="tag tag-ok">${t("Trúng 100%", "Full fill")}</span>`;
-      return `<span class="tag tag-ok">${t("Trúng 100%", "Full fill")}</span>`;
-    }
-    if (r.status === "prorata") {
-      return `<span class="tag tag-warn">${t("Chia tỷ lệ", "Pro-rata")}${r.oddLotBonus > 0 ? ` (+${fmtInt(r.oddLotBonus)})` : ""}</span>`;
-    }
+    if (r.status === "full") return `<span class="tag tag-ok">${t("Trúng 100%", "Full fill")}</span>`;
+    if (r.status === "prorata") return `<span class="tag tag-warn">${t("Chia tỷ lệ", "Pro-rata")}${r.oddLotBonus > 0 ? ` (+${fmtInt(r.oddLotBonus)})` : ""}</span>`;
     if (r.status === "partial") return `<span class="tag tag-warn">${t("Trúng 1 phần", "Partial")}</span>`;
     return `<span class="tag">${t("Không trúng", "Unfilled")}</span>`;
   }
@@ -28103,16 +28521,245 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   /* ==========================================================================
-     8. TAB 1: ORDER-BOOK LAB (Worksheet Slide 54 + Live Calculator)
+     9. STEP 1 TAB: RULES, LIVE BID VALIDATOR & 10-QUESTION DRILL ("radar")
+     ========================================================================== */
+  function renderPreflightOutput() {
+    const pf = localState.preflight;
+    const reserve = Math.max(1, parseNumInput(pf.reserve) || 0);
+    const tick = Math.max(1, parseNumInput(pf.tick) || 100);
+    const lot = Math.max(1, parseNumInput(pf.lot) || 100);
+    const reg = Math.max(1, parseNumInput(pf.registered) || 0);
+    const bidP = parseNumInput(pf.bidPrice);
+    const bidQ = parseNumInput(pf.bidQty);
+
+    const check = runAuctionEngine(
+      { offered: Math.max(reg * 10, 1000000), reserve, tick, minLot: lot, lotStep: lot, depositPct: 10, maxPriceLevels: 2 },
+      [{ investor: "You", price: bidP, qty: bidQ, registeredQty: reg }]
+    );
+    const r = check.rows[0];
+    const dep = Math.round(0.1 * reserve * reg);
+    const gross = r && r.valid ? r.price * r.qty : 0;
+    const net = Math.max(0, gross - dep);
+    const isRoundNumber = r && r.valid && tick <= 500 && (r.price % (tick * 10) === 0);
+
+    if (!r || !r.valid) {
+      return `
+        <div class="auc-callout auc-callout-err" style="margin-top:12px">
+          <div class="auc-callout-title">${ICO.alert} ${t(`Phiếu không hợp lệ — Mất cọc 10% (${fmtExactVnd(dep)})`, `Invalid Bid — Forfeits 10% (${fmtExactVnd(dep)})`)}</div>
+          <div class="small" style="line-height:1.55">${esc(r ? (isEn() ? r.reasonsEn.join(" · ") : r.reasonsVi.join(" · ")) : t("Nhập đầy đủ giá và khối lượng.", "Enter valid price and quantity."))}</div>
+        </div>`;
+    }
+
+    return `
+      <div class="auc-callout auc-callout-ok" style="margin-top:12px">
+        <div class="auc-callout-title">${ICO.check} ${t("Phiếu hợp lệ", "Valid Bid Form")}</div>
+        <div class="small" style="line-height:1.6">
+          <div>${t("Cọc 10%:", "10% Deposit:")} <b class="mono">${fmtExactVnd(dep)}</b> · ${t("Giá trị mua:", "Gross:")} <b class="mono">${fmtExactVnd(gross)}</b> · ${t("Nộp thêm:", "Net due:")} <b class="mono">${fmtExactVnd(net)}</b></div>
+          ${isRoundNumber ? `<div style="margin-top:5px;color:var(--warn-ink);font-weight:600">${ICO.spark} ${t(`Số tròn ${fmtExactVnd(r.price)} dễ trùng giá — cân nhắc ${fmtExactVnd(r.price + tick)} (+1 bước giá) để xếp trước nhóm chia tỷ lệ.`, `Round number ${fmtExactVnd(r.price)} often ties — consider ${fmtExactVnd(r.price + tick)} (+1 tick) to jump ahead of pro-rata clusters.`)}</div>` : ""}
+        </div>
+      </div>`;
+  }
+
+  function renderRadarTab() {
+    const answeredCount = Object.keys(localState.drillPicked).length;
+    const correctCount = TRAP_QUESTIONS.reduce((s, q) => s + (localState.drillPicked[q.id] === q.ans ? 1 : 0), 0);
+    const allDone = answeredCount === TRAP_QUESTIONS.length;
+    const pf = localState.preflight;
+
+    return `
+      <section class="panel panel-pad" id="aucRulesStepsCard">
+        <div class="kicker">${t("Bước 1 · Hiểu quy chế trong 60 giây (Slide 38–57)", "Step 1 · 60-Second Regulation Reference (Slides 38–57)")}</div>
+        <h2 class="auc-h2">${t("Quy trình 5 bước phân bổ & Quy chế đấu giá", "5-Step Allocation Procedure & Rules")}</h2>
+
+        <div class="auc-steps-grid" style="margin-top:12px">
+          <div class="auc-step-card">
+            <div class="auc-step-num">1 · ${t("Lọc phiếu", "Screen")}</div>
+            <div class="small">${t("Loại phiếu < giá khởi điểm, sai bước giá, sai bội lô, > KL đăng ký, > tổng chào bán hoặc bỏ trống.", "Reject bids below reserve, off-tick, wrong lot multiple, > registered, > offered, or blank.")}</div>
+          </div>
+          <div class="auc-step-card">
+            <div class="auc-step-num">2 · ${t("Xếp giá giảm dần", "Rank")}</div>
+            <div class="small">${t("Xếp toàn bộ phiếu hợp lệ từ giá cao xuống thấp. Không có giá trần (250.000 đ vẫn hợp lệ).", "Sort all valid bids descending by price. No price ceiling exists.")}</div>
+          </div>
+          <div class="auc-step-card">
+            <div class="auc-step-num">3 · ${t("Phân bổ dần", "Fill")}</div>
+            <div class="small">${t("Phân bổ từ trên xuống tới khi hết lượng chào bán. Trùng giá mà cung còn ≥ cầu thì không chia tỷ lệ.", "Fill top-down until supply runs out. Ties with sufficient remaining supply fill 100%.")}</div>
+          </div>
+          <div class="auc-step-card">
+            <div class="auc-step-num">4 · ${t("Chia tỷ lệ trùng giá", "Pro-rate")}</div>
+            <div class="small">${t("Tại mức giá biên vượt cung: Q_i = KL còn lại × (q_i / Tổng q trùng). Cổ phần lẻ giao cho NĐT đặt lớn nhất.", "At a binding marginal tie: Q_i = Remaining × (q_i / Sum tied). Odd-lot residual goes to the largest tied bidder.")}</div>
+          </div>
+          <div class="auc-step-card">
+            <div class="auc-step-num">5 · ${t("Thanh toán & Cọc 10%", "Settle")}</div>
+            <div class="small">${t("Mỗi NĐT trả đúng giá mình đặt. Cọc = 10% × Giá khởi điểm × KL đăng ký. Nộp thêm = Tiền trúng − Cọc.", "Pay own winning bid. Deposit = 10% × Reserve × Registered Qty. Net due = Gross − Deposit.")}</div>
+          </div>
+        </div>
+
+        <div class="resp-grid-2" style="margin-top:14px">
+          <div class="auc-rule-box is-ok">
+            <div class="auc-rule-title">${ICO.check} ${t("6 Điều kiện phiếu hợp lệ (Slide 46)", "6 Valid Form Checks (Slide 46)")}</div>
+            <ul class="auc-rule-list small">
+              <li>${t("Phiếu do đại lý đấu giá phát hành, có dấu treo.", "Issued by the auction agent with official seal.")}</li>
+              <li>${t("Ghi đầy đủ, rõ ràng giá đặt và khối lượng.", "Complete, legible bid price and quantity.")}</li>
+              <li>${t("Không tẩy xoá, sửa chữa, rách nát.", "No erasures, alterations, or tears.")}</li>
+              <li>${t("Giá đặt ≥ giá khởi điểm và đúng bước giá.", "Bid price ≥ reserve price and exact tick multiple.")}</li>
+              <li>${t("Tổng KL đặt ≤ KL đã đăng ký và đúng bội số lô.", "Total bid qty ≤ registered qty and exact lot multiple.")}</li>
+              <li>${t("Bỏ phong bì dán kín, ký niêm phong đúng hạn.", "Sealed envelope signed across seal before deadline.")}</li>
+            </ul>
+          </div>
+
+          <div class="auc-rule-box is-err">
+            <div class="auc-rule-title">${ICO.alert} ${t("8 Lỗi bị loại & mất cọc 10% (Slide 40, 47)", "8 Invalidation & Forfeit Grounds (Slides 40, 47)")}</div>
+            <ul class="auc-rule-list small">
+              <li>${t("Đã đăng ký nhưng không nộp phiếu hoặc nộp phiếu trắng.", "Failed to submit or submitted a blank form.")}</li>
+              <li>${t("Phiếu rách, tẩy xoá hoặc không đúng mẫu có dấu.", "Invalid, altered, torn, or unsealed form.")}</li>
+              <li>${t("Đặt giá thấp hơn giá khởi điểm.", "Bid price below reserve price.")}</li>
+              <li>${t("Vi phạm bước giá (VD: 71.250 đ khi bước giá 100 đ).", "Off-tick bid price (e.g. 71,250 on 100 tick).")}</li>
+              <li>${t("Bỏ trống giá đặt hoặc khối lượng.", "Missing bid price or share quantity.")}</li>
+              <li>${t("Đặt vượt KL đã đăng ký hoặc vượt tổng CP chào bán.", "Bidding above registered qty or total shares offered.")}</li>
+              <li>${t("Đăng ký nhưng không đặt mua một phần hoặc toàn bộ.", "Registering without bidding in whole or part.")}</li>
+              <li>${t("Trúng đấu giá nhưng từ chối nộp tiền nhận cổ phần.", "Refusing to take up and pay for awarded shares.")}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="auc-traps-grid" style="margin-top:14px">
+          <div class="auc-trap-card">
+            <div class="auc-trap-tag mono">${t("LƯU Ý 01", "KEY RULE 01")}</div>
+            <b>${t("Không có giá trần", "No price ceiling")}</b>
+            <p class="small muted">${t("Lệnh 250.000 đ (Slide 53) vẫn hợp lệ, khớp trước và trả đúng giá đặt.", "Extreme bids (250,000 on Slide 53) are valid, fill first, and pay own bid.")}</p>
+          </div>
+          <div class="auc-trap-card">
+            <div class="auc-trap-tag mono">${t("LƯU Ý 02", "KEY RULE 02")}</div>
+            <b>${t("Trùng giá đủ cung không chia tỷ lệ", "Upper-tier tie fills 100%")}</b>
+            <p class="small muted">${t("Slide 57: E + F (29,51 triệu) ≤ 34,15 triệu còn lại → cả hai trúng trọn.", "Slide 57: E+F (29.51M) ≤ 34.15M left → no pro-rata.")}</p>
+          </div>
+          <div class="auc-trap-card">
+            <div class="auc-trap-tag mono">${t("LƯU Ý 03", "KEY RULE 03")}</div>
+            <b>${t("Không trúng ≠ Mất cọc", "Unfilled ≠ Deposit forfeit")}</b>
+            <p class="small muted">${t("Phiếu hợp lệ đặt thấp hơn giá cắt biên được hoàn cọc 100%.", "Valid bids below the cutoff receive a 100% deposit refund.")}</p>
+          </div>
+          <div class="auc-trap-card">
+            <div class="auc-trap-tag mono">${t("LƯU Ý 04", "KEY RULE 04")}</div>
+            <b>${t("Cọc 10% tính theo giá khởi điểm", "Deposit uses Reserve Price")}</b>
+            <p class="small muted">${t("Luôn tính theo Giá khởi điểm × KL đăng ký, không tính theo giá đặt.", "Always 10% × Reserve × Registered Qty, never bid price.")}</p>
+          </div>
+          <div class="auc-trap-card">
+            <div class="auc-trap-tag mono">${t("LƯU Ý 05", "KEY RULE 05")}</div>
+            <b>${t("Cổ phần lẻ → NĐT đặt lớn nhất", "Odd-lot → Largest tied bidder")}</b>
+            <p class="small muted">${t("Slide 50: Phần dư khi chia tỷ lệ cộng cho NĐT đặt KL lớn nhất mức đó.", "Slide 50: Odd residual shares go to the largest bidder at that price.")}</p>
+          </div>
+          <div class="auc-trap-card">
+            <div class="auc-trap-tag mono">${t("LƯU Ý 06", "KEY RULE 06")}</div>
+            <b>${t("Đấu giá ≠ Dựng sổ", "Auction ≠ Book-building")}</b>
+            <p class="small muted">${t("Đấu giá trả giá mình đặt; Dựng sổ trả một mức giá chung (Slide 37).", "Auction is pay-as-bid; Book-building uses one clearing price.")}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-pad" id="aucPreflightCard" style="margin-top:14px">
+        <div class="kicker">${t("Công cụ dùng ngay trên lớp", "Live In-Class Utility")}</div>
+        <h2 class="auc-h2">${t("Kiểm tra hợp lệ phiếu trước khi nộp", "Validate Your Bid Before Sealing")}</h2>
+
+        <div class="auc-cfg-grid" style="margin-top:10px">
+          <div class="auc-field">
+            <label for="pfReserve">${t("Giá khởi điểm (đ)", "Reserve Price")}</label>
+            <input type="text" inputmode="numeric" id="pfReserve" class="inp mono" value="${esc(pf.reserve)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfTick">${t("Bước giá (đ)", "Tick Size")}</label>
+            <input type="text" inputmode="numeric" id="pfTick" class="inp mono" value="${esc(pf.tick)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfLot">${t("Bội số lô (CP)", "Lot Step")}</label>
+            <input type="text" inputmode="numeric" id="pfLot" class="inp mono" value="${esc(pf.lot)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfReg">${t("KL đăng ký (CP)", "Registered Qty")}</label>
+            <input type="text" inputmode="numeric" id="pfReg" class="inp mono" value="${esc(pf.registered)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfBidP">${t("Giá đặt (đ)", "Bid Price")}</label>
+            <input type="text" inputmode="numeric" id="pfBidP" class="inp mono" value="${esc(pf.bidPrice)}">
+          </div>
+          <div class="auc-field">
+            <label for="pfBidQ">${t("KL đặt (CP)", "Bid Qty")}</label>
+            <input type="text" inputmode="numeric" id="pfBidQ" class="inp mono" value="${esc(pf.bidQty)}">
+          </div>
+        </div>
+        <div id="aucPreflightOut">${renderPreflightOutput()}</div>
+
+        <div class="auc-callout auc-callout-warn" style="margin-top:14px">
+          <div class="auc-callout-title">${ICO.help} ${t("4 điểm cần xác nhận đầu giờ thực hành", "4 Rules to Confirm Before Class Starts")}</div>
+          <ol class="auc-ask-list small">
+            <li>${t("Mốc <b>1+</b> tính thấp hơn <i>giá bình quân</i> và có áp dụng khi trúng một phần không?", "Does <b>1+</b> use <i>weighted average</i> and include partial fills?")}</li>
+            <li>${t("Nếu nhiều người cùng trúng ở mức giá thấp nhất thì đều được <b>2+</b> không?", "Do all tied winners at the lowest winning price receive <b>2+</b>?")}</li>
+            <li>${t("Mỗi phiếu trên lớp được ghi <b>1 mức giá hay tối đa 2 mức giá</b>?", "Are <b>1 or up to 2 price levels</b> permitted per bid form?")}</li>
+            <li>${t("Đấu giá <b>1 vòng hay nhiều vòng</b>, và giới hạn KL đăng ký mỗi người là bao nhiêu?", "<b>Single or multiple rounds</b>, and what is the per-student share cap?")}</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="panel panel-pad" id="aucDrillCard" style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+          <div>
+            <div class="kicker">${t("Kiểm tra nhanh · Slide 38–57 & tr. 174–176", "Quick Check · Slides 38–57 & pp. 174–176")}</div>
+            <h3 class="auc-h3">${t("10 Câu trắc nghiệm bẫy quy định", "10 Regulation Trap Questions")}</h3>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="tag ${allDone && correctCount >= 8 ? "tag-ok" : "tag-brand"} mono">${correctCount}/${TRAP_QUESTIONS.length}</span>
+            <button type="button" class="btn btn-sm" id="aucDrillResetBtn">${ICO.rotate} ${t("Làm lại", "Reset")}</button>
+          </div>
+        </div>
+
+        <div class="auc-drill-list">
+          ${TRAP_QUESTIONS.map((q, idx) => {
+            const picked = localState.drillPicked[q.id];
+            const rev = picked !== undefined;
+            const opts = isEn() ? q.optsEn : q.optsVi;
+            return `
+              <div class="auc-q-card ${rev ? (picked === q.ans ? "is-ok" : "is-err") : ""}" data-auc-qid="${q.id}">
+                <div class="auc-q-meta">
+                  <span class="q-code">${q.id}</span>
+                  <span class="tag">${esc(q.src)}</span>
+                  <span class="small muted">${t(`Câu ${idx + 1}/10`, `Q${idx + 1}/10`)}</span>
+                </div>
+                <div class="auc-q-stem">${esc(isEn() ? q.qEn : q.qVi)}</div>
+                <div class="auc-q-opts">
+                  ${opts.map((opt, oi) => {
+                    let cls = "auc-q-opt";
+                    if (rev) {
+                      if (oi === q.ans) cls += " is-correct";
+                      else if (oi === picked) cls += " is-wrong";
+                    }
+                    return `<button type="button" class="${cls}" data-drill-q="${q.id}" data-drill-o="${oi}" ${rev ? "disabled" : ""}>${esc(opt)}</button>`;
+                  }).join("")}
+                </div>
+                ${rev ? `<div class="auc-q-expl small"><b>${picked === q.ans ? t("Chính xác.", "Correct.") : t("Chưa đúng.", "Incorrect.")}</b> ${esc(isEn() ? q.explEn : q.explVi)}</div>` : ""}
+              </div>`;
+          }).join("")}
+        </div>
+      </section>
+
+      <div class="auc-next-bar">
+        <div>
+          <div class="small muted">${t("Tiếp theo trong lộ trình", "Next step")}</div>
+          <b>${t("Bước 2 · Luyện giải Sổ lệnh phân bổ", "Step 2 · Solve Allocation Order Books")}</b>
+        </div>
+        <button type="button" class="btn btn-primary" data-jump-tab="workbench">${t("Sang Bước 2", "Go to Step 2")} ${ICO.arrowR}</button>
+      </div>
+    `;
+  }
+
+  /* ==========================================================================
+     10. STEP 2 TAB: ORDER-BOOK LAB (Worksheet Slide 54 + Instant Calculator)
      ========================================================================== */
   function computeWsTally(prob) {
     let sumEntered = 0;
     let invFlagged = 0;
     prob.bids.forEach((b) => {
       const inp = localState.wsInputs[b.id] || { invalid: false, qty: "" };
-      if (inp.invalid) {
-        invFlagged += 1;
-      } else {
+      if (inp.invalid) invFlagged += 1;
+      else {
         const v = parseNumInput(inp.qty);
         if (Number.isFinite(v) && v >= 0) sumEntered += Math.round(v);
       }
@@ -28209,8 +28856,19 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           <button type="button" class="${isWs ? "active" : ""}" data-wbmode="worksheet">${t("Tự luyện Slide 54", "Worksheet")}</button>
           <button type="button" class="${!isWs ? "active" : ""}" data-wbmode="solver">${t("Tính sổ lệnh", "Order-Book Calc")}</button>
         </div>
+        <div class="small muted">${isWs
+          ? t("Tự giải bài tập rồi bấm Chấm bài để kiểm tra từng dòng.", "Solve the order book yourself, then click Grade.")
+          : t("Nhập hoặc dán sổ lệnh bất kỳ để máy tính ra đáp án ngay.", "Enter or paste any order book for instant results.")}
+        </div>
       </div>
       ${isWs ? renderWorksheetBody() : renderSolverBody()}
+      <div class="auc-next-bar">
+        <div>
+          <div class="small muted">${t("Tiếp theo trong lộ trình", "Next step")}</div>
+          <b>${t("Bước 3 · Đấu thử 4 vòng săn 2+ / 1+", "Step 3 · 4-Round 2+ / 1+ Bidding Arena")}</b>
+        </div>
+        <button type="button" class="btn btn-primary" data-jump-tab="arena">${t("Sang Bước 3", "Go to Step 3")} ${ICO.arrowR}</button>
+      </div>
     `;
   }
 
@@ -28268,7 +28926,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           <div class="auc-param-pill"><span>${t("Mức giá tối đa", "Max Levels")}</span><b class="mono">${prob.cfg.maxPriceLevels}</b></div>
         </div>
 
-        <div class="auc-ws-toolbar">
+        <div class="auc-ws-toolbar" id="aucWsToolbar">
           <div id="aucWsTally">${renderWsTallyHtml(prob)}</div>
           <div class="auc-ws-tools">
             <button type="button" class="btn btn-sm ${localState.wsSortDesc ? "btn-primary" : ""}" id="aucWsSortBtn">${ICO.sort} ${localState.wsSortDesc ? t("Đã xếp giảm dần", "Sorted High→Low") : t("Xếp giá giảm dần", "Sort High→Low")}</button>
@@ -28473,7 +29131,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   /* ==========================================================================
-     9. TAB 2: 4-ROUND AUCTION ARENA
+     11. STEP 3 TAB: 4-ROUND AUCTION ARENA ("arena")
      ========================================================================== */
   function validateArenaForm(round) {
     const p1 = parseNumInput(localState.arenaP1);
@@ -28621,7 +29279,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         <span>${t("Sai quy định mất cọc 10%", "Rule breach forfeits 10%")}</span>
       </div>
 
-      <div class="auc-round-stepper">
+      <div class="auc-round-stepper" id="aucArenaStepper">
         ${ARENA_ROUNDS.map((r) => {
           const best = stats.arenaBest[r.id];
           const act = r.id === round.id;
@@ -28760,229 +29418,417 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   /* ==========================================================================
-     10. TAB 3: LIVE BID VALIDATOR + 60s REFERENCE + 10-QUESTION DRILL
+     12. WELCOME ONBOARDING CARD, SPOTLIGHT GUIDED TOUR & USER MANUAL MODAL
      ========================================================================== */
-  function renderPreflightOutput() {
-    const pf = localState.preflight;
-    const reserve = Math.max(1, parseNumInput(pf.reserve) || 0);
-    const tick = Math.max(1, parseNumInput(pf.tick) || 100);
-    const lot = Math.max(1, parseNumInput(pf.lot) || 100);
-    const reg = Math.max(1, parseNumInput(pf.registered) || 0);
-    const bidP = parseNumInput(pf.bidPrice);
-    const bidQ = parseNumInput(pf.bidQty);
-
-    const check = runAuctionEngine(
-      { offered: Math.max(reg * 10, 1000000), reserve, tick, minLot: lot, lotStep: lot, depositPct: 10, maxPriceLevels: 2 },
-      [{ investor: "You", price: bidP, qty: bidQ, registeredQty: reg }]
-    );
-    const r = check.rows[0];
-    const dep = Math.round(0.1 * reserve * reg);
-    const gross = r && r.valid ? r.price * r.qty : 0;
-    const net = Math.max(0, gross - dep);
-    const isRoundNumber = r && r.valid && tick <= 500 && (r.price % (tick * 10) === 0);
-
-    if (!r || !r.valid) {
-      return `
-        <div class="auc-callout auc-callout-err" style="margin-top:12px">
-          <div class="auc-callout-title">${ICO.alert} ${t(`Phiếu không hợp lệ — Mất cọc 10% (${fmtExactVnd(dep)})`, `Invalid Bid — Forfeits 10% (${fmtExactVnd(dep)})`)}</div>
-          <div class="small" style="line-height:1.55">${esc(r ? (isEn() ? r.reasonsEn.join(" · ") : r.reasonsVi.join(" · ")) : t("Nhập đầy đủ giá và khối lượng.", "Enter valid price and quantity."))}</div>
-        </div>`;
-    }
-
+  function renderWelcomeCard() {
+    if (isTourSeen()) return "";
     return `
-      <div class="auc-callout auc-callout-ok" style="margin-top:12px">
-        <div class="auc-callout-title">${ICO.check} ${t("Phiếu hợp lệ", "Valid Bid Form")}</div>
-        <div class="small" style="line-height:1.6">
-          <div>${t("Cọc 10%:", "10% Deposit:")} <b class="mono">${fmtExactVnd(dep)}</b> · ${t("Giá trị mua:", "Gross:")} <b class="mono">${fmtExactVnd(gross)}</b> · ${t("Nộp thêm:", "Net due:")} <b class="mono">${fmtExactVnd(net)}</b></div>
-          ${isRoundNumber ? `<div style="margin-top:5px;color:var(--warn-ink);font-weight:600">${ICO.spark} ${t(`Số tròn ${fmtExactVnd(r.price)} dễ trùng giá — cân nhắc ${fmtExactVnd(r.price + tick)} (+1 bước giá) để xếp trước nhóm chia tỷ lệ.`, `Round number ${fmtExactVnd(r.price)} often ties — consider ${fmtExactVnd(r.price + tick)} (+1 tick) to jump ahead of pro-rata clusters.`)}</div>` : ""}
+      <section class="auc-welcome-card" id="aucWelcomeCard">
+        <div class="auc-welcome-head">
+          <div>
+            <div class="kicker">${t("Bắt đầu nhanh trong 1 phút", "Quick Start · 1 Minute")}</div>
+            <h2 class="auc-h2">${t("Phòng này giúp bạn chuẩn bị trọn vẹn buổi thực hành Đấu giá Chương 02", "Master Chapter 02 Share Auctions in 3 Guided Steps")}</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost btn-icon" id="aucWelcomeClose" aria-label="${t("Ẩn hướng dẫn mở đầu", "Dismiss quick start")}">${ICO.x}</button>
         </div>
-      </div>`;
+
+        <div class="auc-roadmap-grid">
+          <button type="button" class="auc-roadmap-step" data-jump-tab="radar">
+            <span class="auc-roadmap-num mono">01</span>
+            <div>
+              <b>${t("Nắm luật & Kiểm phiếu", "Learn Rules & Validate")}</b>
+              <p class="small muted">${t("Đọc 5 bước phân bổ, kiểm tra hợp lệ phiếu và làm 10 câu bẫy.", "Review 5 rules, validate live bids, and pass 10 trap checks.")}</p>
+            </div>
+          </button>
+          <button type="button" class="auc-roadmap-step" data-jump-tab="workbench">
+            <span class="auc-roadmap-num mono">02</span>
+            <div>
+              <b>${t("Luyện giải Sổ lệnh", "Solve Order Books")}</b>
+              <p class="small muted">${t("Tự giải đề Slide 52–57 có chấm bài, hoặc dùng Máy tính sổ lệnh.", "Solve Slide 52–57 step-by-step or run the instant calculator.")}</p>
+            </div>
+          </button>
+          <button type="button" class="auc-roadmap-step" data-jump-tab="arena">
+            <span class="auc-roadmap-num mono">03</span>
+            <div>
+              <b>${t("Đấu thử săn 2+ / 1+", "Practice 2+ / 1+ Arena")}</b>
+              <p class="small muted">${t("Đặt giá kín 4 vòng với đối thủ ảo để luyện cảm giác canh giá.", "Bid across 4 sealed-bid rounds to sharpen clearing intuition.")}</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="auc-action-row" style="margin-top:12px">
+          <button type="button" class="btn btn-primary" id="aucStartTourFromWelcome">${ICO.compass} ${t("Bắt đầu Tour hướng dẫn (6 bước)", "Start Interactive Tour (6 Steps)")}</button>
+          <button type="button" class="btn" id="aucOpenManualFromWelcome">${ICO.book} ${t("Đọc Sổ tay sử dụng", "Open User Manual")}</button>
+        </div>
+      </section>`;
   }
 
-  function renderRadarTab() {
-    const answeredCount = Object.keys(localState.drillPicked).length;
-    const correctCount = TRAP_QUESTIONS.reduce((s, q) => s + (localState.drillPicked[q.id] === q.ans ? 1 : 0), 0);
-    const allDone = answeredCount === TRAP_QUESTIONS.length;
-    const pf = localState.preflight;
+  let activeTourEl = null;
+  let activeManualEl = null;
+  let tourRepositionRaf = 0;
+  let boundRepaintFn = null;
+  let boundSfx = { tap() {}, flip() {}, complete() {} };
+  let boundKeyHandler = null;
+  let boundResizeHandler = null;
 
-    return `
-      <section class="panel panel-pad" style="margin-bottom:14px">
-        <div class="kicker">${t("Kiểm tra phiếu đặt giá", "Live Bid Validator")}</div>
-        <h2 class="auc-h2">${t("Kiểm tra hợp lệ phiếu trước khi nộp", "Validate Your Bid Before Sealing")}</h2>
+  function cleanupOverlays() {
+    if (tourRepositionRaf) {
+      cancelAnimationFrame(tourRepositionRaf);
+      tourRepositionRaf = 0;
+    }
+    if (activeTourEl && activeTourEl.parentNode) activeTourEl.remove();
+    activeTourEl = null;
+    if (activeManualEl && activeManualEl.parentNode) activeManualEl.remove();
+    activeManualEl = null;
+    localState.tourActive = false;
+    localState.manualOpen = false;
+    document.body.classList.remove("auc-modal-lock");
+    if (boundKeyHandler) {
+      document.removeEventListener("keydown", boundKeyHandler, true);
+      boundKeyHandler = null;
+    }
+    if (boundResizeHandler) {
+      window.removeEventListener("resize", boundResizeHandler);
+      window.removeEventListener("scroll", boundResizeHandler, true);
+      boundResizeHandler = null;
+    }
+  }
 
-        <div class="auc-cfg-grid" style="margin-top:10px">
-          <div class="auc-field">
-            <label for="pfReserve">${t("Giá khởi điểm (đ)", "Reserve Price")}</label>
-            <input type="text" inputmode="numeric" id="pfReserve" class="inp mono" value="${esc(pf.reserve)}">
-          </div>
-          <div class="auc-field">
-            <label for="pfTick">${t("Bước giá (đ)", "Tick Size")}</label>
-            <input type="text" inputmode="numeric" id="pfTick" class="inp mono" value="${esc(pf.tick)}">
-          </div>
-          <div class="auc-field">
-            <label for="pfLot">${t("Bội số lô (CP)", "Lot Step")}</label>
-            <input type="text" inputmode="numeric" id="pfLot" class="inp mono" value="${esc(pf.lot)}">
-          </div>
-          <div class="auc-field">
-            <label for="pfReg">${t("KL đăng ký (CP)", "Registered Qty")}</label>
-            <input type="text" inputmode="numeric" id="pfReg" class="inp mono" value="${esc(pf.registered)}">
-          </div>
-          <div class="auc-field">
-            <label for="pfBidP">${t("Giá đặt (đ)", "Bid Price")}</label>
-            <input type="text" inputmode="numeric" id="pfBidP" class="inp mono" value="${esc(pf.bidPrice)}">
-          </div>
-          <div class="auc-field">
-            <label for="pfBidQ">${t("KL đặt (CP)", "Bid Qty")}</label>
-            <input type="text" inputmode="numeric" id="pfBidQ" class="inp mono" value="${esc(pf.bidQty)}">
-          </div>
+  function positionTourSpotlight(step) {
+    if (!activeTourEl) return;
+    const spot = activeTourEl.querySelector("#aucTourSpot");
+    const card = activeTourEl.querySelector("#aucTourCard");
+    if (!spot || !card) return;
+
+    const target = document.querySelector(step.target);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const isMob = vw <= 760;
+
+    if (!target) {
+      spot.style.opacity = "0";
+      if (!isMob) {
+        card.style.left = Math.max(16, (vw - card.offsetWidth) / 2) + "px";
+        card.style.top = Math.max(76, (vh - card.offsetHeight) / 2) + "px";
+      }
+      return;
+    }
+
+    const r = target.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh) {
+      spot.style.opacity = "0";
+      return;
+    }
+    const pad = 6;
+    const sx = Math.max(4, r.left - pad);
+    const sy = Math.max(4, r.top - pad);
+    const sw = Math.min(vw - sx - 4, r.width + pad * 2);
+    let sh = Math.min(vh - sy - 4, Math.max(38, r.height + pad * 2));
+
+    if (isMob) {
+      card.style.left = "";
+      card.style.top = "";
+      const cardRect = card.getBoundingClientRect();
+      const availAboveCard = (cardRect.top > 120 ? cardRect.top : vh - 240) - sy - 12;
+      if (availAboveCard >= 72) {
+        sh = Math.min(sh, availAboveCard);
+      }
+      spot.style.opacity = "1";
+      spot.style.left = sx.toFixed(1) + "px";
+      spot.style.top = sy.toFixed(1) + "px";
+      spot.style.width = sw.toFixed(1) + "px";
+      spot.style.height = sh.toFixed(1) + "px";
+      return;
+    }
+
+    spot.style.opacity = "1";
+    spot.style.left = sx.toFixed(1) + "px";
+    spot.style.top = sy.toFixed(1) + "px";
+    spot.style.width = sw.toFixed(1) + "px";
+    spot.style.height = sh.toFixed(1) + "px";
+
+    const cw = card.offsetWidth || 368;
+    const ch = card.offsetHeight || 210;
+    let cx = Math.max(16, Math.min(vw - cw - 16, sx + sw / 2 - cw / 2));
+    let cy = sy + sh + 14;
+    if (cy + ch > vh - 16) {
+      cy = sy - ch - 14;
+    }
+    if (cy < 66) {
+      // Tall target fills viewport — dock popover neatly at bottom-right so target header stays unobstructed
+      cx = Math.max(16, vw - cw - 24);
+      cy = Math.max(66, vh - ch - 24);
+    }
+    card.style.left = Math.round(cx) + "px";
+    card.style.top = Math.round(cy) + "px";
+  }
+
+  function renderTourStep() {
+    if (!localState.tourActive) return;
+    const step = TOUR_STEPS[localState.tourIdx] || TOUR_STEPS[0];
+
+    // Switch tab cleanly if needed before measuring target
+    if (localState.tab !== step.tab && boundRepaintFn) {
+      localState.tab = step.tab;
+      if (step.tab === "workbench" && step.target === "#aucWsToolbar") {
+        localState.wbMode = "worksheet";
+      }
+      boundRepaintFn();
+    }
+
+    if (!activeTourEl) {
+      activeTourEl = document.createElement("div");
+      activeTourEl.id = "aucTourLayer";
+      activeTourEl.className = "auc-tour-layer";
+      activeTourEl.setAttribute("role", "dialog");
+      activeTourEl.setAttribute("aria-modal", "true");
+      activeTourEl.setAttribute("aria-label", t("Tour hướng dẫn sử dụng", "Interactive Guided Tour"));
+      document.body.appendChild(activeTourEl);
+    }
+
+    const total = TOUR_STEPS.length;
+    const idx = localState.tourIdx;
+    const isLast = idx === total - 1;
+    const pct = Math.round(((idx + 1) / total) * 100);
+
+    activeTourEl.innerHTML = `
+      <div class="auc-tour-click-shield" id="aucTourBackdrop"></div>
+      <div class="auc-tour-spot" id="aucTourSpot" aria-hidden="true"></div>
+      <div class="auc-tour-card" id="aucTourCard">
+        <div class="auc-tour-top">
+          <span class="tag tag-brand mono">${t(`Bước ${idx + 1}/${total}`, `Step ${idx + 1}/${total}`)}</span>
+          <button type="button" class="btn btn-sm btn-ghost btn-icon" id="aucTourSkipBtn" aria-label="${t("Đóng hướng dẫn", "Close tour")}">${ICO.x}</button>
         </div>
-        <div id="aucPreflightOut">${renderPreflightOutput()}</div>
-      </section>
-
-      <section class="panel panel-pad">
-        <div class="kicker">${t("Tóm tắt quy định · Slide 38–57", "Regulation Reference · Slides 38–57")}</div>
-        <h2 class="auc-h2">${t("Quy trình 5 bước & Quy chế đấu giá", "5-Step Procedure & Auction Rules")}</h2>
-
-        <div class="auc-steps-grid" style="margin-top:12px">
-          <div class="auc-step-card">
-            <div class="auc-step-num">1 · ${t("Lọc phiếu", "Screen")}</div>
-            <div class="small">${t("Loại phiếu < giá khởi điểm, sai bước giá, sai bội lô, > KL đăng ký, > tổng chào bán hoặc bỏ trống.", "Reject bids below reserve, off-tick, wrong lot multiple, > registered, > offered, or blank.")}</div>
+        <div class="auc-tour-progress"><div class="auc-tour-progress-fill" style="width:${pct}%"></div></div>
+        <h3 class="auc-tour-title">${esc(isEn() ? step.titleEn : step.titleVi)}</h3>
+        <p class="auc-tour-body">${esc(isEn() ? step.bodyEn : step.bodyVi)}</p>
+        <div class="auc-tour-actions">
+          <button type="button" class="btn btn-sm btn-ghost" id="aucTourPrevBtn" ${idx === 0 ? "disabled" : ""}>${ICO.arrowL} ${t("Trước", "Back")}</button>
+          <div class="auc-tour-dots" aria-hidden="true">
+            ${TOUR_STEPS.map((_, di) => `<span class="auc-tour-dot ${di === idx ? "active" : (di < idx ? "done" : "")}"></span>`).join("")}
           </div>
-          <div class="auc-step-card">
-            <div class="auc-step-num">2 · ${t("Xếp giá giảm dần", "Rank")}</div>
-            <div class="small">${t("Xếp toàn bộ phiếu hợp lệ từ giá cao xuống thấp. Không có giá trần (250.000 đ vẫn hợp lệ).", "Sort all valid bids descending by price. No price ceiling exists.")}</div>
-          </div>
-          <div class="auc-step-card">
-            <div class="auc-step-num">3 · ${t("Phân bổ dần", "Fill")}</div>
-            <div class="small">${t("Phân bổ từ trên xuống tới khi hết lượng chào bán. Trùng giá mà cung còn ≥ cầu thì không chia tỷ lệ.", "Fill top-down until supply runs out. Ties with sufficient remaining supply fill 100%.")}</div>
-          </div>
-          <div class="auc-step-card">
-            <div class="auc-step-num">4 · ${t("Chia tỷ lệ trùng giá", "Pro-rate")}</div>
-            <div class="small">${t("Tại mức giá biên vượt cung: Q_i = KL còn lại × (q_i / Tổng q trùng). Cổ phần lẻ giao cho NĐT đặt lớn nhất.", "At a binding marginal tie: Q_i = Remaining × (q_i / Sum tied). Odd-lot residual goes to the largest tied bidder.")}</div>
-          </div>
-          <div class="auc-step-card">
-            <div class="auc-step-num">5 · ${t("Thanh toán & Cọc 10%", "Settle")}</div>
-            <div class="small">${t("Mỗi NĐT trả đúng giá mình đặt. Cọc = 10% × Giá khởi điểm × KL đăng ký. Nộp thêm = Tiền trúng − Cọc.", "Pay own winning bid. Deposit = 10% × Reserve × Registered Qty. Net due = Gross − Deposit.")}</div>
-          </div>
+          <button type="button" class="btn btn-sm btn-primary" id="aucTourNextBtn">${isLast ? `${ICO.check} ${t("Hoàn tất", "Finish")}` : `${t("Tiếp theo", "Next")} ${ICO.arrowR}`}</button>
         </div>
-
-        <div class="resp-grid-2" style="margin-top:14px">
-          <div class="auc-rule-box is-ok">
-            <div class="auc-rule-title">${ICO.check} ${t("6 Điều kiện phiếu hợp lệ (Slide 46)", "6 Valid Form Checks (Slide 46)")}</div>
-            <ul class="auc-rule-list small">
-              <li>${t("Phiếu do đại lý đấu giá phát hành, có dấu treo.", "Issued by the auction agent with official seal.")}</li>
-              <li>${t("Ghi đầy đủ, rõ ràng giá đặt và khối lượng.", "Complete, legible bid price and quantity.")}</li>
-              <li>${t("Không tẩy xoá, sửa chữa, rách nát.", "No erasures, alterations, or tears.")}</li>
-              <li>${t("Giá đặt ≥ giá khởi điểm và đúng bước giá.", "Bid price ≥ reserve price and exact tick multiple.")}</li>
-              <li>${t("Tổng KL đặt ≤ KL đã đăng ký và đúng bội số lô.", "Total bid qty ≤ registered qty and exact lot multiple.")}</li>
-              <li>${t("Bỏ phong bì dán kín, ký niêm phong đúng hạn.", "Sealed envelope signed across seal before deadline.")}</li>
-            </ul>
-          </div>
-
-          <div class="auc-rule-box is-err">
-            <div class="auc-rule-title">${ICO.alert} ${t("8 Lỗi bị loại & mất cọc 10% (Slide 40, 47)", "8 Invalidation & Forfeit Grounds (Slides 40, 47)")}</div>
-            <ul class="auc-rule-list small">
-              <li>${t("Đã đăng ký nhưng không nộp phiếu hoặc nộp phiếu trắng.", "Failed to submit or submitted a blank form.")}</li>
-              <li>${t("Phiếu rách, tẩy xoá hoặc không đúng mẫu có dấu.", "Invalid, altered, torn, or unsealed form.")}</li>
-              <li>${t("Đặt giá thấp hơn giá khởi điểm.", "Bid price below reserve price.")}</li>
-              <li>${t("Vi phạm bước giá (VD: 71.250 đ khi bước giá 100 đ).", "Off-tick bid price (e.g. 71,250 on 100 tick).")}</li>
-              <li>${t("Bỏ trống giá đặt hoặc khối lượng.", "Missing bid price or share quantity.")}</li>
-              <li>${t("Đặt vượt KL đã đăng ký hoặc vượt tổng CP chào bán.", "Bidding above registered qty or total shares offered.")}</li>
-              <li>${t("Đăng ký nhưng không đặt mua một phần hoặc toàn bộ.", "Registering without bidding in whole or part.")}</li>
-              <li>${t("Trúng đấu giá nhưng từ chối nộp tiền nhận cổ phần.", "Refusing to take up and pay for awarded shares.")}</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="auc-traps-grid" style="margin-top:14px">
-          <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">${t("LƯU Ý 01", "KEY RULE 01")}</div>
-            <b>${t("Không có giá trần", "No price ceiling")}</b>
-            <p class="small muted">${t("Lệnh 250.000 đ (Slide 53) vẫn hợp lệ, khớp trước và trả đúng giá đặt.", "Extreme bids (250,000 on Slide 53) are valid, fill first, and pay own bid.")}</p>
-          </div>
-          <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">${t("LƯU Ý 02", "KEY RULE 02")}</div>
-            <b>${t("Trùng giá đủ cung không chia tỷ lệ", "Upper-tier tie fills 100%")}</b>
-            <p class="small muted">${t("Slide 57: E + F (29,51 triệu) ≤ 34,15 triệu còn lại → cả hai trúng trọn.", "Slide 57: E+F (29.51M) ≤ 34.15M left → no pro-rata.")}</p>
-          </div>
-          <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">${t("LƯU Ý 03", "KEY RULE 03")}</div>
-            <b>${t("Không trúng ≠ Mất cọc", "Unfilled ≠ Deposit forfeit")}</b>
-            <p class="small muted">${t("Phiếu hợp lệ đặt thấp hơn giá cắt biên được hoàn cọc 100%.", "Valid bids below the cutoff receive a 100% deposit refund.")}</p>
-          </div>
-          <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">${t("LƯU Ý 04", "KEY RULE 04")}</div>
-            <b>${t("Cọc 10% tính theo giá khởi điểm", "Deposit uses Reserve Price")}</b>
-            <p class="small muted">${t("Luôn tính theo Giá khởi điểm × KL đăng ký, không tính theo giá đặt.", "Always 10% × Reserve × Registered Qty, never bid price.")}</p>
-          </div>
-          <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">${t("LƯU Ý 05", "KEY RULE 05")}</div>
-            <b>${t("Cổ phần lẻ → NĐT đặt lớn nhất", "Odd-lot → Largest tied bidder")}</b>
-            <p class="small muted">${t("Slide 50: Phần dư khi chia tỷ lệ cộng cho NĐT đặt KL lớn nhất mức đó.", "Slide 50: Odd residual shares go to the largest bidder at that price.")}</p>
-          </div>
-          <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">${t("LƯU Ý 06", "KEY RULE 06")}</div>
-            <b>${t("Đấu giá ≠ Dựng sổ", "Auction ≠ Book-building")}</b>
-            <p class="small muted">${t("Đấu giá trả giá mình đặt; Dựng sổ trả một mức giá chung (Slide 37).", "Auction is pay-as-bid; Book-building uses one clearing price.")}</p>
-          </div>
-        </div>
-
-        <div class="auc-callout auc-callout-warn" style="margin-top:14px">
-          <div class="auc-callout-title">${ICO.help} ${t("4 điểm cần xác nhận đầu giờ thực hành", "4 Rules to Confirm Before Class Starts")}</div>
-          <ol class="auc-ask-list small">
-            <li>${t("Mốc <b>1+</b> tính thấp hơn <i>giá bình quân</i> và có áp dụng khi trúng một phần không?", "Does <b>1+</b> use <i>weighted average</i> and include partial fills?")}</li>
-            <li>${t("Nếu nhiều người cùng trúng ở mức giá thấp nhất thì đều được <b>2+</b> không?", "Do all tied winners at the lowest winning price receive <b>2+</b>?")}</li>
-            <li>${t("Mỗi phiếu trên lớp được ghi <b>1 mức giá hay tối đa 2 mức giá</b>?", "Are <b>1 or up to 2 price levels</b> permitted per bid form?")}</li>
-            <li>${t("Đấu giá <b>1 vòng hay nhiều vòng</b>, và giới hạn KL đăng ký mỗi người là bao nhiêu?", "<b>Single or multiple rounds</b>, and what is the per-student share cap?")}</li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="panel panel-pad" style="margin-top:14px">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-          <div>
-            <div class="kicker">${t("Slide 38–57 & tr. 174–176", "Slides 38–57 & pp. 174–176")}</div>
-            <h3 class="auc-h3">${t("10 Câu trắc nghiệm bẫy quy định", "10 Regulation Trap Questions")}</h3>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="tag ${allDone && correctCount >= 8 ? "tag-ok" : "tag-brand"} mono">${correctCount}/${TRAP_QUESTIONS.length}</span>
-            <button type="button" class="btn btn-sm" id="aucDrillResetBtn">${ICO.rotate} ${t("Làm lại", "Reset")}</button>
-          </div>
-        </div>
-
-        <div class="auc-drill-list">
-          ${TRAP_QUESTIONS.map((q, idx) => {
-            const picked = localState.drillPicked[q.id];
-            const rev = picked !== undefined;
-            const opts = isEn() ? q.optsEn : q.optsVi;
-            return `
-              <div class="auc-q-card ${rev ? (picked === q.ans ? "is-ok" : "is-err") : ""}" data-auc-qid="${q.id}">
-                <div class="auc-q-meta">
-                  <span class="q-code">${q.id}</span>
-                  <span class="tag">${esc(q.src)}</span>
-                  <span class="small muted">${t(`Câu ${idx + 1}/10`, `Q${idx + 1}/10`)}</span>
-                </div>
-                <div class="auc-q-stem">${esc(isEn() ? q.qEn : q.qVi)}</div>
-                <div class="auc-q-opts">
-                  ${opts.map((opt, oi) => {
-                    let cls = "auc-q-opt";
-                    if (rev) {
-                      if (oi === q.ans) cls += " is-correct";
-                      else if (oi === picked) cls += " is-wrong";
-                    }
-                    return `<button type="button" class="${cls}" data-drill-q="${q.id}" data-drill-o="${oi}" ${rev ? "disabled" : ""}>${esc(opt)}</button>`;
-                  }).join("")}
-                </div>
-                ${rev ? `<div class="auc-q-expl small"><b>${picked === q.ans ? t("Chính xác.", "Correct.") : t("Chưa đúng.", "Incorrect.")}</b> ${esc(isEn() ? q.explEn : q.explVi)}</div>` : ""}
-              </div>`;
-          }).join("")}
-        </div>
-      </section>
+      </div>
     `;
+
+    const finishTour = () => {
+      markTourSeen();
+      boundSfx.complete();
+      cleanupOverlays();
+      if (boundRepaintFn) boundRepaintFn();
+    };
+    const closeTour = () => {
+      markTourSeen();
+      boundSfx.tap();
+      cleanupOverlays();
+      if (boundRepaintFn) boundRepaintFn();
+    };
+    const nextStep = () => {
+      if (isLast) { finishTour(); return; }
+      boundSfx.tap();
+      localState.tourIdx += 1;
+      renderTourStep();
+    };
+    const prevStep = () => {
+      if (localState.tourIdx <= 0) return;
+      boundSfx.tap();
+      localState.tourIdx -= 1;
+      renderTourStep();
+    };
+
+    activeTourEl.querySelector("#aucTourSkipBtn").onclick = closeTour;
+    activeTourEl.querySelector("#aucTourBackdrop").onclick = closeTour;
+    activeTourEl.querySelector("#aucTourNextBtn").onclick = nextStep;
+    activeTourEl.querySelector("#aucTourPrevBtn").onclick = prevStep;
+
+    // Scroll target cleanly into upper viewport (never hidden behind topbar or mobile bottom tour sheet)
+    const target = document.querySelector(step.target);
+    if (target) {
+      const r = target.getBoundingClientRect();
+      const targetTopAbs = window.scrollY + r.top;
+      const desiredOffset = window.innerWidth <= 760 ? 68 : 78;
+      window.scrollTo({ top: Math.max(0, targetTopAbs - desiredOffset), behavior: "instant" });
+    }
+
+    positionTourSpotlight(step);
+    requestAnimationFrame(() => positionTourSpotlight(step));
+
+    if (!boundKeyHandler) {
+      boundKeyHandler = (e) => {
+        if (!localState.tourActive) return;
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeTour(); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); nextStep(); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); prevStep(); }
+      };
+      document.addEventListener("keydown", boundKeyHandler, true);
+    }
+    if (!boundResizeHandler) {
+      boundResizeHandler = () => {
+        if (!localState.tourActive) return;
+        if (tourRepositionRaf) cancelAnimationFrame(tourRepositionRaf);
+        tourRepositionRaf = requestAnimationFrame(() => {
+          positionTourSpotlight(TOUR_STEPS[localState.tourIdx] || TOUR_STEPS[0]);
+        });
+      };
+      window.addEventListener("resize", boundResizeHandler);
+      window.addEventListener("scroll", boundResizeHandler, true);
+    }
+  }
+
+  function startGuidedTour(startIdx) {
+    cleanupOverlays();
+    localState.tourActive = true;
+    localState.tourIdx = startIdx || 0;
+    renderTourStep();
+  }
+
+  function openUserManual() {
+    cleanupOverlays();
+    localState.manualOpen = true;
+    document.body.classList.add("auc-modal-lock");
+
+    activeManualEl = document.createElement("div");
+    activeManualEl.id = "aucManualOverlay";
+    activeManualEl.className = "auc-manual-overlay";
+    activeManualEl.setAttribute("role", "dialog");
+    activeManualEl.setAttribute("aria-modal", "true");
+    activeManualEl.setAttribute("aria-labelledby", "aucManualTitle");
+
+    activeManualEl.innerHTML = `
+      <div class="auc-manual-dialog">
+        <div class="auc-manual-head">
+          <div>
+            <div class="kicker">${t("Sổ tay hướng dẫn sử dụng", "User Manual")}</div>
+            <h2 class="auc-h2" id="aucManualTitle">${t("Cách dùng Phòng Thực hành Đấu giá Cổ phiếu", "How to Use Share Issuance Auction Studio")}</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost btn-icon" id="aucManualCloseBtn" aria-label="${t("Đóng sổ tay", "Close manual")}">${ICO.x}</button>
+        </div>
+
+        <div class="auc-manual-body">
+          <div class="auc-manual-hero">
+            <div class="small" style="line-height:1.55">${t(
+              "Muốn được dẫn đi xem trực tiếp từng nút bấm trên màn hình? Khởi chạy Tour hướng dẫn tương tác 6 bước ngay.",
+              "Want a live walkthrough pointing to every control on screen? Start the 6-step interactive spotlight tour."
+            )}</div>
+            <button type="button" class="btn btn-sm btn-primary" id="aucManualLaunchTour">${ICO.compass} ${t("Chạy Tour tương tác (6 bước)", "Start Interactive Tour (6 Steps)")}</button>
+          </div>
+
+          <section class="auc-manual-sec">
+            <h3>${t("1. Phòng này dùng để làm gì?", "1. What Is This Studio For?")}</h3>
+            <div class="auc-manual-grid">
+              <div class="auc-manual-card">
+                <b>${t("Trước buổi học (20 phút)", "Before Class (20 min)")}</b>
+                <p class="small muted">${t("Nắm trọn quy chế đấu giá Slide 38–57, giải thuần thục bài tập sổ lệnh và tập đặt giá kín để săn điểm cộng 2+ / 1+.", "Master Slide 38–57 rules, practice allocation order books, and build 2+/1+ bidding intuition.")}</p>
+              </div>
+              <div class="auc-manual-card">
+                <b>${t("Ngay trong giờ thực hành", "Live in Class")}</b>
+                <p class="small muted">${t("Mở mục Kiểm tra phiếu (Bước 1) trong 10 giây trước khi nộp phiếu giấy để tránh tuyệt đối lỗi sai bước giá hay bội lô gây mất cọc.", "Use the Live Bid Validator (Step 1) before sealing your bid form to guarantee 0% chance of deposit forfeiture.")}</p>
+              </div>
+              <div class="auc-manual-card">
+                <b>${t("Khi tự làm bài tập", "Homework & Exam Prep")}</b>
+                <p class="small muted">${t("Mở Tính sổ lệnh (Bước 2), nhập hoặc dán sổ lệnh bất kỳ để đối chiếu kết quả chia tỷ lệ, cổ phần lẻ và giá bình quân.", "Use Order-Book Calc (Step 2) to verify pro-rata allocations, odd-lot rules, deposits, and weighted average price.")}</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="auc-manual-sec">
+            <h3>${t("2. Giải thích 3 bước & từng công cụ", "2. The 3 Steps Explained")}</h3>
+            <div class="auc-manual-steps">
+              <div class="auc-manual-row">
+                <span class="auc-roadmap-num mono">01</span>
+                <div style="flex:1;min-width:0">
+                  <b>${t("Bước 1 · Nắm luật & Kiểm phiếu", "Step 1 · Rules & Live Validator")}</b>
+                  <p class="small muted">${t("Gồm 3 phần: (a) 5 bước phân bổ & 6 điều kiện hợp lệ / 8 lỗi mất cọc; (b) Máy kiểm tra nhanh phiếu đặt giá có cảnh báo số tròn +1 bước giá; (c) 10 câu trắc nghiệm bẫy quy định kèm đáp án giải thích.", "Includes: (a) 5-step rules & 6 valid / 8 forfeit checks; (b) Live Bid Validator with +1 tick anti-tie alert; (c) 10 regulation trap questions.")}</p>
+                </div>
+                <button type="button" class="btn btn-sm" data-manual-jump="radar">${t("Mở Bước 1", "Open Step 1")}</button>
+              </div>
+
+              <div class="auc-manual-row">
+                <span class="auc-roadmap-num mono">02</span>
+                <div style="flex:1;min-width:0">
+                  <b>${t("Bước 2 · Xưởng Sổ lệnh (2 chế độ)", "Step 2 · Order-Book Lab (2 Modes)")}</b>
+                  <p class="small muted">${t("<b>Tự luyện Slide 54:</b> Có sẵn 4 bài kinh điển (Slide 52–56, Slide 57, BlueStar, Bài lớp 1.200 CP) + nút Sinh đề mới. Tích phiếu loại, bấm Xếp giá giảm dần, điền KL trúng rồi bấm Chấm bài.", "<b>Worksheet:</b> 4 canonical problems + random generator with step-by-step grading and scratchpad sort.")}</p>
+                  <p class="small muted" style="margin-top:4px">${t("<b>Tính sổ lệnh:</b> Nhập hoặc dán sổ lệnh bất kỳ, hệ thống tự giải tức thì bảng phân bổ, tiền cọc và đồ thị Cung – Cầu.", "<b>Order-Book Calc:</b> Edit or bulk-paste any order book for instant settlement and supply-demand chart.")}</p>
+                </div>
+                <button type="button" class="btn btn-sm" data-manual-jump="workbench">${t("Mở Bước 2", "Open Step 2")}</button>
+              </div>
+
+              <div class="auc-manual-row">
+                <span class="auc-roadmap-num mono">03</span>
+                <div style="flex:1;min-width:0">
+                  <b>${t("Bước 3 · Đấu trường 4 vòng săn 2+ / 1+", "Step 3 · 4-Round 2+ / 1+ Arena")}</b>
+                  <p class="small muted">${t("Giả lập 4 vòng đấu kín với 10 đối thủ ảo và mức cầu thay đổi theo từng phiên. Sau khi nộp phiếu, xem toàn bộ sổ lệnh đối thủ và bấm \"Thử lại trên cùng sổ lệnh\" để thử điều chỉnh giá rút kinh nghiệm.", "4 progressive sealed-bid rounds with dynamic demand moods. Review the revealed book and use \"Replay Same Book\" to test alternative prices.")}</p>
+                </div>
+                <button type="button" class="btn btn-sm" data-manual-jump="arena">${t("Mở Bước 3", "Open Step 3")}</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="auc-manual-sec">
+            <h3>${t("3. Lộ trình ôn gợi ý 20 phút trước giờ học", "3. Suggested 20-Minute Pre-Class Plan")}</h3>
+            <ol class="auc-ask-list small">
+              <li><b>${t("Phút 1–3:", "Min 1–3:")}</b> ${t("Đọc 5 bước phân bổ & làm nhanh 10 câu bẫy ở Bước 1.", "Review the 5 steps and answer the 10 trap questions in Step 1.")}</li>
+              <li><b>${t("Phút 4–10:", "Min 4–10:")}</b> ${t("Tự giải Bài gốc Slide 52–56 và Biến thể Slide 57 ở Bước 2.", "Solve Slide 52–56 and Slide 57 in Step 2.")}</li>
+              <li><b>${t("Phút 11–18:", "Min 11–18:")}</b> ${t("Chơi trọn 4 vòng Đấu trường (Bước 3), đặc biệt Vòng 3 (mẹo +1 bước giá) và Vòng 4 (đặt 2 mức giá).", "Play all 4 Arena rounds (Step 3), focusing on Round 3 (+1 tick) and Round 4 (2 price levels).")}</li>
+              <li><b>${t("Phút 19–20:", "Min 19–20:")}</b> ${t("Xem lại 4 điểm cần xác nhận với giảng viên đầu giờ ở Bước 1.", "Check the 4 lecturer clarification points in Step 1.")}</li>
+            </ol>
+          </section>
+
+          <section class="auc-manual-sec">
+            <h3>${t("4. Mẹo thao tác nhanh", "4. Quick Tips")}</h3>
+            <ul class="auc-rule-list small">
+              <li>${t("Nhập số linh hoạt: gõ 67800, 67.800 hay dán 67.800 đ đều được nhận diện chính xác.", "Flexible number input: 67800, 67,800, or pasted currency units parse automatically.")}</li>
+              <li>${t("Đặt nhiều mức giá cho cùng 1 nhà đầu tư trong Tính sổ lệnh: nhập cùng tên NĐT trên 2 dòng và điền cùng KL đăng ký — hệ thống tự tính 1 lần cọc 10% và xuất mục Quyết toán gộp.", "Multi-level bids in Order-Book Calc: reuse the same Investor name & Registered Qty across rows for consolidated single-deposit settlement.")}</li>
+              <li>${t("Mọi tính năng đều hoạt động ngoại tuyến (Offline PWA) trên điện thoại và máy tính.", "Works 100% offline as a PWA on mobile and desktop.")}</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="auc-manual-foot">
+          <button type="button" class="btn btn-primary" id="aucManualDoneBtn">${t("Đã hiểu, bắt đầu học", "Got it, let's start")}</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(activeManualEl);
+
+    const closeManual = () => {
+      boundSfx.tap();
+      cleanupOverlays();
+    };
+    activeManualEl.onclick = (e) => {
+      if (e.target === activeManualEl) closeManual();
+    };
+    activeManualEl.querySelector("#aucManualCloseBtn").onclick = closeManual;
+    activeManualEl.querySelector("#aucManualDoneBtn").onclick = closeManual;
+    activeManualEl.querySelector("#aucManualLaunchTour").onclick = () => {
+      boundSfx.tap();
+      startGuidedTour(0);
+    };
+    activeManualEl.querySelectorAll("[data-manual-jump]").forEach((btn) => {
+      btn.onclick = () => {
+        const targetTab = btn.dataset.manualJump;
+        boundSfx.tap();
+        cleanupOverlays();
+        localState.tab = targetTab;
+        if (boundRepaintFn) boundRepaintFn();
+        window.scrollTo({ top: 0, behavior: "instant" });
+      };
+    });
+
+    boundKeyHandler = (e) => {
+      if (e.key === "Escape" && localState.manualOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeManual();
+      }
+    };
+    document.addEventListener("keydown", boundKeyHandler, true);
   }
 
   /* ==========================================================================
-     11. STUDIO SHELL MOUNT & EVENT WIRING
+     13. STUDIO SHELL MOUNT & EVENT WIRING
      ========================================================================== */
   function mount(container, helpers) {
     if (!container) return;
@@ -28992,11 +29838,15 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     const syncSlides = (helpers && helpers.syncSlidingControls) || function () {};
     const enhanceA11y = (helpers && helpers.enhanceInteractiveA11y) || function () {};
     const upgradeTips = (helpers && helpers.upgradeNativeTitles) || function () {};
+    boundSfx = sfx;
 
     function repaint() {
       const stats = loadStats();
       const wsDoneCount = Object.keys(stats.worksheetsPassed || {}).length;
       const arenaWonCount = Object.values(stats.arenaBest || {}).filter((v) => v === "2plus" || v === "1plus").length;
+      const step1Done = (stats.drillBest || 0) >= 8;
+      const step2Done = wsDoneCount >= 1;
+      const step3Done = arenaWonCount >= 1;
 
       container.innerHTML = `
         <div class="page-header stagger" style="--i:0">
@@ -29004,11 +29854,19 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
             <div class="kicker">${t("CHƯƠNG 02 · SLIDE 38–57", "CHAPTER 02 · SLIDES 38–57")}</div>
             <h1 class="h1">${t("Phòng Thực hành Đấu giá Cổ phiếu", "Share Issuance Auction Studio")}</h1>
             <p class="lead">${t(
-              "Luyện giải sổ lệnh phân bổ, mô phỏng đặt giá và rà soát quy định đấu giá cổ phần.",
-              "Practice order-book allocation, simulate sealed bidding, and review auction regulations."
+              "Đi theo 3 bước: Nắm quy định, Luyện giải sổ lệnh và Đấu thử 4 vòng săn 2+ / 1+.",
+              "Follow 3 steps: Learn rules, Solve order books, and Practice 4 bidding rounds."
             )}</p>
+            <div class="auc-help-actions">
+              <button type="button" class="btn btn-sm" id="aucBtnStartTour">${ICO.compass} <span>${t("Tour hướng dẫn", "Guided Tour")}</span></button>
+              <button type="button" class="btn btn-sm" id="aucBtnOpenManual">${ICO.book} <span>${t("Sổ tay sử dụng", "User Manual")}</span></button>
+            </div>
           </div>
           <div class="auc-header-stats">
+            <div class="auc-hstat">
+              <span class="auc-hstat-lbl">${t("Câu bẫy", "Rule Drill")}</span>
+              <b class="mono">${stats.drillBest || 0}/10</b>
+            </div>
             <div class="auc-hstat">
               <span class="auc-hstat-lbl">${t("Bài sổ lệnh", "Workbooks")}</span>
               <b class="mono">${wsDoneCount}/${PRESETS.length}+</b>
@@ -29017,23 +29875,30 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
               <span class="auc-hstat-lbl">${t("Vòng 1+/2+", "Arena 1+/2+")}</span>
               <b class="mono">${arenaWonCount}/4</b>
             </div>
-            <div class="auc-hstat">
-              <span class="auc-hstat-lbl">${t("Câu bẫy", "Rule Drill")}</span>
-              <b class="mono">${stats.drillBest || 0}/10</b>
-            </div>
           </div>
         </div>
 
+        ${renderWelcomeCard()}
+
         <div class="uline-tabs auc-main-tabs" id="aucMainTabs" role="tablist">
-          <button type="button" class="uline-tab ${localState.tab === "workbench" ? "active" : ""}" data-auctab="workbench">${ICO.calc} <span>${t("Xưởng Sổ lệnh", "Order-Book Lab")}</span></button>
-          <button type="button" class="uline-tab ${localState.tab === "arena" ? "active" : ""}" data-auctab="arena">${ICO.trophy} <span>${t("Đấu trường 2+/1+", "2+/1+ Arena")}</span></button>
-          <button type="button" class="uline-tab ${localState.tab === "radar" ? "active" : ""}" data-auctab="radar">${ICO.shield} <span>${t("Quy định & 10 Bẫy", "Rules & Drill")}</span></button>
+          <button type="button" class="uline-tab ${localState.tab === "radar" ? "active" : ""}" data-auctab="radar">
+            <span class="auc-tab-step ${step1Done ? "is-done" : ""}">${step1Done ? ICO.check : "1"}</span>
+            <span>${t("Nắm luật", "Rules")}</span>
+          </button>
+          <button type="button" class="uline-tab ${localState.tab === "workbench" ? "active" : ""}" data-auctab="workbench">
+            <span class="auc-tab-step ${step2Done ? "is-done" : ""}">${step2Done ? ICO.check : "2"}</span>
+            <span>${t("Sổ lệnh", "Order Book")}</span>
+          </button>
+          <button type="button" class="uline-tab ${localState.tab === "arena" ? "active" : ""}" data-auctab="arena">
+            <span class="auc-tab-step ${step3Done ? "is-done" : ""}">${step3Done ? ICO.check : "3"}</span>
+            <span>${t("Đấu thử 2+/1+", "Arena 2+/1+")}</span>
+          </button>
         </div>
 
         <div class="auc-body" id="aucTabBody">
+          ${localState.tab === "radar" ? renderRadarTab() : ""}
           ${localState.tab === "workbench" ? renderWorkbenchTab() : ""}
           ${localState.tab === "arena" ? renderArenaTab() : ""}
-          ${localState.tab === "radar" ? renderRadarTab() : ""}
         </div>
       `;
 
@@ -29043,7 +29908,35 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       syncSlides(container);
     }
 
+    boundRepaintFn = repaint;
+
     function bindEvents() {
+      const btnTour = container.querySelector("#aucBtnStartTour");
+      if (btnTour) btnTour.onclick = () => { sfx.tap(); startGuidedTour(0); };
+      const btnManual = container.querySelector("#aucBtnOpenManual");
+      if (btnManual) btnManual.onclick = () => { sfx.tap(); openUserManual(); };
+      const btnWelcomeTour = container.querySelector("#aucStartTourFromWelcome");
+      if (btnWelcomeTour) btnWelcomeTour.onclick = () => { sfx.tap(); startGuidedTour(0); };
+      const btnWelcomeManual = container.querySelector("#aucOpenManualFromWelcome");
+      if (btnWelcomeManual) btnWelcomeManual.onclick = () => { sfx.tap(); openUserManual(); };
+      const btnWelcomeClose = container.querySelector("#aucWelcomeClose");
+      if (btnWelcomeClose) {
+        btnWelcomeClose.onclick = () => {
+          sfx.tap();
+          markTourSeen();
+          repaint();
+        };
+      }
+
+      container.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+        btn.onclick = () => {
+          sfx.tap();
+          localState.tab = btn.dataset.jumpTab;
+          repaint();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        };
+      });
+
       container.querySelectorAll("[data-auctab]").forEach((btn) => {
         btn.onclick = () => {
           if (localState.tab === btn.dataset.auctab) return;
@@ -29360,7 +30253,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         };
       });
 
-      // Tab 2: Arena bindings
+      // Step 3: Arena bindings
       container.querySelectorAll("[data-arena-round]").forEach((btn) => {
         btn.onclick = () => {
           const rid = Number(btn.dataset.arenaRound);
@@ -29475,7 +30368,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
         };
       }
 
-      // Tab 3: Live Bid Validator
+      // Step 1: Live Bid Validator
       const bindPf = (id, key) => {
         const el = container.querySelector(id);
         if (!el) return;
@@ -29492,7 +30385,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       bindPf("#pfBidP", "bidPrice");
       bindPf("#pfBidQ", "bidQty");
 
-      // Tab 3: 10-question drill
+      // Step 1: 10-question drill
       container.querySelectorAll("[data-drill-q]").forEach((btn) => {
         btn.onclick = () => {
           const qid = btn.dataset.drillQ;
@@ -29533,20 +30426,25 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
   }
 
   function resetMemoryState() {
+    cleanupOverlays();
     resetWorksheetForProblem(PRESETS[0]);
     loadPresetIntoSolver(PRESETS[0]);
     loadArenaRound(1, false);
     localState.drillPicked = {};
-    localState.tab = "workbench";
+    localState.tab = "radar";
     localState.wbMode = "worksheet";
   }
 
   window.IB_AUCTION_STUDIO = {
     mount,
+    cleanup: cleanupOverlays,
+    startTour: startGuidedTour,
+    openManual: openUserManual,
     runEngine: runAuctionEngine,
     PRESETS,
     ARENA_ROUNDS,
     TRAP_QUESTIONS,
+    TOUR_STEPS,
     resetMemoryState
   };
 })();
@@ -30403,7 +31301,8 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
       "ibc_ma_mo",
       "ibc_recent_searches",
       "ibc_highlights",
-      "ibc_auction_stats"
+      "ibc_auction_stats",
+      "ibc_auction_tour_seen"
     ];
     STUDY_KEYS.forEach((k) => safeLSRemove(k));
     safeSSRemove("ibc_autoscroll_off");
@@ -31735,6 +32634,9 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     if ($("#cmdOverlay")) $("#cmdOverlay").classList.add("hidden");
     if ($("#lightboxOverlay")) $("#lightboxOverlay").classList.add("hidden");
     if ($("#confirmOverlay")) $("#confirmOverlay").classList.add("hidden");
+    if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.cleanup === "function") {
+      window.IB_AUCTION_STUDIO.cleanup();
+    }
     if (hadModal) releaseModalFocusTrap();
   }
 
@@ -31779,6 +32681,9 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
     SFX.tap();
     hideFloatTip(true);
     closeCustomSelect();
+    if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.cleanup === "function") {
+      window.IB_AUCTION_STUDIO.cleanup();
+    }
     const popup = $("#selPopover");
     if (popup) popup.classList.remove("show");
     const prevSnap = snapshotNavState();
@@ -32214,7 +33119,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
             <span class="tag tag-brand">${I.gavel} ${ui("Chương 02 · Slide 38–57", "Chapter 02 · Slides 38–57")}</span>
           </div>
           <div class="auc-home-spot-title">${ui("Thực hành Đấu giá Cổ phiếu", "Share Issuance Auction Studio")}</div>
-          <p class="small muted">${ui("Luyện giải sổ lệnh phân bổ, mô phỏng đặt giá 4 vòng và kiểm tra nhanh phiếu đặt giá.", "Practice order-book allocation, 4-round sealed bidding, and live bid validation.")}</p>
+          <p class="small muted">${ui("Nắm quy chế, luyện giải sổ lệnh phân bổ và đấu thử 4 vòng săn 2+ / 1+.", "Master the rules, solve allocation order books, and practice 4 sealed-bid rounds.")}</p>
         </div>
         <div class="auc-home-spot-actions">
           <button type="button" class="btn btn-primary" id="btnHomeAuction">${ui("Mở phòng đấu giá", "Open Auction Studio")} ${I.arrowR}</button>

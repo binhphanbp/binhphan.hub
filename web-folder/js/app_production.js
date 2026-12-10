@@ -847,7 +847,8 @@
       "ibc_ma_mo",
       "ibc_recent_searches",
       "ibc_highlights",
-      "ibc_auction_stats"
+      "ibc_auction_stats",
+      "ibc_auction_tour_seen"
     ];
     STUDY_KEYS.forEach((k) => safeLSRemove(k));
     safeSSRemove("ibc_autoscroll_off");
@@ -2179,6 +2180,9 @@
     if ($("#cmdOverlay")) $("#cmdOverlay").classList.add("hidden");
     if ($("#lightboxOverlay")) $("#lightboxOverlay").classList.add("hidden");
     if ($("#confirmOverlay")) $("#confirmOverlay").classList.add("hidden");
+    if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.cleanup === "function") {
+      window.IB_AUCTION_STUDIO.cleanup();
+    }
     if (hadModal) releaseModalFocusTrap();
   }
 
@@ -2223,6 +2227,9 @@
     SFX.tap();
     hideFloatTip(true);
     closeCustomSelect();
+    if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.cleanup === "function") {
+      window.IB_AUCTION_STUDIO.cleanup();
+    }
     const popup = $("#selPopover");
     if (popup) popup.classList.remove("show");
     const prevSnap = snapshotNavState();
@@ -2658,7 +2665,7 @@
             <span class="tag tag-brand">${I.gavel} ${ui("Chương 02 · Slide 38–57", "Chapter 02 · Slides 38–57")}</span>
           </div>
           <div class="auc-home-spot-title">${ui("Thực hành Đấu giá Cổ phiếu", "Share Issuance Auction Studio")}</div>
-          <p class="small muted">${ui("Luyện giải sổ lệnh phân bổ, mô phỏng đặt giá 4 vòng và kiểm tra nhanh phiếu đặt giá.", "Practice order-book allocation, 4-round sealed bidding, and live bid validation.")}</p>
+          <p class="small muted">${ui("Nắm quy chế, luyện giải sổ lệnh phân bổ và đấu thử 4 vòng săn 2+ / 1+.", "Master the rules, solve allocation order books, and practice 4 sealed-bid rounds.")}</p>
         </div>
         <div class="auc-home-spot-actions">
           <button type="button" class="btn btn-primary" id="btnHomeAuction">${ui("Mở phòng đấu giá", "Open Auction Studio")} ${I.arrowR}</button>
