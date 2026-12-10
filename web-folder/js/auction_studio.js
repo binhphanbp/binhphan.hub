@@ -1696,7 +1696,7 @@
                       <input type="text" inputmode="numeric" class="inp mono auc-ws-inp" data-ws-qty="${esc(b.id)}"
                         value="${esc(inp.invalid ? "0" : inp.qty)}"
                         ${inp.invalid ? "disabled" : ""}
-                        placeholder="${inp.invalid ? t("Đã loại phiếu", "Rejected") : t("Nhập KL trúng (hoặc 0)", "Allocated qty (or 0)")}">
+                        placeholder="${inp.invalid ? t("Đã loại phiếu", "Rejected") : t("KL trúng (hoặc 0)", "Allocated (or 0)")}">
                     </td>
                     ${chk ? `<td class="auc-ws-res-cell small" style="color:${chk.ok ? "var(--ok-ink)" : "var(--err-ink)"};font-weight:580">${chk.ok ? ICO.check : ICO.x} ${esc(isEn() ? chk.msgEn : chk.msgVi)}</td>` : ""}
                   </tr>`;
@@ -2522,7 +2522,7 @@
           if (qtyEl) {
             qtyEl.disabled = chk.checked;
             qtyEl.value = chk.checked ? "0" : localState.wsInputs[id].qty;
-            qtyEl.placeholder = chk.checked ? t("Đã loại phiếu", "Rejected") : t("Nhập KL trúng (hoặc 0)", "Allocated qty (or 0)");
+            qtyEl.placeholder = chk.checked ? t("Đã loại phiếu", "Rejected") : t("KL trúng (hoặc 0)", "Allocated (or 0)");
           }
           refreshWsTally();
         };

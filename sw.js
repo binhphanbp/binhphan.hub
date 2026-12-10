@@ -3,7 +3,7 @@
    Offline-First Architecture: Fresh-Reload App Shell + Guaranteed Batched
    Warm-Cache of all 63 Course Data Modules (1,024 MCQs, 204 Essays, 8 Cases, Ch.2 Auction Studio)
    ========================================================================== */
-const CACHE_NAME = 'baf736-hub-pwa-v26';
+const CACHE_NAME = 'baf736-hub-pwa-v27';
 
 const SHELL_ASSETS = [
   '/',

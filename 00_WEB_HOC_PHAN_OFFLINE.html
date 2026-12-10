@@ -5121,12 +5121,19 @@ mark.search-hl {
 }
 .auc-ws-inp {
   width: 100%;
-  min-width: 130px;
-  max-width: 190px;
+  min-width: 150px;
+  max-width: 240px;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 11px;
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
+}
+.auc-body input.mono::placeholder,
+.auc-body textarea.mono::placeholder {
+  font-family: var(--sans);
+  letter-spacing: 0;
+  color: var(--ink-3);
+  opacity: 0.85;
 }
 .auc-cell-inp {
   width: 100%;
@@ -5787,6 +5794,7 @@ mark.search-hl {
     padding: 0;
     border: 0;
     min-width: 0;
+    background: transparent !important;
   }
   .auc-solver-table tbody tr td[data-lbl]::before {
     content: attr(data-lbl);
@@ -28303,7 +28311,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
                       <input type="text" inputmode="numeric" class="inp mono auc-ws-inp" data-ws-qty="${esc(b.id)}"
                         value="${esc(inp.invalid ? "0" : inp.qty)}"
                         ${inp.invalid ? "disabled" : ""}
-                        placeholder="${inp.invalid ? t("Đã loại phiếu", "Rejected") : t("Nhập KL trúng (hoặc 0)", "Allocated qty (or 0)")}">
+                        placeholder="${inp.invalid ? t("Đã loại phiếu", "Rejected") : t("KL trúng (hoặc 0)", "Allocated (or 0)")}">
                     </td>
                     ${chk ? `<td class="auc-ws-res-cell small" style="color:${chk.ok ? "var(--ok-ink)" : "var(--err-ink)"};font-weight:580">${chk.ok ? ICO.check : ICO.x} ${esc(isEn() ? chk.msgEn : chk.msgVi)}</td>` : ""}
                   </tr>`;
@@ -29129,7 +29137,7 @@ window.IB_PHAN_TICH = {"v":1,"tao":"2026-11-19T09:26:49.317Z","ket":{"v":1,"vong
           if (qtyEl) {
             qtyEl.disabled = chk.checked;
             qtyEl.value = chk.checked ? "0" : localState.wsInputs[id].qty;
-            qtyEl.placeholder = chk.checked ? t("Đã loại phiếu", "Rejected") : t("Nhập KL trúng (hoặc 0)", "Allocated qty (or 0)");
+            qtyEl.placeholder = chk.checked ? t("Đã loại phiếu", "Rejected") : t("KL trúng (hoặc 0)", "Allocated (or 0)");
           }
           refreshWsTally();
         };

@@ -5107,12 +5107,19 @@ mark.search-hl {
 }
 .auc-ws-inp {
   width: 100%;
-  min-width: 130px;
-  max-width: 190px;
+  min-width: 150px;
+  max-width: 240px;
   height: 36px;
-  padding: 0 10px;
+  padding: 0 11px;
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
+}
+.auc-body input.mono::placeholder,
+.auc-body textarea.mono::placeholder {
+  font-family: var(--sans);
+  letter-spacing: 0;
+  color: var(--ink-3);
+  opacity: 0.85;
 }
 .auc-cell-inp {
   width: 100%;
@@ -5773,6 +5780,7 @@ mark.search-hl {
     padding: 0;
     border: 0;
     min-width: 0;
+    background: transparent !important;
   }
   .auc-solver-table tbody tr td[data-lbl]::before {
     content: attr(data-lbl);
