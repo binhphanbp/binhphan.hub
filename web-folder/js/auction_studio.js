@@ -2,9 +2,9 @@
    BAF736 · Chapter 02 Share Issuance Auction Studio (Slides 38-57)
    100% Additive & Isolated Module — Zero Side-Effects on Core Course Data
    Sub-modules:
-     1. Allocation Workbench (Slide 54 Interactive Worksheet + Live Solver)
-     2. 4-Round Auction Arena (Realistic 2+ / 1+ Bidding Simulator + What-If)
-     3. 60s Rule Radar + 10s Live Class Bid Pre-Flight + 10-Q Trap Speed Drill
+     1. Order-Book Lab (Slide 54 Step-by-Step Worksheet + Live Calculator)
+     2. 4-Round Auction Arena (2+ / 1+ Bidding Simulator + Same-Book Replay)
+     3. 60s Reference Sheet + Live Bid Validator + 10-Question Regulation Drill
    ========================================================================== */
 (function () {
   "use strict";
@@ -42,15 +42,9 @@
   function fmtMoney(n) {
     if (!Number.isFinite(n)) return "—";
     const abs = Math.abs(n);
-    if (abs >= 1e12) {
-      return fmtDec(n / 1e12, 3) + (isEn() ? " tn VND" : " nghìn tỷ đ");
-    }
-    if (abs >= 1e9) {
-      return fmtDec(n / 1e9, 3) + (isEn() ? " bn VND" : " tỷ đ");
-    }
-    if (abs >= 1e6) {
-      return fmtDec(n / 1e6, 2) + (isEn() ? " mn VND" : " triệu đ");
-    }
+    if (abs >= 1e12) return fmtDec(n / 1e12, 3) + (isEn() ? " tn VND" : " nghìn tỷ đ");
+    if (abs >= 1e9) return fmtDec(n / 1e9, 3) + (isEn() ? " bn VND" : " tỷ đ");
+    if (abs >= 1e6) return fmtDec(n / 1e6, 2) + (isEn() ? " mn VND" : " triệu đ");
     return fmtInt(n) + (isEn() ? " VND" : " đ");
   }
   function fmtExactVnd(n) {
@@ -61,7 +55,6 @@
     if (typeof val === "number") return Number.isFinite(val) ? val : NaN;
     let raw = String(val == null ? "" : val).trim();
     if (!raw) return NaN;
-    // Strip common Vietnamese/English currency & share suffixes when pasting from slides/tables
     raw = raw.replace(/(vnđ|vnd|đồng|dong|đ|cổ\s*phần|co\s*phan|shares|share|cp)\s*$/i, "").trim();
     const compact = raw.replace(/\s+/g, "");
     if (!compact) return NaN;
@@ -152,7 +145,6 @@
 
     const inputList = Array.isArray(rawBids) ? rawBids : [];
 
-    // Aggregate per-investor check (total qty vs registeredQty, price level count & single deposit base!)
     const invTotals = new Map();
     inputList.forEach((b, idx) => {
       const name = String(b && b.investor ? b.investor : `NĐT ${idx + 1}`).trim() || `NĐT ${idx + 1}`;
@@ -185,7 +177,7 @@
       }
     });
 
-    // Compute exact non-duplicated per-row deposit share for each investor group
+    // Exact non-duplicated per-row deposit share for each investor group
     const perRowDeposit = new Array(inputList.length).fill(0);
     invTotals.forEach((agg) => {
       const invRegQty = agg.explicitReg != null ? agg.explicitReg : agg.sumReg;
@@ -210,7 +202,6 @@
       }
     });
 
-    // Step 1: Screen every bid row against Slides 40, 46, 47, 52
     const rows = inputList.map((b, idx) => {
       const id = b && b.id != null ? String(b.id) : `row_${idx}`;
       const investor = String(b && b.investor ? b.investor : `NĐT ${idx + 1}`).trim() || `NĐT ${idx + 1}`;
@@ -226,42 +217,42 @@
       const reasonsEn = [];
 
       if (b && b.blank) {
-        reasonsVi.push("Phiếu trống / không nộp phiếu (Slide 47)");
-        reasonsEn.push("Blank or unsubmitted bid form (Slide 47)");
+        reasonsVi.push("Phiếu trống hoặc chưa nộp phiếu");
+        reasonsEn.push("Blank or unsubmitted bid form");
       }
       if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(qty) || qty <= 0) {
-        reasonsVi.push("Thiếu giá đặt hoặc khối lượng hợp lệ (Slide 47)");
-        reasonsEn.push("Missing valid bid price or share quantity (Slide 47)");
+        reasonsVi.push("Thiếu giá đặt hoặc khối lượng hợp lệ");
+        reasonsEn.push("Missing valid bid price or quantity");
       } else {
         if (price < cfg.reserve) {
-          reasonsVi.push(`Giá đặt (${fmtInt(price)}đ) thấp hơn giá khởi điểm (${fmtInt(cfg.reserve)}đ)`);
-          reasonsEn.push(`Bid price (${fmtInt(price)}) is below reserve price (${fmtInt(cfg.reserve)})`);
+          reasonsVi.push(`Giá đặt (${fmtInt(price)} đ) thấp hơn giá khởi điểm (${fmtInt(cfg.reserve)} đ)`);
+          reasonsEn.push(`Bid price (${fmtInt(price)}) is below reserve (${fmtInt(cfg.reserve)})`);
         }
         const priceInt = Math.round(price);
         const tickOk = Math.abs(price - priceInt) < 1e-6 && ((priceInt - cfg.reserve) % cfg.tick === 0) && (cfg.reserve % cfg.tick !== 0 || priceInt % cfg.tick === 0);
         if (!tickOk) {
-          reasonsVi.push(`Vi phạm bước giá ${fmtInt(cfg.tick)}đ (${fmtDec(price, price % 1 === 0 ? 0 : 2)}đ không chia hết bước giá)`);
-          reasonsEn.push(`Breaches ${fmtInt(cfg.tick)} tick-size rule (${price} is off-tick)`);
+          reasonsVi.push(`Sai bước giá ${fmtInt(cfg.tick)} đ (${fmtDec(price, price % 1 === 0 ? 0 : 2)} đ)`);
+          reasonsEn.push(`Off ${fmtInt(cfg.tick)} tick size (${price})`);
         }
         if (qty < cfg.minLot) {
-          reasonsVi.push(`Khối lượng (${fmtInt(qty)}) thấp hơn mức đặt tối thiểu (${fmtInt(cfg.minLot)} CP)`);
-          reasonsEn.push(`Quantity (${fmtInt(qty)}) is below minimum lot (${fmtInt(cfg.minLot)})`);
+          reasonsVi.push(`Khối lượng (${fmtInt(qty)}) thấp hơn mức tối thiểu (${fmtInt(cfg.minLot)} CP)`);
+          reasonsEn.push(`Quantity (${fmtInt(qty)}) below minimum lot (${fmtInt(cfg.minLot)})`);
         }
         if (Math.abs(qty - Math.round(qty)) > 1e-6 || (cfg.lotStep > 1 && Math.round(qty) % cfg.lotStep !== 0)) {
-          reasonsVi.push(`Khối lượng (${fmtInt(qty)}) không phải bội số của ${fmtInt(cfg.lotStep)} CP`);
+          reasonsVi.push(`Khối lượng (${fmtInt(qty)}) không chia hết bội lô ${fmtInt(cfg.lotStep)} CP`);
           reasonsEn.push(`Quantity (${fmtInt(qty)}) is not a multiple of ${fmtInt(cfg.lotStep)}`);
         }
         if (qty > cfg.offered) {
-          reasonsVi.push(`Khối lượng đặt (${fmtInt(qty)}) vượt tổng số cổ phần chào bán (${fmtInt(cfg.offered)})`);
-          reasonsEn.push(`Bid quantity (${fmtInt(qty)}) exceeds total shares offered (${fmtInt(cfg.offered)})`);
+          reasonsVi.push(`Khối lượng đặt (${fmtInt(qty)}) vượt tổng chào bán (${fmtInt(cfg.offered)} CP)`);
+          reasonsEn.push(`Bid qty (${fmtInt(qty)}) exceeds total offered (${fmtInt(cfg.offered)})`);
         }
         if (hasExplicitReg && agg && agg.explicitReg != null && agg.totalQty > agg.explicitReg) {
-          reasonsVi.push(`Tổng KL đặt (${fmtInt(agg.totalQty)}) vượt KL đã đăng ký (${fmtInt(agg.explicitReg)})`);
+          reasonsVi.push(`Tổng KL đặt (${fmtInt(agg.totalQty)}) vượt KL đăng ký (${fmtInt(agg.explicitReg)} CP)`);
           reasonsEn.push(`Total bid qty (${fmtInt(agg.totalQty)}) exceeds registered qty (${fmtInt(agg.explicitReg)})`);
         }
         if (agg && agg.distinctPrices.size > cfg.maxPriceLevels) {
-          reasonsVi.push(`Đặt ${agg.distinctPrices.size} mức giá, vượt tối đa ${cfg.maxPriceLevels} mức/phiếu (Slide 52)`);
-          reasonsEn.push(`Submitted ${agg.distinctPrices.size} price levels, exceeding max ${cfg.maxPriceLevels}/form (Slide 52)`);
+          reasonsVi.push(`Đặt ${agg.distinctPrices.size} mức giá, vượt tối đa ${cfg.maxPriceLevels} mức/phiếu`);
+          reasonsEn.push(`Submitted ${agg.distinctPrices.size} price levels, exceeding max ${cfg.maxPriceLevels}/form`);
         }
         if (cfg.maxOwnershipShares > 0 && agg && agg.totalQty > cfg.maxOwnershipShares) {
           reasonsVi.push(`Vượt trần sở hữu tối đa (${fmtInt(cfg.maxOwnershipShares)} CP)`);
@@ -306,7 +297,6 @@
     const invalidRows = rows.filter((r) => !r.valid);
     const validRows = rows.filter((r) => r.valid);
 
-    // Step 2: Group valid bids by price descending
     const tierMap = new Map();
     validRows.forEach((r) => {
       if (!tierMap.has(r.price)) tierMap.set(r.price, []);
@@ -314,7 +304,6 @@
     });
     const sortedPrices = [...tierMap.keys()].sort((a, b) => b - a);
 
-    // Step 3 & 4: Sequential Fill & Pro-Rata + Odd-Lot Residual (Slide 49-50)
     let remaining = cfg.offered;
     let cumValid = 0;
     let cumAllocated = 0;
@@ -408,7 +397,6 @@
       });
     });
 
-    // Step 5: Pay-as-bid settlement & Deposit accounting
     let totalProceeds = 0;
     let highestWinPrice = null;
     let lowestWinPrice = null;
@@ -444,7 +432,6 @@
       }
     });
 
-    // Consolidated per-investor settlements for multi-line (Split-Bid) investors
     const investorSettlements = [];
     invTotals.forEach((agg) => {
       if (agg.rowIndices.length < 2) return;
@@ -512,7 +499,7 @@
   }
 
   /* ==========================================================================
-     2. FOUR CANONICAL PRESET PROBLEMS (Slides 52-57 + BlueStar + Mock Class)
+     2. FOUR CANONICAL PRESETS (Spoiler-Free Prompts · Crisp Post-Grade Notes)
      ========================================================================== */
   const PRESETS = [
     {
@@ -520,9 +507,9 @@
       codeVi: "Slide 52–56",
       codeEn: "Slide 52–56",
       titleVi: "Bài gốc Slide 52–56 (59,44 triệu CP)",
-      titleEn: "Core Textbook Slide 52–56 (59.44M Shares)",
-      descVi: "Đề chuẩn trong giáo trình của TS. Ngô Sỹ Nam: có bẫy bước giá (NĐT D = 71.250đ), giá cực cao vẫn hợp lệ (C = 250.000đ) và chia tỷ lệ trùng giá cuối cùng (A & H tại 67.800đ).",
-      descEn: "Official HUB slide example: off-tick trap (D = 71,250), no-ceiling extreme bid (C = 250,000), and binding pro-rata tie at the margin (A & H @ 67,800).",
+      titleEn: "Textbook Slide 52–56 (59.44M Shares)",
+      descVi: "Xác định phiếu không hợp lệ, phân bổ khối lượng trúng cho từng nhà đầu tư và tính giá trúng thấp nhất, giá bình quân.",
+      descEn: "Screen invalid bids, allocate shares to each investor, and compute the lowest winning price and weighted average.",
       cfg: { offered: 59440000, reserve: 30500, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 2 },
       bids: [
         { investor: "A", price: 67800, qty: 3000000 },
@@ -536,17 +523,17 @@
         { investor: "K", price: 72100, qty: 4800000 },
         { investor: "L", price: 71600, qty: 10700000 }
       ],
-      noteVi: "Điểm mấu chốt: D bị loại vì 71.250đ không chia hết bước giá 100đ; C đặt 250.000đ vẫn hợp lệ vì không có giá trần; A & H chia 4.640.000 CP còn lại theo tỷ lệ 3:7 (1.392.000 và 3.248.000). Bình quân: 71.550,27đ.",
-      noteEn: "Key traps: D fails the 100-VND tick rule; C (250,000) is valid (no ceiling); A & H split 4,640,000 remaining shares 3:7 (1,392,000 & 3,248,000). Weighted avg: 71,550.27."
+      noteVi: "D bị loại vì 71.250 đ sai bước giá 100 đ; C đặt 250.000 đ hợp lệ (không có giá trần); A và H chia 4.640.000 CP còn lại theo tỷ lệ 3:7 (1.392.000 và 3.248.000 CP). Bình quân: 71.550,27 đ.",
+      noteEn: "D breaches the 100-VND tick; C (250,000) is valid (no ceiling); A & H split 4,640,000 remaining shares 3:7 (1,392,000 & 3,248,000). Weighted avg: 71,550.27."
     },
     {
       id: "slide57",
       codeVi: "Slide 57",
       codeEn: "Slide 57",
-      titleVi: "Biến thể Slide 57 (E & F trùng 71.000đ)",
+      titleVi: "Biến thể Slide 57 (E & F cùng đặt 71.000 đ)",
       titleEn: "Slide 57 Variant (E & F Tied @ 71,000)",
-      descVi: "Câu hỏi mở rộng cuối Slide 57: điều gì xảy ra nếu cả E và F đều đặt 71.000đ? Bẫy tâm lý: trùng giá ở vùng trên KHÔNG bị chia tỷ lệ vì lượng cung còn lại vẫn đủ!",
-      descEn: "Slide 57 challenge: what if both E & F bid 71,000? Trap: an upper-tier tie is non-binding when remaining supply (34.15M) exceeds combined tie demand (29.51M).",
+      descVi: "Giữ nguyên sổ lệnh Slide 53 nhưng đổi giá đặt của E và F cùng bằng 71.000 đ. Tính lại phân bổ và giá bình quân.",
+      descEn: "Using Slide 53's book, change both E and F to bid 71,000. Recompute allocations and weighted average price.",
       cfg: { offered: 59440000, reserve: 30500, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 2 },
       bids: [
         { investor: "A", price: 67800, qty: 3000000 },
@@ -560,17 +547,17 @@
         { investor: "K", price: 72100, qty: 4800000 },
         { investor: "L", price: 71600, qty: 10700000 }
       ],
-      noteVi: "Sau C, K, L, G (25,29tr CP), còn 34,15tr CP >= 29,51tr (E+F) nên cả E và F đều mua trọn 100%. A & H vẫn chia 4,64tr CP tại 67.800đ. Tổng thu tăng +20,804 tỷ đ thành 4.273,752 tỷ đ; giá bình quân lên 71.900,27đ.",
-      noteEn: "After C, K, L, G (25.29M), 34.15M remains >= 29.51M (E+F), so both receive 100%. Proceeds rise by +20.804B to 4,273.752B; weighted avg rises to 71,900.27."
+      noteVi: "Sau C, K, L, G (25,29 triệu CP), cung còn lại 34,15 triệu CP ≥ 29,51 triệu CP (E + F) nên cả E và F trúng trọn 100%. Tổng thu tăng lên 4.273,752 tỷ đ; bình quân đạt 71.900,27 đ.",
+      noteEn: "After C, K, L, G (25.29M), 34.15M remains ≥ 29.51M (E+F), so both fill 100%. Proceeds rise to 4,273.752B; weighted avg rises to 71,900.27."
     },
     {
       id: "bluestar",
       codeVi: "BlueStar IPO",
       codeEn: "BlueStar IPO",
-      titleVi: "Bài BlueStar (Chuẩn hoá 32.475đ)",
-      titleEn: "BlueStar IPO (Corrected 32,475 Avg)",
-      descVi: "Bài tập tổng hợp cổ phần hoá 15 triệu CP (10tr đấu giá + 3tr chiến lược @ 90% giá bình quân + 2tr ESOP @ 15.000đ). Đính chính lỗi đáp án cũ từng ghi nhầm 32.800đ!",
-      descEn: "15M-share privatization case (10M auction + 3M strategic @ 90% weighted avg + 2M ESOP @ 15,000). Fixes the widely circulated 32,800 answer-key error.",
+      titleVi: "Bài tập cổ phần hoá BlueStar (10 triệu CP)",
+      titleEn: "BlueStar IPO Privatization (10M Shares)",
+      descVi: "Phân bổ 10 triệu CP đấu giá công khai, sau đó tính tổng thu kèm 3 triệu CP chiến lược (90% giá bình quân) và 2 triệu ESOP (15.000 đ).",
+      descEn: "Allocate 10M public auction shares, then compute total proceeds with 3M strategic shares (90% of avg) and 2M ESOP (15,000).",
       cfg: { offered: 10000000, reserve: 20000, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 2 },
       bids: [
         { investor: "A", price: 35500, qty: 1000000 },
@@ -589,17 +576,17 @@
         esopQty: 2000000,
         esopPrice: 15000
       },
-      noteVi: "Lưu ý đính chính quan trọng: Tổng thu đấu giá 10tr CP = 35,5 + 70 + 85 + 90 + 44,25 = 324,75 tỷ đ -> Giá bình quân chuẩn xác là 32.475đ (KHÔNG phải 32.800đ như vài bản giải trôi nổi). Giá bán NĐT chiến lược = 90% × 32.475 = 29.227,5đ (thu 87,6825 tỷ); ESOP 2tr × 15.000 = 30 tỷ -> Tổng đợt phát hành 442,4325 tỷ đ.",
-      noteEn: "Important correction: Auction proceeds = 324.75B / 10M = exactly 32,475 VND (not 32,800). Strategic (3M @ 90% = 29,227.5) = 87.6825B; ESOP (2M @ 15,000) = 30B -> Total offering 442.4325B."
+      noteVi: "Tổng thu đấu giá 10 triệu CP = 324,75 tỷ đ → Giá bình quân đúng là 32.475 đ. Giá NĐT chiến lược = 29.227,5 đ (87,6825 tỷ đ), ESOP = 30 tỷ đ → Tổng toàn đợt: 442,4325 tỷ đ.",
+      noteEn: "Auction proceeds = 324.75B / 10M = exactly 32,475 VND. Strategic (3M @ 29,227.5) = 87.6825B; ESOP = 30B → Total offering 442.4325B."
     },
     {
       id: "mock1200",
       codeVi: "Bài lớp 1.200 CP",
-      codeEn: "Class Drill 1,200",
-      titleVi: "Bài thực hành nhanh 1.200 CP (Cọc & Thanh toán)",
-      titleEn: "Fast Classroom Drill (1,200 Shares + Deposit)",
-      descVi: "Sổ lệnh cỡ nhỏ 6 nhà đầu tư để bấm máy siêu tốc trong 2 phút: rèn kỹ năng lọc bước giá, chia tỷ lệ 6:4 và tính tiền cọc 10% + số tiền phải nộp thêm.",
-      descEn: "Compact 6-bidder drill for 2-minute speed solving: tick screening, 6:4 pro-rata split, 10% deposit, and net cash due.",
+      codeEn: "Drill 1,200",
+      titleVi: "Bài thực hành nhanh 1.200 CP",
+      titleEn: "Quick 1,200-Share Drill",
+      descVi: "Phân bổ 1.200 CP cho 6 nhà đầu tư, xác định phiếu vi phạm và tính tiền cọc 10% cùng số tiền nộp thêm.",
+      descEn: "Allocate 1,200 shares across 6 bidders, screen invalid forms, and calculate 10% deposits and net cash due.",
       cfg: { offered: 1200, reserve: 10000, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 2 },
       bids: [
         { investor: "A", price: 14200, qty: 300 },
@@ -609,8 +596,8 @@
         { investor: "E", price: 12000, qty: 300 },
         { investor: "F", price: 13550, qty: 100 }
       ],
-      noteVi: "F đặt 13.550đ vi phạm bước giá 100đ (bị loại, mất cọc 100.000đ). Còn 500 CP tại 12.700đ chia C = 300, D = 200. NĐT C cọc 10% × 10.000 × 600 = 600.000đ, tổng mua 3.810.000đ -> nộp thêm 3.210.000đ.",
-      noteEn: "F (13,550) breaches the 100 tick and forfeits 100,000 deposit. Remaining 500 @ 12,700 splits C=300, D=200. C's 10% deposit is 600,000 vs 3,810,000 purchase -> net due 3,210,000."
+      noteVi: "F (13.550 đ) sai bước giá 100 đ nên mất cọc 100.000 đ. 500 CP cuối tại 12.700 đ chia C = 300, D = 200. NĐT C cọc 600.000 đ, giá trị mua 3.810.000 đ → nộp thêm 3.210.000 đ.",
+      noteEn: "F (13,550) breaches the 100 tick and forfeits 100,000. Remaining 500 @ 12,700 splits C=300, D=200. C pays 3,210,000 net after 600,000 deposit."
     }
   ];
 
@@ -661,16 +648,16 @@
 
     return {
       id: "random_" + randomSeedCounter,
-      codeVi: `Đề ngẫu nhiên #${randomSeedCounter}`,
+      codeVi: `Đề mới #${randomSeedCounter}`,
       codeEn: `Random #${randomSeedCounter}`,
-      titleVi: `Đề luyện tổng hợp ngẫu nhiên #${randomSeedCounter} (${fmtInt(offered)} CP)`,
-      titleEn: `Random Trap Drill #${randomSeedCounter} (${fmtInt(offered)} Shares)`,
-      descVi: "Đề sinh tự động gồm 2 phiếu bẫy quy định (sai bước giá / dưới giá khởi điểm / sai bội lô) và 1 mức giá trùng bị chia tỷ lệ (có thể xuất hiện cổ phần lẻ dồn cho NĐT đặt lớn nhất).",
-      descEn: "Auto-generated drill featuring 2 invalid-bid traps and 1 binding pro-rata tie (including odd-lot residual allocation when applicable).",
+      titleVi: `Đề luyện ngẫu nhiên #${randomSeedCounter} (${fmtInt(offered)} CP)`,
+      titleEn: `Random Drill #${randomSeedCounter} (${fmtInt(offered)} Shares)`,
+      descVi: "Lọc các phiếu vi phạm quy định, phân bổ khối lượng trúng (kể cả phần lẻ nếu phát sinh) và tính giá bình quân.",
+      descEn: "Screen invalid bids, allocate winning shares (including any odd-lot residual), and compute the weighted average price.",
       cfg: { offered, reserve, tick, minLot: lot, lotStep: lot, depositPct: 10, maxPriceLevels: 2 },
       bids: raw,
-      noteVi: "Kiểm tra lần lượt: (1) Loại phiếu sai bước giá, dưới giá khởi điểm hoặc sai bội số lô -> (2) Xếp giá giảm dần -> (3) Chia pro-rata tại mức giá cuối, cộng phần cổ phần lẻ (nếu có) cho NĐT đặt KL lớn nhất tại mức giá đó.",
-      noteEn: "Follow the 5 steps: Screen invalid bids -> Rank descending -> Fill sequentially -> Pro-rate binding tie (give any odd-lot shares to the largest tied bidder) -> Settle pay-as-bid."
+      noteVi: "Áp dụng đúng 5 bước: Lọc phiếu sai bước giá/giá khởi điểm/bội lô → Xếp giá giảm dần → Phân bổ dần → Chia tỷ lệ mức cuối (cổ phần lẻ cộng cho NĐT đặt KL lớn nhất) → Tính giá bình quân.",
+      noteEn: "Follow the 5 steps: Screen invalid bids → Rank descending → Fill sequentially → Pro-rate ties (odd-lot to largest bidder) → Compute weighted average."
     };
   }
 
@@ -679,7 +666,7 @@
      ========================================================================== */
   function renderDemandCurveSvg(res, highlightInvestor) {
     if (!res || !res.tiers || !res.tiers.length) {
-      return `<div class="auc-chart-empty small muted">${t("Chưa có lệnh hợp lệ để vẽ đồ thị cung – cầu.", "No valid bids available to plot demand vs. supply.")}</div>`;
+      return `<div class="auc-chart-empty small muted">${t("Chưa có lệnh hợp lệ để vẽ đồ thị cung – cầu.", "No valid bids to plot demand vs. supply.")}</div>`;
     }
     const W = 640, H = 268;
     const padL = 68, padR = 26, padT = 24, padB = 46;
@@ -777,7 +764,7 @@
     }).join("");
 
     const outlierNote = clippedOutlier
-      ? `<div class="auc-chart-note small muted">${t(`Lưu ý hiển thị: Có lệnh giá cực cao (${fmtExactVnd(rawMaxP)}) được nén trục tung để dễ quan sát vùng khớp lệnh.`, `Display note: Extreme high bid (${fmtExactVnd(rawMaxP)}) capped on Y-axis so the clearing region remains legible.`)}</div>`
+      ? `<div class="auc-chart-note small muted">${t(`Lệnh ${fmtExactVnd(rawMaxP)} được thu gọn trục tung để dễ quan sát vùng khớp lệnh.`, `Outlier bid (${fmtExactVnd(rawMaxP)}) scaled on Y-axis to keep the clearing region clear.`)}</div>`
       : "";
 
     return `
@@ -791,21 +778,21 @@
           <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="var(--border-strong)" stroke-width="1.2"/>
           <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="var(--border-strong)" stroke-width="1.2"/>
           ${xAxisSvg}
-          <text x="${padL + plotW / 2}" y="${H - 5}" text-anchor="middle" class="auc-svg-title">${t("Khối lượng đặt mua tích luỹ (cổ phần)", "Cumulative Valid Demand (shares)")}</text>
+          <text x="${padL + plotW / 2}" y="${H - 5}" text-anchor="middle" class="auc-svg-title">${t("Khối lượng đặt mua tích luỹ (CP)", "Cumulative Valid Demand (shares)")}</text>
           <text x="14" y="${padT + plotH / 2}" text-anchor="middle" transform="rotate(-90 14 ${padT + plotH / 2})" class="auc-svg-title">${t("Giá đặt (VND)", "Bid Price (VND)")}</text>
         </svg>
         <div class="auc-chart-legend">
-          <span><i class="auc-leg-dot is-win"></i>${t("Trúng trọn khối lượng", "Fully filled")}</span>
-          <span><i class="auc-leg-dot is-tie"></i>${t("Cắt biên / Chia tỷ lệ", "Marginal / Pro-rata")}</span>
-          <span><i class="auc-leg-dot is-lost"></i>${t("Không trúng giá", "Unfilled")}</span>
-          ${highlightInvestor ? `<span><i class="auc-leg-dot is-user"></i>${t("Lệnh của bạn", "Your bid(s)")}</span>` : ""}
+          <span><i class="auc-leg-dot is-win"></i>${t("Trúng 100%", "Full fill")}</span>
+          <span><i class="auc-leg-dot is-tie"></i>${t("Chia tỷ lệ / Biên", "Marginal / Pro-rata")}</span>
+          <span><i class="auc-leg-dot is-lost"></i>${t("Không trúng", "Unfilled")}</span>
+          ${highlightInvestor ? `<span><i class="auc-leg-dot is-user"></i>${t("Lệnh của bạn", "Your bid")}</span>` : ""}
         </div>
         ${outlierNote}
       </div>`;
   }
 
   /* ==========================================================================
-     4. FOUR-ROUND AUCTION ARENA (Realistic Dynamic Demand Moods + What-If)
+     4. FOUR-ROUND AUCTION ARENA (Crisp Scenarios · Dynamic Demand Moods)
      ========================================================================== */
   const MOODS = [
     {
@@ -813,30 +800,30 @@
       priceShift: 1,
       qtyMult: 1.2,
       tagCls: "tag-err",
-      labelVi: "Phòng nóng · Cầu mạnh (~1,7×–2,0×)",
-      labelEn: "Hot Room · Heavy Demand (~1.7x–2.0x)",
-      hintVi: "Nhiều nhóm đăng ký khối lượng lớn và sẵn sàng trả giá cao — giá cắt biên có xu hướng đẩy lên phía trên vùng định giá.",
-      hintEn: "Many peers are bidding aggressively with heavy volume — expect the clearing price to push higher."
+      labelVi: "Cầu mạnh (~1,7×–2,0×)",
+      labelEn: "Heavy Demand (~1.7x–2.0x)",
+      hintVi: "Nhiều nhóm đặt khối lượng lớn, giá cắt biên có xu hướng đẩy cao.",
+      hintEn: "Heavy volume across peers tends to push the clearing price up."
     },
     {
       id: "balanced",
       priceShift: 0,
       qtyMult: 1.0,
       tagCls: "tag-brand",
-      labelVi: "Cân bằng · Cầu vừa (~1,35×–1,65×)",
-      labelEn: "Balanced · Moderate Demand (~1.35x–1.65x)",
-      hintVi: "Phân bố giá đặt khá đều quanh định giá cơ bản — cơ hội rất tốt để canh sát vùng bình quân ăn 1+ hoặc giá đáy 2+.",
-      hintEn: "Bids cluster evenly around fair value — prime setup for disciplined 1+ or 2+ targeting."
+      labelVi: "Cầu cân bằng (~1,4×–1,6×)",
+      labelEn: "Balanced Demand (~1.4x–1.6x)",
+      hintVi: "Giá đặt phân bổ đều quanh vùng định giá tham chiếu.",
+      hintEn: "Bids distribute evenly around baseline fair value."
     },
     {
       id: "cool",
       priceShift: -1,
       qtyMult: 0.85,
       tagCls: "tag-ok",
-      labelVi: "Thận trọng · Cầu nhẹ (~1,15×–1,35×)",
-      labelEn: "Cautious · Lighter Demand (~1.15x–1.35x)",
-      hintVi: "Cả lớp khá dè dặt với rủi ro Winner's Curse — đừng đặt quá vống kẻo trả đắt hơn mặt bằng chung!",
-      hintEn: "Classmates are cautious about Winner's Curse — avoid overpaying above a soft clearing zone."
+      labelVi: "Cầu thận trọng (~1,15×–1,35×)",
+      labelEn: "Light Demand (~1.15x–1.35x)",
+      hintVi: "Đa số đặt giá dè dặt, tránh đặt quá cao so với mặt bằng.",
+      hintEn: "Peers bid cautiously; avoid overpaying above a soft cutoff."
     }
   ];
 
@@ -844,8 +831,7 @@
     return MOODS[Math.floor(Math.random() * MOODS.length)];
   }
   function snapToStep(val, step, minVal) {
-    const snapped = Math.round(val / step) * step;
-    return Math.max(minVal, snapped);
+    return Math.max(minVal, Math.round(val / step) * step);
   }
   function randDelta(step, maxSteps) {
     return (Math.floor(Math.random() * (maxSteps * 2 + 1)) - maxSteps) * step;
@@ -856,17 +842,14 @@
       id: 1,
       badgeVi: "Vòng 1 · Cơ bản",
       badgeEn: "Round 1 · Basics",
-      titleVi: "Làm quen Đấu giá Pay-as-Bid & Tránh Winner's Curse",
-      titleEn: "Pay-as-Bid Mechanics & Avoiding Winner's Curse",
-      storyVi: "Doanh nghiệp chào bán 10.000 CP với giá khởi điểm 20.000đ. Có 10 sinh viên khác cùng nộp phiếu kín. Định giá tham chiếu cơ bản nằm quanh 25.500–31.500đ.",
-      storyEn: "Issuer offers 10,000 shares at 20,000 VND reserve. 10 classmates submit sealed bids. Baseline fair-value reference spans 25,500–31,500 VND.",
-      tipVi: "Chiến thuật: Đọc tín hiệu cầu của phòng đấu giá bên dưới rồi tự chọn giá! Đặt quá cao (ví dụ 36.000đ) sẽ dính Winner's Curse (trả đắt hơn bình quân = 0 điểm cộng). Hãy canh vùng biên để ăn 1+ hoặc 2+.",
-      tipEn: "Tactic: Read the room demand mood below and choose your own bid! Overbidding triggers Winner's Curse (0 bonus). Aim below the weighted average (1+) or right on the cutoff (2+).",
+      titleVi: "Đấu giá trả theo giá đặt (Pay-as-Bid)",
+      titleEn: "Pay-as-Bid Auction Basics",
+      storyVi: "Chào bán 10.000 CP, khởi điểm 20.000 đ, cùng 10 đối thủ nộp phiếu kín. Vùng định giá tham chiếu: 25.500–31.500 đ.",
+      storyEn: "10,000 shares offered at 20,000 reserve against 10 sealed-bid peers. Fair-value reference: 25,500–31,500 VND.",
       cfg: { offered: 10000, reserve: 20000, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 1 },
       userRegisteredCap: 1500,
       placeholderP1Vi: "VD: 26.000 – 31.000",
       placeholderP1En: "e.g. 26,000 – 31,000",
-      neutralHint: { p1: 29500, q1: 1000 },
       allowSplit: false,
       generateSession() {
         const mood = pickMood();
@@ -874,35 +857,32 @@
         const qS = (q) => snapToStep(q * mood.qtyMult + randDelta(100, 2), 100, 500);
         const pS = (p) => snapToStep(p + pBias + randDelta(100, 3), 100, 20000);
         const peers = [
-          { investor: "Minh (FOMO)", persona: t("Sợ trượt hàng, đặt rất cao", "FOMO high bidder"), price: pS(36200), qty: qS(1000) },
-          { investor: "Huy (Quỹ nội)", persona: t("Tổ chức đặt lớn chắc suất", "Institutional whale"), price: pS(32400), qty: qS(2100) },
-          { investor: "Trang (Chắc tay)", persona: t("Đặt trên vùng trung vị", "Safe above-median"), price: pS(30300), qty: qS(1500) },
-          { investor: "Khang (Phân tích)", persona: t("Định giá sát P/E ngành", "Valuation analyst"), price: pS(29100), qty: qS(1600) },
-          { investor: "Vy (Cân bằng)", persona: t("Săn 1+ dưới bình quân", "1+ hunter"), price: pS(28000), qty: qS(1400) },
-          { investor: "Nam (Thận trọng)", persona: t("Đặt vùng biên cầu", "Marginal region"), price: pS(27200), qty: qS(1500) },
-          { investor: "Linh (Săn đáy)", persona: t("Săn 2+ sát biên", "2+ bottom hunter"), price: pS(26400), qty: qS(1500) },
-          { investor: "Đức (Giá mềm)", persona: t("Trả giá thấp giữ vốn", "Conservative"), price: pS(25200), qty: qS(1400) },
-          { investor: "Thảo (Sát sàn)", persona: t("Đặt gần giá khởi điểm", "Floor hugger"), price: pS(23200), qty: qS(1600) },
-          { investor: "Tuấn (Thử vận may)", persona: t("Đặt sát khởi điểm", "Bottom fisher"), price: pS(21200), qty: qS(1400) }
+          { investor: "Minh", persona: t("Đặt giá cao chắc suất", "High bidder"), price: pS(36200), qty: qS(1000) },
+          { investor: "Huy", persona: t("Quỹ tổ chức", "Institutional"), price: pS(32400), qty: qS(2100) },
+          { investor: "Trang", persona: t("Trên trung vị", "Above median"), price: pS(30300), qty: qS(1500) },
+          { investor: "Khang", persona: t("Theo định giá P/E", "Valuation"), price: pS(29100), qty: qS(1600) },
+          { investor: "Vy", persona: t("Nhắm vùng bình quân", "Near average"), price: pS(28000), qty: qS(1400) },
+          { investor: "Nam", persona: t("Vùng biên cầu", "Marginal"), price: pS(27200), qty: qS(1500) },
+          { investor: "Linh", persona: t("Đặt sát đáy trúng", "Cutoff hunter"), price: pS(26400), qty: qS(1500) },
+          { investor: "Đức", persona: t("Thận trọng", "Conservative"), price: pS(25200), qty: qS(1400) },
+          { investor: "Thảo", persona: t("Gần giá khởi điểm", "Near floor"), price: pS(23200), qty: qS(1600) },
+          { investor: "Tuấn", persona: t("Sát khởi điểm", "Floor bid"), price: pS(21200), qty: qS(1400) }
         ];
         return { mood, peers };
       }
     },
     {
       id: 2,
-      badgeVi: "Vòng 2 · Bẫy quy định",
-      badgeEn: "Round 2 · Rule Traps",
-      titleVi: "Kiểm soát Phiếu hợp lệ · Bước giá 500đ · Lô 200 CP & Mất cọc 10%",
-      titleEn: "Strict Bid Validator · 500 Tick · 200 Lot & 10% Deposit Forfeit",
-      storyVi: "Thầy đổi thể lệ gắt hơn! Chào bán 12.000 CP, giá khởi điểm 30.500đ, BƯỚC GIÁ 500đ, LÔ TỐI THIỂU & BỘI SỐ 200 CP, cọc 10% theo giá khởi điểm. Định giá quanh 34.000–39.500đ; bạn đăng ký tối đa 1.600 CP.",
-      storyEn: "Stricter rules! 12,000 shares offered, 30,500 reserve, 500-VND TICK SIZE, 200-SHARE LOT MULTIPLE, 10% deposit at reserve. Fair value ~34,000–39,500; registered cap is 1,600 shares.",
-      tipVi: "Cảnh giác cực độ: Đặt 35.200đ (sai bước 500đ), 500 CP (không chia hết 200), 30.000đ (dưới khởi điểm) hoặc 1.800 CP (vượt đăng ký) sẽ bị LOẠI PHIẾU và TỊCH THU 10% TIỀN CỌC ngay lập tức!",
-      tipEn: "Stay sharp: 35,200 (off 500 tick), 500 shares (not multiple of 200), < 30,500, or > 1,600 registered will INVALIDATE your form and FORFEIT your 10% deposit!",
+      badgeVi: "Vòng 2 · Quy định",
+      badgeEn: "Round 2 · Rules",
+      titleVi: "Bước giá 500 đ, bội lô 200 CP & cọc 10%",
+      titleEn: "500 Tick, 200-Share Lot & 10% Deposit",
+      storyVi: "Chào bán 12.000 CP, khởi điểm 30.500 đ, bước giá 500 đ, bội lô 200 CP. Vùng định giá tham chiếu: 34.000–39.500 đ.",
+      storyEn: "12,000 shares offered, 30,500 reserve, 500 tick, 200-share lot multiple. Fair-value reference: 34,000–39,500 VND.",
       cfg: { offered: 12000, reserve: 30500, tick: 500, minLot: 200, lotStep: 200, depositPct: 10, maxPriceLevels: 1 },
       userRegisteredCap: 1600,
-      placeholderP1Vi: "Bội 500đ · VD: 34.500 – 38.500",
-      placeholderP1En: "500 tick · e.g. 34,500 – 38,500",
-      neutralHint: { p1: 37000, q1: 1200 },
+      placeholderP1Vi: "Bội 500 đ · VD: 35.000",
+      placeholderP1En: "500 tick · e.g. 35,000",
       allowSplit: false,
       generateSession() {
         const mood = pickMood();
@@ -910,16 +890,16 @@
         const qS = (q) => snapToStep(q * mood.qtyMult + randDelta(200, 1), 200, 600);
         const pS = (p) => snapToStep(p + pBias + randDelta(500, 1), 500, 30500);
         const peers = [
-          { investor: "Bảo (Đặt gấp)", persona: t("Đặt cao bất chấp", "Aggressive"), price: pS(44500), qty: qS(1400) },
-          { investor: "Quân (Quỹ ngoại)", persona: t("Tổ chức gom mạnh", "Foreign fund"), price: pS(40000), qty: qS(2400) },
-          { investor: "Ngọc (An toàn)", persona: t("Ưu tiên chắc suất", "Safe bidder"), price: pS(38000), qty: qS(2000) },
-          { investor: "Phúc (Nhầm bước giá)", persona: t("Bẫy! Đặt lẻ 250đ bị loại", "Trap: off-tick 250"), price: 37250, qty: 1200 },
-          { investor: "Chi (Phân tích)", persona: t("Đặt sát vùng bình quân", "Near average"), price: pS(36500), qty: qS(2000) },
-          { investor: "Hòa (Biên cầu)", persona: t("Nhắm vùng 1+", "1+ region"), price: pS(35500), qty: qS(2000) },
-          { investor: "Mai (Săn 2+)", persona: t("Đặt sát đáy trúng", "2+ hunter"), price: pS(34500), qty: qS(1800) },
-          { investor: "Sơn (Nhầm lô 300)", persona: t("Bẫy! Sai bội lô 200 CP", "Trap: wrong lot multiple"), price: 36000, qty: 300 },
-          { investor: "An (Thấp)", persona: t("Đặt dưới vùng cắt", "Below clearing"), price: pS(33000), qty: qS(1800) },
-          { investor: "Hằng (Sát sàn)", persona: t("Đặt đúng giá khởi điểm", "At reserve"), price: 30500, qty: qS(2000) }
+          { investor: "Bảo", persona: t("Đặt cao", "Aggressive"), price: pS(44500), qty: qS(1400) },
+          { investor: "Quân", persona: t("Quỹ tổ chức", "Fund"), price: pS(40000), qty: qS(2400) },
+          { investor: "Ngọc", persona: t("An toàn", "Safe"), price: pS(38000), qty: qS(2000) },
+          { investor: "Phúc", persona: t("Sai bước giá 250 đ", "Off-tick"), price: 37250, qty: 1200 },
+          { investor: "Chi", persona: t("Sát bình quân", "Near avg"), price: pS(36500), qty: qS(2000) },
+          { investor: "Hòa", persona: t("Vùng biên", "Marginal"), price: pS(35500), qty: qS(2000) },
+          { investor: "Mai", persona: t("Sát đáy trúng", "Cutoff"), price: pS(34500), qty: qS(1800) },
+          { investor: "Sơn", persona: t("Sai bội lô 200 CP", "Wrong lot"), price: 36000, qty: 300 },
+          { investor: "An", persona: t("Thấp hơn biên", "Low"), price: pS(33000), qty: qS(1800) },
+          { investor: "Hằng", persona: t("Đặt khởi điểm", "At reserve"), price: 30500, qty: qS(2000) }
         ];
         return { mood, peers };
       }
@@ -927,58 +907,51 @@
     {
       id: 3,
       badgeVi: "Vòng 3 · Trùng giá",
-      badgeEn: "Round 3 · Ties & +1 Tick",
-      titleVi: "Đám đông Trùng giá Số tròn & Chiến thuật +1 Bước giá",
-      titleEn: "Round-Number Tie Clusters & The +1 Tick Edge",
-      storyVi: "Chào bán 15.000 CP, khởi điểm 25.000đ, bước giá 100đ, lô 100 CP. Tâm lý lớp học dồn dày vào các mốc số tròn (32.000đ, 30.000đ) — rất dễ xảy ra chia tỷ lệ pro-rata ngay tại số tròn!",
-      storyEn: "15,000 shares offered, 25,000 reserve, 100 tick, 100 lot. Classmates crowd heavily onto round numbers (32,000 & 30,000), triggering binding pro-rata ties.",
-      tipVi: "Mẹo thực chiến: Nếu dự đoán đám đông kẹt ở số tròn (như 30.000đ), đặt nhích +1 bước giá (30.100đ) giúp bạn vượt lên TRƯỚC toàn bộ nhóm trùng giá để khớp 100% — hoặc đặt đúng số tròn để săn 2+ kèm rủi ro chia tỷ lệ!",
-      tipEn: "Pro tip: Bidding +1 tick above a crowded round price (30,100 vs 30,000) leaps ahead of the tie for 100% fill; bidding the round price hunts 2+ with pro-rata risk.",
+      badgeEn: "Round 3 · Ties",
+      titleVi: "Đám đông trùng giá số tròn & mẹo +1 bước giá",
+      titleEn: "Round-Number Tie Clusters & +1 Tick Edge",
+      storyVi: "Chào bán 15.000 CP, khởi điểm 25.000 đ, bước giá 100 đ. Nhiều đối thủ có xu hướng đặt tập trung tại các mốc số tròn (29.000–33.000 đ).",
+      storyEn: "15,000 shares offered, 25,000 reserve, 100 tick. Peers tend to cluster heavily on round numbers (29,000–33,000 VND).",
       cfg: { offered: 15000, reserve: 25000, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 1 },
       userRegisteredCap: 2000,
-      placeholderP1Vi: "VD: 29.500 – 33.000 (thử +100đ)",
-      placeholderP1En: "e.g. 29,500 – 33,000 (try +100)",
-      neutralHint: { p1: 31500, q1: 1500 },
+      placeholderP1Vi: "VD: 29.500 – 33.000",
+      placeholderP1En: "e.g. 29,500 – 33,000",
       allowSplit: false,
       generateSession() {
         const mood = pickMood();
-        // Shift round cluster cleanly: cool -> 29,000/31,000; balanced -> 30,000/32,000; hot -> 31,000/33,000
         const clusterLow = 30000 + mood.priceShift * 1000;
         const clusterHigh = clusterLow + 2000;
         const qS = (q) => snapToStep(q * (0.95 + Math.random() * 0.15), 100, 1000);
         const peers = [
-          { investor: "Long (Đặt vống)", persona: t("Sợ lỡ kèo, đặt rất cao", "High overbidder"), price: clusterHigh + 9000, qty: qS(1200) },
-          { investor: "Phương (Quỹ)", persona: t("Đặt số tròn cao", "Round-number fund"), price: clusterHigh + 3000, qty: qS(2700) },
-          { investor: "Tài (Trùng số tròn)", persona: t(`Đám đông mốc ${fmtInt(clusterHigh)}`, `${fmtInt(clusterHigh)} cluster`), price: clusterHigh, qty: qS(2400) },
-          { investor: "Nhung (Trùng số tròn)", persona: t(`Đám đông mốc ${fmtInt(clusterHigh)}`, `${fmtInt(clusterHigh)} cluster`), price: clusterHigh, qty: qS(2000) },
-          { investor: "Hiếu (Nhích +100)", persona: t("Mẹo +1 bước giá", "+1 tick strategist"), price: clusterLow + 100, qty: qS(1700) },
-          { investor: "Kiên (Trùng đáy)", persona: t(`Đám đông mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie cluster`), price: clusterLow, qty: qS(2200) },
-          { investor: "Yến (Trùng đáy)", persona: t(`Đám đông mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie cluster`), price: clusterLow, qty: qS(1900) },
-          { investor: "Dũng (Trùng đáy)", persona: t(`Đám đông mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie cluster`), price: clusterLow, qty: qS(1800) },
-          { investor: "Hà (Thấp hơn)", persona: t("Đặt dưới nhóm trùng", "Below tie"), price: clusterLow - 1000, qty: qS(1900) },
-          { investor: "Vinh (Cẩn trọng)", persona: t("Đặt thấp giữ vốn", "Low bid"), price: Math.max(25000, clusterLow - 2500), qty: qS(1500) },
-          { investor: "Tâm (Sai bước giá)", persona: t("Bẫy! Lẻ 50đ bị loại", "Trap: off-tick"), price: clusterLow + 1250, qty: 1000 }
+          { investor: "Long", persona: t("Đặt rất cao", "High"), price: clusterHigh + 9000, qty: qS(1200) },
+          { investor: "Phương", persona: t("Quỹ đặt số tròn", "Fund"), price: clusterHigh + 3000, qty: qS(2700) },
+          { investor: "Tài", persona: t(`Trùng mốc ${fmtInt(clusterHigh)}`, `${fmtInt(clusterHigh)} tie`), price: clusterHigh, qty: qS(2400) },
+          { investor: "Nhung", persona: t(`Trùng mốc ${fmtInt(clusterHigh)}`, `${fmtInt(clusterHigh)} tie`), price: clusterHigh, qty: qS(2000) },
+          { investor: "Hiếu", persona: t("Nhích +1 bước giá", "+1 tick"), price: clusterLow + 100, qty: qS(1700) },
+          { investor: "Kiên", persona: t(`Trùng mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie`), price: clusterLow, qty: qS(2200) },
+          { investor: "Yến", persona: t(`Trùng mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie`), price: clusterLow, qty: qS(1900) },
+          { investor: "Dũng", persona: t(`Trùng mốc ${fmtInt(clusterLow)}`, `${fmtInt(clusterLow)} tie`), price: clusterLow, qty: qS(1800) },
+          { investor: "Hà", persona: t("Dưới mốc trùng", "Below tie"), price: clusterLow - 1000, qty: qS(1900) },
+          { investor: "Vinh", persona: t("Thận trọng", "Low"), price: Math.max(25000, clusterLow - 2500), qty: qS(1500) },
+          { investor: "Tâm", persona: t("Sai bước giá 50 đ", "Off-tick"), price: clusterLow + 1250, qty: 1000 }
         ];
         return { mood, peers };
       }
     },
     {
       id: 4,
-      badgeVi: "Vòng 4 · Split-Bid",
-      badgeEn: "Round 4 · Split-Bid",
-      titleVi: "Đòn Quyết định: Chia 2 Mức giá trên 1 Phiếu (Slide 52)",
-      titleEn: "Master Strategy: 2 Price Levels on 1 Bid Form (Slide 52)",
-      storyVi: "Đấu trường chung kết! Chào bán 20.000 CP, khởi điểm 30.000đ, bước giá 100đ, lô 100 CP. Thể lệ Slide 52 cho phép ghi TỐI ĐA 2 MỨC GIÁ trên cùng 1 phiếu (tổng KL1 + KL2 <= 2.000 CP đã đăng ký). Định giá vùng 33.500–40.500đ.",
-      storyEn: "Final round! 20,000 shares offered, 30,000 reserve, 100 tick, 100 lot. Slide 52 allows up to 2 PRICE LEVELS on one bid form (Q1 + Q2 <= 2,000 registered). Fair value ~33,500–40,500.",
-      tipVi: "Chiến thuật 'Hai chân': Chia tổng 2.000 CP thành Lệnh 1 an toàn (dưới bình quân để khoá chắc 1+) và Lệnh 2 sâu hơn (để săn mốc 2+ mà không sợ trắng tay!). Lưu ý tổng tiền cọc 10% vẫn chỉ tính một lần trên 2.000 CP đăng ký.",
-      tipEn: "Dual-leg tactic: Split your 2,000 shares into a safe Leg 1 (locking in 1+) and a deeper Leg 2 (hunting 2+ with downside protection). Deposit is charged once on your 2,000 registered shares.",
+      badgeVi: "Vòng 4 · 2 mức giá",
+      badgeEn: "Round 4 · 2 Levels",
+      titleVi: "Đặt tối đa 2 mức giá trên cùng 1 phiếu (Slide 52)",
+      titleEn: "Two Price Levels on One Bid Form (Slide 52)",
+      storyVi: "Chào bán 20.000 CP, khởi điểm 30.000 đ, bước giá 100 đ. Được ghi tối đa 2 mức giá với tổng KL ≤ 2.000 CP. Vùng định giá: 33.500–40.500 đ.",
+      storyEn: "20,000 shares offered, 30,000 reserve, 100 tick. Up to 2 price levels allowed with total qty ≤ 2,000. Reference: 33,500–40,500.",
       cfg: { offered: 20000, reserve: 30000, tick: 100, minLot: 100, lotStep: 100, depositPct: 10, maxPriceLevels: 2 },
       userRegisteredCap: 2000,
-      placeholderP1Vi: "Mức 1 an toàn · VD: 36.000 – 38.000",
-      placeholderP1En: "Safe Leg 1 · e.g. 36,000 – 38,000",
-      placeholderP2Vi: "Mức 2 săn đáy · VD: 33.500 – 35.500",
-      placeholderP2En: "Deep Leg 2 · e.g. 33,500 – 35,500",
-      neutralHint: { p1: 37500, q1: 1200, p2: 34500, q2: 800 },
+      placeholderP1Vi: "Mức 1 · VD: 36.500",
+      placeholderP1En: "Level 1 · e.g. 36,500",
+      placeholderP2Vi: "Mức 2 · VD: 34.500",
+      placeholderP2En: "Level 2 · e.g. 34,500",
       allowSplit: true,
       generateSession() {
         const mood = pickMood();
@@ -986,17 +959,17 @@
         const qS = (q) => snapToStep(q * mood.qtyMult + randDelta(100, 2), 100, 1000);
         const pS = (p) => snapToStep(p + pBias + randDelta(100, 3), 100, 30000);
         const peers = [
-          { investor: "Đại gia A", persona: t("Đặt vống kéo bình quân lên", "Extreme high bid lifts avg"), price: pS(54500), qty: qS(1500) },
-          { investor: "Quỹ Beta", persona: t("Tổ chức đặt lớn", "Institutional"), price: pS(41000), qty: qS(3000) },
-          { investor: "Nhóm C", persona: t("Chắc suất vùng cao", "High safe"), price: pS(39200), qty: qS(2700) },
-          { investor: "Nhóm D", persona: t("Sát vùng bình quân", "Near avg"), price: pS(37700), qty: qS(2800) },
-          { investor: "Nhóm E", persona: t("Săn 1+ dưới TB", "1+ bidder"), price: pS(36400), qty: qS(2500) },
-          { investor: "Nhóm F", persona: t("Vùng trung thấp", "Mid-low"), price: pS(35500), qty: qS(2400) },
-          { investor: "Nhóm G", persona: t("Vùng cắt biên", "Clearing zone"), price: pS(34700), qty: qS(2400) },
-          { investor: "Nhóm H", persona: t("Săn đáy 2+", "2+ hunter"), price: pS(34000), qty: qS(2500) },
+          { investor: "Nhóm A", persona: t("Đặt rất cao", "Extreme high"), price: pS(54500), qty: qS(1500) },
+          { investor: "Nhóm B", persona: t("Quỹ tổ chức", "Institutional"), price: pS(41000), qty: qS(3000) },
+          { investor: "Nhóm C", persona: t("Vùng cao", "High"), price: pS(39200), qty: qS(2700) },
+          { investor: "Nhóm D", persona: t("Sát bình quân", "Near avg"), price: pS(37700), qty: qS(2800) },
+          { investor: "Nhóm E", persona: t("Dưới bình quân", "Below avg"), price: pS(36400), qty: qS(2500) },
+          { investor: "Nhóm F", persona: t("Trung thấp", "Mid-low"), price: pS(35500), qty: qS(2400) },
+          { investor: "Nhóm G", persona: t("Vùng cắt biên", "Clearing"), price: pS(34700), qty: qS(2400) },
+          { investor: "Nhóm H", persona: t("Sát đáy trúng", "Cutoff"), price: pS(34000), qty: qS(2500) },
           { investor: "Nhóm I", persona: t("Thấp hơn biên", "Below cutoff"), price: pS(32800), qty: qS(2300) },
-          { investor: "Nhóm K", persona: t("Sát sàn khởi điểm", "Floor hugger"), price: 31000, qty: qS(2100) },
-          { investor: "Nhóm L (Lỗi)", persona: t("Bẫy! Lẻ 50đ sai bước giá", "Trap: off-tick"), price: 36450, qty: 1500 }
+          { investor: "Nhóm K", persona: t("Gần khởi điểm", "Near floor"), price: 31000, qty: qS(2100) },
+          { investor: "Nhóm L", persona: t("Sai bước giá 50 đ", "Off-tick"), price: 36450, qty: 1500 }
         ];
         return { mood, peers };
       }
@@ -1004,19 +977,19 @@
   ];
 
   /* ==========================================================================
-     5. 10-QUESTION REGULATION TRAP SPEED DRILL (Grounded in Slides 38-57 & 174-176)
+     5. 10-QUESTION REGULATION DRILL (Slides 38-57 & pp. 174-176)
      ========================================================================== */
   const TRAP_QUESTIONS = [
     {
       id: "AUC-01",
       src: "Slide Ch.2 · Q5 (tr. 174)",
-      qVi: "Trong thực tiễn IPO cổ phần hoá doanh nghiệp nhà nước tại Việt Nam, cơ chế định giá nào được sử dụng rộng rãi nhất?",
+      qVi: "Trong cổ phần hoá doanh nghiệp nhà nước tại Việt Nam, cơ chế định giá nào được sử dụng rộng rãi nhất?",
       qEn: "Which pricing mechanism has been widely used in Vietnam for SOE IPOs?",
       optsVi: [
         "A. Dựng sổ (Book-building)",
         "B. Đấu giá cổ phần (Auction)",
-        "C. Chào bán giá cố định không cạnh tranh (Fixed-price offering)",
-        "D. Chào bán riêng lẻ thuần tuý (Pure private placement)"
+        "C. Chào bán giá cố định không cạnh tranh",
+        "D. Chào bán riêng lẻ thuần tuý"
       ],
       optsEn: [
         "A. Book-building",
@@ -1025,35 +998,35 @@
         "D. Pure private placement"
       ],
       ans: 1,
-      explVi: "Đáp án đúng là B (Đấu giá / Auction). Theo Slide Chương 2 (tr. 37 & Q5 tr. 174), đấu giá công khai qua Sở GDCK là phương thức định giá phổ biến trong cổ phần hoá DNNN tại Việt Nam.",
-      explEn: "Correct: B (Auction). Per Ch.2 Slides (p. 37 & Q5 p. 174), public share auctions have been widely used in Vietnam's SOE equitizations."
+      explVi: "Đấu giá cổ phần công khai qua Sở GDCK là cơ chế định giá phổ biến nhất trong cổ phần hoá DNNN tại Việt Nam (Slide Ch.2, tr. 37 & Q5 tr. 174).",
+      explEn: "Public share auctions have been widely used in Vietnam's SOE IPOs (Ch.2 Slides, p. 37 & Q5 p. 174)."
     },
     {
       id: "AUC-02",
       src: "Slide Ch.2 · tr. 37 & Q6 (tr. 175)",
-      qVi: "Điểm khác biệt cốt lõi giữa phân bổ theo Dựng sổ (Book-building) và Đấu giá cổ phần (Auction) là gì?",
-      qEn: "What is the key difference in pricing/allocation between Book-building and a Share Auction?",
+      qVi: "Điểm khác biệt cốt lõi về thanh toán giữa Dựng sổ (Book-building) và Đấu giá cổ phần (Auction) là gì?",
+      qEn: "What is the key pricing difference between Book-building and a Share Auction?",
       optsVi: [
-        "A. Dựng sổ thu theo giá đặt từng NĐT; Đấu giá thu theo 1 giá chung",
-        "B. Cả hai phương thức đều thu cùng 1 mức giá thanh toán duy nhất",
-        "C. Dựng sổ ấn định 1 mức giá chung; Đấu giá mỗi NĐT trúng trả đúng mức giá mình đã đặt (pay-as-bid)",
+        "A. Dựng sổ trả theo giá đặt từng NĐT; Đấu giá trả theo 1 giá chung",
+        "B. Cả hai phương thức đều áp dụng 1 mức giá thanh toán chung",
+        "C. Dựng sổ áp dụng 1 giá chung; Đấu giá mỗi NĐT trúng trả đúng giá mình đặt",
         "D. Đấu giá luôn có giá trần, còn Dựng sổ không có giá khởi điểm"
       ],
       optsEn: [
-        "A. Book-building is pay-as-bid; Auction uses a single clearing price",
-        "B. Both methods use a single uniform clearing price",
-        "C. Book-building sets a single clearing price; Auction is pay-as-bid (each winner pays their own winning bid)",
-        "D. Auction enforces a strict price ceiling whereas book-building has no floor"
+        "A. Book-building is pay-as-bid; Auction uses one clearing price",
+        "B. Both use a single uniform clearing price",
+        "C. Book-building sets one clearing price; Auction is pay-as-bid (winners pay own bid)",
+        "D. Auction enforces a ceiling whereas book-building has no floor"
       ],
       ans: 2,
-      explVi: "Đáp án C. Trong đấu giá cổ phần (Slide 37, 50, Q6 tr. 175), mỗi NĐT trúng giá thanh toán đúng giá đặt của chính mình — đây chính là lý do xuất hiện rủi ro Winner's Curse nếu đặt quá cao.",
-      explEn: "Correct: C. In a share auction (Slides 37, 50, Q6 p. 175), each successful investor pays their own winning bid price (pay-as-bid), unlike book-building's uniform clearing price."
+      explVi: "Trong đấu giá cổ phần, mỗi NĐT trúng thanh toán đúng mức giá mình đã đặt (pay-as-bid), khác dựng sổ dùng một giá thanh toán chung (Slide 37, 50 & Q6 tr. 175).",
+      explEn: "In a share auction, each winner pays their own winning bid (pay-as-bid), unlike book-building's uniform clearing price (Slides 37, 50 & Q6 p. 175)."
     },
     {
       id: "AUC-03",
       src: "Slide Ch.2 · Q7 (tr. 176)",
-      qVi: "Còn lại 90.000 cổ phần tại mức giá trúng thấp nhất. Nhà đầu tư X đặt mua 200.000 CP và Nhà đầu tư Y đặt mua 100.000 CP cùng tại mức giá đó. Nhà đầu tư X được phân bổ bao nhiêu cổ phần?",
-      qEn: "90,000 shares remain at the lowest winning price. Investor X bid for 200,000 shares and Investor Y bid for 100,000 shares at that price. How many shares does X receive?",
+      qVi: "Còn lại 90.000 cổ phần tại mức giá trúng thấp nhất. NĐT X đặt mua 200.000 CP và NĐT Y đặt mua 100.000 CP cùng mức giá đó. NĐT X được phân bổ bao nhiêu cổ phần?",
+      qEn: "90,000 shares remain at the lowest winning price. Investor X bid 200,000 and Investor Y bid 100,000 at that price. How many shares does X receive?",
       optsVi: [
         "A. 60.000 cổ phần",
         "B. 45.000 cổ phần",
@@ -1067,166 +1040,166 @@
         "D. 30,000 shares"
       ],
       ans: 0,
-      explVi: "Đáp án A. Áp dụng công thức chia tỷ lệ Slide 49: Q_X = 90.000 × 200.000 / (200.000 + 100.000) = 90.000 × 2/3 = 60.000 CP (và Y nhận 30.000 CP).",
-      explEn: "Correct: A. Pro-rata formula (Slide 49): Q_X = 90,000 × 200,000 / 300,000 = 60,000 shares (Y gets 30,000)."
+      explVi: "Chia tỷ lệ theo Slide 49: Q_X = 90.000 × 200.000 / (200.000 + 100.000) = 60.000 CP (Y nhận 30.000 CP).",
+      explEn: "Pro-rata formula (Slide 49): Q_X = 90,000 × 200,000 / 300,000 = 60,000 shares (Y gets 30,000)."
     },
     {
       id: "AUC-04",
       src: "Slide Ch.2 · tr. 47 & 53",
-      qVi: "Trong ví dụ Slide 53 (giá khởi điểm 30.500đ, bước giá 100đ), vì sao phiếu của NĐT D (71.250đ · 150.000 CP) bị loại dù giá đặt cao hơn nhiều so với giá khởi điểm?",
-      qEn: "In the Slide 53 example (reserve 30,500; tick 100), why is Investor D's bid (71,250 · 150,000 shares) rejected even though it is well above the reserve price?",
+      qVi: "Ở ví dụ Slide 53 (khởi điểm 30.500 đ, bước giá 100 đ), vì sao phiếu NĐT D (71.250 đ · 150.000 CP) bị loại dù giá đặt cao hơn giá khởi điểm?",
+      qEn: "In Slide 53 (reserve 30,500; tick 100), why is Investor D's bid (71,250 · 150,000 shares) rejected?",
       optsVi: [
-        "A. Vì vượt quá giá trần quy định của phiên đấu giá",
-        "B. Vì khối lượng 150.000 CP không phải bội số của 100",
-        "C. Vì 71.250đ vi phạm quy định bước giá 100đ (lẻ 50đ)",
-        "D. Vì NĐT D nộp phiếu trễ hơn các NĐT khác"
+        "A. Vượt quá giá trần của phiên đấu giá",
+        "B. Khối lượng 150.000 CP không chia hết cho 100",
+        "C. Giá 71.250 đ vi phạm bước giá 100 đ (lẻ 50 đ)",
+        "D. NĐT D nộp phiếu muộn hơn người khác"
       ],
       optsEn: [
-        "A. It exceeds the auction price ceiling",
+        "A. Exceeds the price ceiling",
         "B. 150,000 shares is not a multiple of 100",
         "C. 71,250 breaches the 100-VND tick-size rule",
-        "D. Investor D submitted after other bidders"
+        "D. Submitted later than other bidders"
       ],
       ans: 2,
-      explVi: "Đáp án C. Bước giá là 100đ nên mọi mức giá hợp lệ phải chia hết cho 100đ. Giá 71.250đ lẻ 50đ -> vi phạm quy định bước giá (Slide 47), bị loại ngay ở Bước 1 và mất tiền cọc!",
-      explEn: "Correct: C. With a 100-VND tick size, 71,250 is off-tick -> invalidated in Step 1 (Slide 47) and forfeits deposit."
+      explVi: "Bước giá quy định là 100 đ nên 71.250 đ (lẻ 50 đ) không hợp lệ, bị loại ở Bước 1 và tịch thu tiền cọc (Slide 47).",
+      explEn: "With a 100-VND tick size, 71,250 is off-tick → rejected in Step 1 with deposit forfeiture (Slide 47)."
     },
     {
       id: "AUC-05",
       src: "Slide Ch.2 · tr. 53–56",
-      qVi: "Cũng trong ví dụ Slide 53 (khởi điểm 30.500đ, bước giá 100đ), NĐT C đặt mua 290.000 CP với giá cực cao 250.000đ. Phiếu của NĐT C được xử lý thế nào?",
-      qEn: "In the same Slide 53 auction (reserve 30,500; tick 100), Investor C bids 250,000 VND for 290,000 shares. How is C's bid treated?",
+      qVi: "Trong ví dụ Slide 53 (khởi điểm 30.500 đ, bước giá 100 đ), NĐT C đặt 290.000 CP với giá 250.000 đ. Phiếu của C được xử lý thế nào?",
+      qEn: "In Slide 53 (reserve 30,500; tick 100), Investor C bids 250,000 for 290,000 shares. How is C treated?",
       optsVi: [
-        "A. Bị loại vì quá cao bất thường so với mặt bằng chung",
-        "B. Hợp lệ và được phân bổ đầu tiên trọn 290.000 CP, phải trả đúng 250.000đ/CP",
-        "C. Hợp lệ nhưng chỉ phải thanh toán theo giá bình quân 71.550đ/CP",
-        "D. Hợp lệ nhưng chỉ phải thanh toán theo giá trúng thấp nhất 67.800đ/CP"
+        "A. Bị loại vì quá cao bất thường",
+        "B. Hợp lệ, được phân bổ đầu tiên 290.000 CP và trả đúng 250.000 đ/CP",
+        "C. Hợp lệ và chỉ thanh toán theo giá bình quân 71.550 đ/CP",
+        "D. Hợp lệ và chỉ thanh toán theo giá trúng thấp nhất 67.800 đ/CP"
       ],
       optsEn: [
         "A. Rejected as an abnormal outlier",
-        "B. Valid, filled first in full (290,000 shares), and pays 250,000/share",
-        "C. Valid, but pays only the 71,550 weighted average price",
-        "D. Valid, but pays only the 67,800 lowest winning price"
+        "B. Valid, filled first (290,000 shares), and pays 250,000/share",
+        "C. Valid, paying the 71,550 weighted average price",
+        "D. Valid, paying the 67,800 lowest winning price"
       ],
       ans: 1,
-      explVi: "Đáp án B. Đấu giá cổ phần KHÔNG có giá trần! Giá 250.000đ >= 30.500đ và chia hết cho 100đ nên hoàn toàn hợp lệ, được ưu tiên phân bổ đầu tiên và trả đủ 250.000đ × 290.000 = 72,5 tỷ đ.",
-      explEn: "Correct: B. Share auctions have no price ceiling. 250,000 meets reserve & tick rules, fills first, and pays 250,000 per share (pay-as-bid)."
+      explVi: "Đấu giá cổ phần không có giá trần. Giá 250.000 đ ≥ 30.500 đ và đúng bước giá 100 đ nên hợp lệ, ưu tiên khớp trước và trả đúng 250.000 đ/CP.",
+      explEn: "Share auctions have no price ceiling. 250,000 meets reserve & tick rules, fills first, and pays 250,000/share."
     },
     {
       id: "AUC-06",
       src: "Slide Ch.2 · tr. 57",
-      qVi: "Xét biến thể Slide 57: Nếu cả E (10.000.000 CP) và F (19.510.000 CP) cùng đặt giá 71.000đ, khi trước đó đã phân bổ 25.290.000 CP trong tổng cung 59.440.000 CP, có phải chia tỷ lệ pro-rata cho E và F không?",
-      qEn: "Slide 57 variant: If both E (10M) and F (19.51M) bid 71,000 when 25.29M of 59.44M shares have been allocated, do E and F get pro-rated?",
+      qVi: "Biến thể Slide 57: Nếu cả E (10 triệu CP) và F (19,51 triệu CP) cùng đặt 71.000 đ khi đã phân bổ 25,29 triệu trong tổng 59,44 triệu CP, có phải chia tỷ lệ cho E và F không?",
+      qEn: "Slide 57: If E (10M) and F (19.51M) both bid 71,000 when 25.29M of 59.44M shares are allocated, do E and F get pro-rated?",
       optsVi: [
-        "A. Có, vì cứ 2 NĐT trùng giá là bắt buộc phải chia tỷ lệ",
-        "B. Không, vì lượng CP còn lại (34,15 triệu) >= tổng cầu của E & F (29,51 triệu) nên cả hai trúng trọn 100%",
-        "C. Ưu tiên NĐT nộp phiếu sớm hơn giữa E và F",
-        "D. Ưu tiên F vì F đặt khối lượng lớn hơn E"
+        "A. Có, cứ trùng giá là phải chia tỷ lệ",
+        "B. Không, vì cung còn lại (34,15 triệu) ≥ tổng cầu E + F (29,51 triệu) nên cả hai trúng 100%",
+        "C. Ưu tiên người nộp phiếu sớm hơn",
+        "D. Ưu tiên F vì đặt khối lượng lớn hơn"
       ],
       optsEn: [
-        "A. Yes, any tied price always requires pro-rata splitting",
-        "B. No, because remaining supply (34.15M) >= E+F demand (29.51M), so both fill 100%",
-        "C. Prioritize whichever of E or F submitted first",
-        "D. Prioritize F solely because F bid a larger quantity"
+        "A. Yes, tied prices always pro-rate",
+        "B. No, remaining supply (34.15M) ≥ E+F demand (29.51M), so both fill 100%",
+        "C. Prioritize the earlier submission",
+        "D. Prioritize F for bidding more shares"
       ],
       ans: 1,
-      explVi: "Đáp án B. Đây là bẫy cực hay ở Slide 57! Chỉ chia tỷ lệ pro-rata khi tổng KL đặt tại mức giá trùng VƯỢT QUÁ lượng CP còn lại. Ở đây 34,15tr >= 29,51tr nên E và F đều khớp 100%.",
-      explEn: "Correct: B. Pro-rata only applies when tied demand EXCEEDS remaining supply. Here 34.15M >= 29.51M (non-binding tie), so both fill in full."
+      explVi: "Chỉ chia tỷ lệ khi tổng cầu tại mức giá trùng vượt quá lượng CP còn lại. Ở đây 34,15 triệu ≥ 29,51 triệu nên cả E và F đều trúng trọn.",
+      explEn: "Pro-rata applies only when tied demand exceeds remaining supply. Here 34.15M ≥ 29.51M, so both receive 100%."
     },
     {
       id: "AUC-07",
       src: "Slide Ch.2 · tr. 50",
-      qVi: "Khi chia tỷ lệ pro-rata tại mức giá trúng thấp nhất phát sinh số cổ phần lẻ (odd-lot residual), quy định phân bổ số cổ phần lẻ đó cho ai?",
-      qEn: "When pro-rata allocation at the lowest winning price produces odd-lot residual shares, who receives them?",
+      qVi: "Khi chia tỷ lệ tại mức giá trúng thấp nhất phát sinh cổ phần lẻ, phần cổ phần lẻ đó được phân bổ cho ai?",
+      qEn: "When pro-rata allocation at the lowest winning price leaves odd-lot residual shares, who receives them?",
       optsVi: [
-        "A. Huỷ bỏ không bán số cổ phần lẻ đó",
-        "B. Giao cho nhà đầu tư nộp phiếu sớm nhất tại mức giá đó",
-        "C. Giao cho nhà đầu tư có khối lượng đặt mua lớn nhất tại mức giá trùng đó",
-        "D. Chia đều cho tất cả nhà đầu tư tham gia đấu giá"
+        "A. Huỷ bỏ không phân bổ",
+        "B. NĐT nộp phiếu sớm nhất tại mức giá đó",
+        "C. NĐT có khối lượng đặt mua lớn nhất tại mức giá trùng đó",
+        "D. Chia đều cho tất cả NĐT tham gia"
       ],
       optsEn: [
         "A. Cancelled and left unsold",
-        "B. Awarded to the earliest bidder at that price",
-        "C. Awarded to the investor with the largest bid quantity at that tied price",
-        "D. Split evenly across all auction participants"
+        "B. Earliest bidder at that price",
+        "C. Investor with the largest bid quantity at that tied price",
+        "D. Split evenly across all participants"
       ],
       ans: 2,
-      explVi: "Đáp án C. Theo nguyên tắc phân bổ Slide 50, cổ phần lẻ (nếu có) được phân bổ cho nhà đầu tư có khối lượng đặt mua lớn nhất tại chính mức giá trùng đó.",
-      explEn: "Correct: C. Per Slide 50, odd-lot shares (if any) are awarded to the investor with the largest bid quantity at that tied price."
+      explVi: "Theo nguyên tắc phân bổ Slide 50, cổ phần lẻ (nếu có) được cộng cho nhà đầu tư có khối lượng đặt mua lớn nhất tại mức giá đó.",
+      explEn: "Per Slide 50, odd-lot shares are awarded to the investor with the largest bid quantity at that tied price."
     },
     {
       id: "AUC-08",
       src: "Slide Ch.2 · tr. 40 & 45",
-      qVi: "Nhà đầu tư đăng ký mua 1.000 CP (giá khởi điểm 20.000đ) và đặt phiếu hợp lệ với giá 26.000đ, nhưng giá trúng thấp nhất là 28.000đ nên NĐT không trúng CP nào. Tiền đặt cọc 10% được tính và xử lý thế nào?",
-      qEn: "An investor registers for 1,000 shares (reserve 20,000) and submits a valid bid at 26,000, but loses because the cutoff is 28,000. How is the 10% deposit calculated and handled?",
+      qVi: "NĐT đăng ký mua 1.000 CP (khởi điểm 20.000 đ) và đặt phiếu hợp lệ giá 26.000 đ nhưng không trúng vì giá cắt là 28.000 đ. Tiền cọc 10% được tính và xử lý thế nào?",
+      qEn: "An investor registers 1,000 shares (reserve 20,000) and submits a valid 26,000 bid, but loses to a 28,000 cutoff. How is the 10% deposit handled?",
       optsVi: [
-        "A. Cọc 2.600.000đ (10% theo giá đặt) và bị tịch thu do không trúng",
-        "B. Cọc 2.000.000đ (10% theo giá khởi điểm) và được hoàn trả đầy đủ vì phiếu hợp lệ",
-        "C. Cọc 2.000.000đ và bị tịch thu 50%",
-        "D. Cọc 2.800.000đ (10% theo giá trúng thấp nhất) và được hoàn trả"
+        "A. Cọc 2.600.000 đ (theo giá đặt) và bị tịch thu",
+        "B. Cọc 2.000.000 đ (theo giá khởi điểm) và được hoàn trả 100%",
+        "C. Cọc 2.000.000 đ và bị tịch thu 50%",
+        "D. Cọc 2.800.000 đ (theo giá cắt) và được hoàn trả"
       ],
       optsEn: [
-        "A. 2,600,000 (10% of bid price) and forfeited",
-        "B. 2,000,000 (10% of reserve price) and refunded in full since the bid was valid",
-        "C. 2,000,000 and 50% forfeited",
-        "D. 2,800,000 (10% of cutoff price) and refunded"
+        "A. 2,600,000 (of bid price) and forfeited",
+        "B. 2,000,000 (of reserve price) and refunded in full",
+        "C. 2,000,000 with 50% forfeited",
+        "D. 2,800,000 (of cutoff price) and refunded"
       ],
       ans: 1,
-      explVi: "Đáp án B. Tiền cọc 10% luôn tính theo GIÁ KHỞI ĐIỂM × KL đăng ký (10% × 20.000 × 1.000 = 2.000.000đ). Đặt phiếu hợp lệ mà không trúng giá thì KHÔNG vi phạm quy chế -> được hoàn cọc 100%!",
-      explEn: "Correct: B. The 10% deposit is always based on Reserve Price × Registered Qty (2,000,000). Valid unsuccessful bidders get a 100% refund — forfeiture only applies to rule breaches."
+      explVi: "Tiền cọc 10% luôn tính trên Giá khởi điểm × KL đăng ký (2.000.000 đ). Phiếu hợp lệ nhưng không trúng giá được hoàn cọc 100%.",
+      explEn: "The 10% deposit is always based on Reserve × Registered Qty (2,000,000). Valid unsuccessful bids receive a full refund."
     },
     {
       id: "AUC-09",
       src: "Slide Ch.2 · tr. 40, 46, 47",
-      qVi: "Trường hợp nào sau đây KHÔNG bị loại phiếu và KHÔNG bị mất tiền đặt cọc?",
-      qEn: "Which of the following does NOT invalidate a bid form or forfeit the deposit?",
+      qVi: "Trường hợp nào sau đây KHÔNG bị loại phiếu và KHÔNG mất tiền đặt cọc?",
+      qEn: "Which case does NOT invalidate a bid form or forfeit the deposit?",
       optsVi: [
-        "A. Đã đăng ký mua 1.000 CP nhưng ghi trên phiếu đấu giá 1.200 CP",
-        "B. Đã đăng ký mua nhưng không nộp phiếu đấu giá hoặc nộp phiếu trắng",
-        "C. Đặt 2 mức giá khác nhau trên cùng 1 phiếu (thể lệ cho tối đa 2 mức), tổng KL <= KL đã đăng ký, đều >= giá khởi điểm và đúng bước giá",
-        "D. Trúng đấu giá nhưng từ chối nộp tiền mua số cổ phần trúng"
+        "A. Đăng ký 1.000 CP nhưng ghi trên phiếu 1.200 CP",
+        "B. Đã đăng ký nhưng không nộp phiếu hoặc nộp phiếu trắng",
+        "C. Đặt 2 mức giá hợp lệ trên 1 phiếu (thể lệ cho tối đa 2 mức) với tổng KL ≤ KL đăng ký",
+        "D. Trúng đấu giá nhưng từ chối thanh toán nhận cổ phần"
       ],
       optsEn: [
-        "A. Registering for 1,000 shares but bidding for 1,200 shares",
-        "B. Registering but failing to submit a bid or submitting a blank form",
-        "C. Submitting 2 valid price levels on one form (when max 2 allowed) with total qty <= registered qty",
-        "D. Winning shares but refusing to take up and pay for awarded shares"
+        "A. Registering 1,000 shares but bidding for 1,200",
+        "B. Failing to submit or submitting a blank form",
+        "C. Bidding 2 valid price levels on one form (max 2 allowed) with total qty ≤ registered",
+        "D. Winning shares but refusing to pay"
       ],
       ans: 2,
-      explVi: "Đáp án C. Cả A, B, D đều là hành vi vi phạm quy chế đấu giá (Slide 40 & 47) dẫn tới mất cọc. Đặt tối đa 2 mức giá hợp lệ với tổng KL <= KL đăng ký (như thể lệ Slide 52) là hoàn toàn hợp lệ và là chiến thuật rất thông minh!",
-      explEn: "Correct: C. A, B, and D all breach auction rules (Slides 40 & 47) and trigger deposit forfeiture. Splitting across up to 2 valid price levels within registered qty (Slide 52) is completely valid."
+      explVi: "A, B, D đều vi phạm quy chế đấu giá và mất cọc (Slide 40, 47). Đặt tối đa 2 mức giá hợp lệ trong hạn mức đăng ký (Slide 52) là hoàn toàn hợp lệ.",
+      explEn: "A, B, and D breach auction rules and forfeit deposit (Slides 40, 47). Up to 2 valid levels within registered qty (Slide 52) is valid."
     },
     {
       id: "AUC-10",
       src: "Slide Ch.2 · tr. 50 & 56",
-      qVi: "Sau khi đấu giá phân bổ hết 10.000.000 CP thu tổng cộng 324,75 tỷ đồng (giá trúng thấp nhất 29.500đ, giá trúng cao nhất 35.500đ), 'giá đấu giá thành công bình quân' là bao nhiêu?",
-      qEn: "After an auction allocates all 10,000,000 shares for total proceeds of 324.75 billion VND (lowest win 29,500; highest win 35,500), what is the weighted average successful price?",
+      qVi: "Phiên đấu giá phân bổ hết 10.000.000 CP thu 324,75 tỷ đồng (giá trúng thấp nhất 29.500 đ, cao nhất 35.500 đ). Giá đấu giá thành công bình quân là bao nhiêu?",
+      qEn: "An auction places 10,000,000 shares for 324.75 billion VND (lowest win 29,500; highest 35,500). What is the weighted average successful price?",
       optsVi: [
-        "A. 32.500đ (trung bình cộng giá cao nhất và thấp nhất)",
-        "B. 32.475đ (tổng giá trị trúng đấu giá / tổng số cổ phần trúng)",
-        "C. 29.500đ (bằng giá trúng thấp nhất)",
-        "D. 32.800đ (làm tròn lên theo bước giá)"
+        "A. 32.500 đ (trung bình cộng cao nhất và thấp nhất)",
+        "B. 32.475 đ (tổng giá trị trúng / tổng cổ phần trúng)",
+        "C. 29.500 đ (bằng giá trúng thấp nhất)",
+        "D. 32.800 đ (làm tròn lên theo bước giá)"
       ],
       optsEn: [
-        "A. 32,500 (simple midpoint of highest and lowest winning price)",
-        "B. 32,475 (total successful proceeds / total shares allocated)",
-        "C. 29,500 (equal to lowest winning price)",
-        "D. 32,800 (rounded upward)"
+        "A. 32,500 (simple midpoint of high and low)",
+        "B. 32,475 (total proceeds / total shares allocated)",
+        "C. 29,500 (lowest winning price)",
+        "D. 32,800 (rounded up)"
       ],
       ans: 1,
-      explVi: "Đáp án B. Giá thành công bình quân LUÔN là trung bình gia quyền theo khối lượng trúng: Tổng tiền thu / Tổng CP trúng = 324.750.000.000 / 10.000.000 = 32.475đ (không phải trung bình cộng đơn giản của cao nhất & thấp nhất!).",
-      explEn: "Correct: B. Weighted average successful price is always Total Proceeds / Total Allocated Shares = 324.75B / 10M = 32,475 VND — never a simple midpoint."
+      explVi: "Giá thành công bình quân là trung bình gia quyền theo khối lượng trúng: 324.750.000.000 / 10.000.000 = 32.475 đ.",
+      explEn: "Weighted average successful price = Total Proceeds / Total Allocated Shares = 324.75B / 10M = 32,475 VND."
     }
   ];
 
   /* ==========================================================================
-     6. MODULE INTERNAL UI STATE (Isolated from Core App State)
+     6. MODULE INTERNAL UI STATE
      ========================================================================== */
   function clonePreset(p) {
     return {
       id: p.id,
-      codeVi: p.codeVi || p.code || "",
-      codeEn: p.codeEn || p.code || "",
+      codeVi: p.codeVi || "",
+      codeEn: p.codeEn || "",
       titleVi: p.titleVi,
       titleEn: p.titleEn,
       descVi: p.descVi,
@@ -1258,7 +1231,6 @@
     wsShowFull: false,
     wsHintStep: 0,
 
-    // Live Solver state
     solverCfg: Object.assign({}, PRESETS[0].cfg),
     solverBids: PRESETS[0].bids.map((b, i) => ({ id: "s" + i, investor: b.investor, price: String(b.price), qty: String(b.qty), registeredQty: "" })),
     solverNextId: 50,
@@ -1266,7 +1238,6 @@
     solverPasteText: "",
     solverExtra: PRESETS[0].extraTranches || null,
 
-    // Arena state (starts empty — zero giveaway answers!)
     arenaRoundId: 1,
     arenaMood: MOODS[1],
     arenaPeers: null,
@@ -1277,9 +1248,8 @@
     arenaUseSplit: false,
     arenaPrecheck: null,
     arenaResult: null,
-    arenaIsWhatIf: false,
+    arenaIsReplay: false,
 
-    // Rule Radar + 10s Live Class Pre-Flight Checker
     preflight: {
       reserve: "30500",
       tick: "100",
@@ -1324,7 +1294,7 @@
     const sess = r.generateSession();
     localState.arenaMood = sess.mood;
     localState.arenaPeers = sess.peers;
-    localState.arenaIsWhatIf = false;
+    localState.arenaIsReplay = false;
     if (!keepInputs) {
       localState.arenaP1 = "";
       localState.arenaQ1 = String(r.allowSplit ? Math.floor(r.userRegisteredCap * 0.6) : r.userRegisteredCap);
@@ -1340,12 +1310,12 @@
   loadArenaRound(1, false);
 
   /* ==========================================================================
-     7. SHARED RENDERERS (5-Step Walkthrough + Allocation & Settlement Table)
+     7. SHARED RENDERERS
      ========================================================================== */
   function renderFiveStepBreakdown(res, extraTranches) {
     const invTxt = res.invalidRows.length
       ? res.invalidRows.map((r) => `<b>${esc(r.investor)}</b> (${esc(isEn() ? r.reasonsEn[0] : r.reasonsVi[0])})`).join("; ")
-      : t("Không có phiếu vi phạm — 100% phiếu hợp lệ.", "No invalid bids — 100% of forms are valid.");
+      : t("Không có phiếu vi phạm.", "No invalid bids.");
 
     const tierOrderTxt = res.tiers.map((tr) => `${tr.rows.map((r) => esc(r.investor)).join("+")} (${fmtInt(tr.price)})`).join(" → ");
 
@@ -1353,33 +1323,33 @@
     const nonBindingTies = res.tiers.filter((tr) => tr.tieType === "non-binding");
     const partialTier = res.tiers.find((tr) => tr.tieType === "single-partial");
 
-    let step4Txt = t("Không có mức giá nào bị cắt biên hay trùng giá phải chia tỷ lệ.", "No binding tie or partial fill occurred.");
+    let step4Txt = t("Không phát sinh chia tỷ lệ.", "No pro-rata tie occurred.");
     if (bindingTier) {
       const parts = bindingTier.rows.map((r) => {
         const base = `${esc(r.investor)}: ${fmtInt(bindingTier.remBefore)} × ${fmtInt(r.qty)} / ${fmtInt(bindingTier.tierQty)} = <b>${fmtInt(r.allocated)} CP</b>`;
-        return r.oddLotBonus > 0 ? `${base} (+${fmtInt(r.oddLotBonus)} ${t("CP lẻ cho KL lớn nhất", "odd-lot to largest bidder")})` : base;
+        return r.oddLotBonus > 0 ? `${base} (+${fmtInt(r.oddLotBonus)} ${t("CP lẻ", "odd-lot")})` : base;
       }).join(" · ");
-      step4Txt = `${t(`Trùng giá tại mức cắt biên ${fmtExactVnd(bindingTier.price)}: còn ${fmtInt(bindingTier.remBefore)} CP nhưng tổng cầu nhóm trùng là ${fmtInt(bindingTier.tierQty)} CP -> Chia pro-rata:`, `Binding tie @ ${fmtExactVnd(bindingTier.price)}: ${fmtInt(bindingTier.remBefore)} left vs ${fmtInt(bindingTier.tierQty)} demanded -> Pro-rata:`)} ${parts}.`;
+      step4Txt = `${t(`Trùng giá tại ${fmtExactVnd(bindingTier.price)} (còn ${fmtInt(bindingTier.remBefore)} CP / cầu ${fmtInt(bindingTier.tierQty)} CP):`, `Binding tie @ ${fmtExactVnd(bindingTier.price)} (${fmtInt(bindingTier.remBefore)} left / ${fmtInt(bindingTier.tierQty)} demanded):`)} ${parts}.`;
     } else if (partialTier) {
       const r = partialTier.rows[0];
       step4Txt = t(
-        `Không trùng giá ở mức biên: NĐT <b>${esc(r.investor)}</b> tại ${fmtExactVnd(partialTier.price)} đặt ${fmtInt(r.qty)} CP, nhận trọn phần còn lại <b>${fmtInt(r.allocated)} CP</b>.`,
-        `Single marginal bidder: <b>${esc(r.investor)}</b> @ ${fmtExactVnd(partialTier.price)} bid ${fmtInt(r.qty)} and receives remaining <b>${fmtInt(r.allocated)} shares</b>.`
+        `NĐT <b>${esc(r.investor)}</b> tại ${fmtExactVnd(partialTier.price)} nhận trọn phần còn lại <b>${fmtInt(r.allocated)} CP</b>.`,
+        `<b>${esc(r.investor)}</b> @ ${fmtExactVnd(partialTier.price)} fills the remaining <b>${fmtInt(r.allocated)} shares</b>.`
       );
     }
     if (nonBindingTies.length) {
-      const nbTxt = nonBindingTies.map((tr) => `${tr.rows.map((r) => esc(r.investor)).join(" & ")} (${fmtExactVnd(tr.price)}: ${fmtInt(tr.tierQty)} <= ${fmtInt(tr.remBefore)})`).join("; ");
-      step4Txt += ` <span class="auc-inline-note">${t("Trùng giá KHÔNG cần chia tỷ lệ:", "Non-binding tie (no pro-rata):")} ${nbTxt}.</span>`;
+      const nbTxt = nonBindingTies.map((tr) => `${tr.rows.map((r) => esc(r.investor)).join(" & ")} (${fmtExactVnd(tr.price)}: ${fmtInt(tr.tierQty)} ≤ ${fmtInt(tr.remBefore)})`).join("; ");
+      step4Txt += ` <span class="auc-inline-note">${t("Trùng giá đủ cung (không chia tỷ lệ):", "Non-binding tie (full fill):")} ${nbTxt}.</span>`;
     }
 
     let consolidatedHtml = "";
     if (res.investorSettlements && res.investorSettlements.length) {
       consolidatedHtml = `
         <div class="auc-callout auc-callout-ok" style="margin-top:12px">
-          <div class="auc-callout-title">${ICO.check} ${t("Quyết toán gộp cho NĐT đặt nhiều mức giá (Split-Bid · Slide 52)", "Consolidated Multi-Level Settlement (Split-Bid · Slide 52)")}</div>
-          <div class="small" style="line-height:1.65">
+          <div class="auc-callout-title">${ICO.check} ${t("Quyết toán gộp (đặt nhiều mức giá trên 1 phiếu)", "Consolidated Multi-Level Settlement")}</div>
+          <div class="small" style="line-height:1.6">
             ${res.investorSettlements.map((s) => `
-              <div><b>${esc(s.investor)}</b> (${s.lines} ${t("mức giá", "levels")}, ${t("đăng ký", "reg")} ${fmtInt(s.registeredQty)} CP): ${t("Trúng", "Filled")} <b>${fmtInt(s.totalAllocated)} CP</b> · ${t("Giá trị trúng", "Gross")} <b>${fmtExactVnd(s.totalGross)}</b> · ${t("Tổng cọc 10%", "Total 10% deposit")} <b>${fmtExactVnd(s.totalDeposit)}</b>${s.totalForfeited > 0 ? ` (${t("tịch thu", "forfeited")} ${fmtExactVnd(s.totalForfeited)})` : ""} → ${s.netDue > 0 ? `<b>${t("Thực nộp thêm", "Net cash due")} ${fmtExactVnd(s.netDue)}</b>` : `<b>${t("Được hoàn cọc", "Deposit refund")} ${fmtExactVnd(s.refund)}</b>`}</div>`).join("")}
+              <div><b>${esc(s.investor)}</b> (${s.lines} ${t("mức giá", "levels")}, ${t("đăng ký", "reg")} ${fmtInt(s.registeredQty)} CP): ${t("Trúng", "Filled")} <b>${fmtInt(s.totalAllocated)} CP</b> · ${t("Giá trị", "Gross")} <b>${fmtExactVnd(s.totalGross)}</b> · ${t("Cọc 10%", "10% dep")} <b>${fmtExactVnd(s.totalDeposit)}</b>${s.totalForfeited > 0 ? ` (${t("mất", "forfeit")} ${fmtExactVnd(s.totalForfeited)})` : ""} → ${s.netDue > 0 ? `<b>${t("Nộp thêm", "Net due")} ${fmtExactVnd(s.netDue)}</b>` : `<b>${t("Hoàn cọc", "Refund")} ${fmtExactVnd(s.refund)}</b>`}</div>`).join("")}
           </div>
         </div>`;
     }
@@ -1392,12 +1362,12 @@
       const grandTotal = res.totalProceeds + stratProceeds + esopProceeds;
       extraHtml = `
         <div class="auc-callout auc-callout-info" style="margin-top:12px">
-          <div class="auc-callout-title">${ICO.spark} ${t("Tổng hợp toàn bộ đợt chào bán (Đấu giá + Chiến lược + ESOP)", "Total Offering Summary (Auction + Strategic + ESOP)")}</div>
+          <div class="auc-callout-title">${ICO.spark} ${t("Tổng thu toàn bộ đợt chào bán", "Total Offering Proceeds")}</div>
           <div class="small" style="line-height:1.65">
-            <div>1. ${t("Đấu giá công khai", "Public Auction")}: <b>${fmtInt(res.totalAllocatedQty)} CP</b> · ${t("Bình quân", "W.Avg")} <b>${fmtDec(res.weightedAvgPrice, 2)}đ</b> → <b>${fmtMoney(res.totalProceeds)}</b> (${fmtExactVnd(res.totalProceeds)})</div>
-            <div>2. ${t("NĐT Chiến lược", "Strategic Investors")}: <b>${fmtInt(extraTranches.strategicQty)} CP</b> @ 90% × ${fmtDec(res.weightedAvgPrice, 2)} = <b>${fmtDec(stratPrice, 1)}đ</b> → <b>${fmtMoney(stratProceeds)}</b></div>
-            <div>3. ${t("Người lao động (ESOP)", "Employee ESOP")}: <b>${fmtInt(extraTranches.esopQty)} CP</b> @ ${fmtExactVnd(extraTranches.esopPrice)} → <b>${fmtMoney(esopProceeds)}</b></div>
-            <div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--border)"><b>${t("Tổng thu toàn bộ đợt cổ phần hoá", "Grand Total Proceeds")}: ${fmtMoney(grandTotal)}</b> (${fmtExactVnd(grandTotal)})</div>
+            <div>1. ${t("Đấu giá công khai", "Public Auction")}: <b>${fmtInt(res.totalAllocatedQty)} CP</b> · ${t("Bình quân", "Avg")} <b>${fmtDec(res.weightedAvgPrice, 2)} đ</b> → <b>${fmtMoney(res.totalProceeds)}</b></div>
+            <div>2. ${t("NĐT Chiến lược", "Strategic")}: <b>${fmtInt(extraTranches.strategicQty)} CP</b> @ 90% = <b>${fmtDec(stratPrice, 1)} đ</b> → <b>${fmtMoney(stratProceeds)}</b></div>
+            <div>3. ${t("ESOP", "ESOP")}: <b>${fmtInt(extraTranches.esopQty)} CP</b> @ ${fmtExactVnd(extraTranches.esopPrice)} → <b>${fmtMoney(esopProceeds)}</b></div>
+            <div style="margin-top:4px;padding-top:6px;border-top:1px solid var(--border)"><b>${t("Tổng cộng", "Grand Total")}: ${fmtMoney(grandTotal)}</b> (${fmtExactVnd(grandTotal)})</div>
           </div>
         </div>`;
     }
@@ -1405,24 +1375,24 @@
     return `
       <div class="auc-steps-grid">
         <div class="auc-step-card">
-          <div class="auc-step-num">01 · ${t("Lọc phiếu (Screen)", "Screen Bids")}</div>
-          <div class="small">${t(`Tổng đăng ký ${fmtInt(res.totalRegisteredQty)} CP · Hợp lệ ${fmtInt(res.totalValidQty)} CP (${fmtDec(res.bidToCover, 2)}× cung).`, `Registered ${fmtInt(res.totalRegisteredQty)} · Valid ${fmtInt(res.totalValidQty)} (${fmtDec(res.bidToCover, 2)}x supply).`)} ${invTxt}</div>
+          <div class="auc-step-num">01 · ${t("Lọc phiếu", "Screen")}</div>
+          <div class="small">${t(`Hợp lệ ${fmtInt(res.totalValidQty)} / ${fmtInt(res.totalRegisteredQty)} CP (${fmtDec(res.bidToCover, 2)}×).`, `Valid ${fmtInt(res.totalValidQty)} / ${fmtInt(res.totalRegisteredQty)} (${fmtDec(res.bidToCover, 2)}x).`)} ${invTxt}</div>
         </div>
         <div class="auc-step-card">
-          <div class="auc-step-num">02 · ${t("Xếp giá giảm dần (Rank)", "Rank Descending")}</div>
+          <div class="auc-step-num">02 · ${t("Xếp giá giảm dần", "Rank Descending")}</div>
           <div class="small">${tierOrderTxt || "—"}</div>
         </div>
         <div class="auc-step-card">
-          <div class="auc-step-num">03 · ${t("Phân bổ dần (Fill)", "Sequential Fill")}</div>
-          <div class="small">${t(`Phân bổ từ cao xuống thấp cho tới khi hết ${fmtInt(res.cfg.offered)} CP chào bán. Đã phân bổ: ${fmtInt(res.totalAllocatedQty)} CP${res.unsubscribedQty > 0 ? ` (ế ${fmtInt(res.unsubscribedQty)} CP)` : " (bán hết 100%)"}.`, `Fill highest bids down until ${fmtInt(res.cfg.offered)} shares are exhausted. Allocated: ${fmtInt(res.totalAllocatedQty)}${res.unsubscribedQty > 0 ? ` (${fmtInt(res.unsubscribedQty)} unsold)` : " (100% placed)"}.`)}</div>
+          <div class="auc-step-num">03 · ${t("Phân bổ dần", "Sequential Fill")}</div>
+          <div class="small">${t(`Đã phân bổ ${fmtInt(res.totalAllocatedQty)} / ${fmtInt(res.cfg.offered)} CP${res.unsubscribedQty > 0 ? ` (còn dư ${fmtInt(res.unsubscribedQty)} CP)` : " (hết 100%)"}.`, `Allocated ${fmtInt(res.totalAllocatedQty)} / ${fmtInt(res.cfg.offered)}${res.unsubscribedQty > 0 ? ` (${fmtInt(res.unsubscribedQty)} unsold)` : " (100% placed)"}.`)}</div>
         </div>
         <div class="auc-step-card">
-          <div class="auc-step-num">04 · ${t("Xử lý trùng giá (Pro-rate)", "Pro-rate Ties")}</div>
+          <div class="auc-step-num">04 · ${t("Chia tỷ lệ trùng giá", "Pro-rate Ties")}</div>
           <div class="small">${step4Txt}</div>
         </div>
         <div class="auc-step-card">
-          <div class="auc-step-num">05 · ${t("Thanh toán & Cọc 10% (Pay)", "Pay-as-Bid & Deposit")}</div>
-          <div class="small">${t(`Mỗi NĐT trả theo giá đặt của chính mình. Tổng thu đấu giá: <b>${fmtExactVnd(res.totalProceeds)}</b> (${fmtMoney(res.totalProceeds)}). Giá bình quân: <b>${fmtDec(res.weightedAvgPrice, 2)}đ</b> · Thấp nhất trúng: <b>${res.lowestWinPrice != null ? fmtExactVnd(res.lowestWinPrice) : "—"}</b>.`, `Pay-as-bid total proceeds: <b>${fmtExactVnd(res.totalProceeds)}</b> (${fmtMoney(res.totalProceeds)}). Weighted avg: <b>${fmtDec(res.weightedAvgPrice, 2)}</b> · Lowest win: <b>${res.lowestWinPrice != null ? fmtExactVnd(res.lowestWinPrice) : "—"}</b>.`)}</div>
+          <div class="auc-step-num">05 · ${t("Thanh toán & Bình quân", "Settle & Average")}</div>
+          <div class="small">${t(`Tổng thu: <b>${fmtMoney(res.totalProceeds)}</b> · Bình quân: <b>${fmtDec(res.weightedAvgPrice, 2)} đ</b> · Trúng thấp nhất: <b>${res.lowestWinPrice != null ? fmtExactVnd(res.lowestWinPrice) : "—"}</b>.`, `Proceeds: <b>${fmtMoney(res.totalProceeds)}</b> · W.Avg: <b>${fmtDec(res.weightedAvgPrice, 2)}</b> · Lowest win: <b>${res.lowestWinPrice != null ? fmtExactVnd(res.lowestWinPrice) : "—"}</b>.`)}</div>
         </div>
       </div>
       ${consolidatedHtml}
@@ -1435,36 +1405,36 @@
         <div class="auc-kpi">
           <div class="auc-kpi-lbl">${t("KL hợp lệ / Chào bán", "Valid / Offered")}</div>
           <div class="auc-kpi-val mono">${fmtInt(res.totalValidQty)}</div>
-          <div class="auc-kpi-sub">${fmtDec(res.bidToCover, 2)}× · ${res.totalInvalidCount} ${t("phiếu bị loại", "invalid")}</div>
+          <div class="auc-kpi-sub">${fmtDec(res.bidToCover, 2)}× · ${res.totalInvalidCount} ${t("bị loại", "invalid")}</div>
         </div>
         <div class="auc-kpi">
           <div class="auc-kpi-lbl">${t("Giá trúng thấp nhất", "Lowest Winning Price")}</div>
           <div class="auc-kpi-val mono" style="color:var(--ok-ink)">${res.lowestWinPrice != null ? fmtExactVnd(res.lowestWinPrice) : "—"}</div>
-          <div class="auc-kpi-sub">${t("Vùng điểm thưởng 2+", "Simulated 2+ target")}</div>
+          <div class="auc-kpi-sub">${t("Mốc 2+", "2+ target")}</div>
         </div>
         <div class="auc-kpi">
-          <div class="auc-kpi-lbl">${t("Giá thành công bình quân", "Weighted Avg Price")}</div>
+          <div class="auc-kpi-lbl">${t("Giá bình quân", "Weighted Avg Price")}</div>
           <div class="auc-kpi-val mono" style="color:var(--brand-ink)">${res.totalAllocatedQty > 0 ? fmtDec(res.weightedAvgPrice, 2) + (isEn() ? "" : " đ") : "—"}</div>
-          <div class="auc-kpi-sub">${t(`Làm tròn: ${fmtExactVnd(res.weightedAvgRounded)} · Vùng 1+`, `Rounded: ${fmtExactVnd(res.weightedAvgRounded)} · 1+ cutoff`)}</div>
+          <div class="auc-kpi-sub">${t(`Tròn: ${fmtExactVnd(res.weightedAvgRounded)} · Mốc 1+`, `Rounded: ${fmtExactVnd(res.weightedAvgRounded)} · 1+`)}</div>
         </div>
         <div class="auc-kpi">
-          <div class="auc-kpi-lbl">${t("Tổng tiền thu đấu giá", "Total Auction Proceeds")}</div>
+          <div class="auc-kpi-lbl">${t("Tổng tiền thu", "Total Proceeds")}</div>
           <div class="auc-kpi-val mono">${fmtMoney(res.totalProceeds)}</div>
-          <div class="auc-kpi-sub">${t("Cọc tịch thu:", "Forfeited:")} ${fmtMoney(res.totalDepositForfeited)}</div>
+          <div class="auc-kpi-sub">${t("Cọc mất:", "Forfeited:")} ${fmtMoney(res.totalDepositForfeited)}</div>
         </div>
       </div>`;
   }
 
   function statusTagHtml(r) {
-    if (!r.valid) return `<span class="tag tag-err">${t("Loại · Mất cọc", "Invalid · Forfeit")}</span>`;
+    if (!r.valid) return `<span class="tag tag-err">${t("Loại · Mất cọc", "Invalid")}</span>`;
     if (r.status === "full") {
-      if (r.tieType === "non-binding") return `<span class="tag tag-ok">${t("Trúng 100% (Đủ cung)", "Full (No pro-rata)")}</span>`;
+      if (r.tieType === "non-binding") return `<span class="tag tag-ok">${t("Trúng 100%", "Full fill")}</span>`;
       return `<span class="tag tag-ok">${t("Trúng 100%", "Full fill")}</span>`;
     }
     if (r.status === "prorata") {
       return `<span class="tag tag-warn">${t("Chia tỷ lệ", "Pro-rata")}${r.oddLotBonus > 0 ? ` (+${fmtInt(r.oddLotBonus)})` : ""}</span>`;
     }
-    if (r.status === "partial") return `<span class="tag tag-warn">${t("Trúng 1 phần", "Partial fill")}</span>`;
+    if (r.status === "partial") return `<span class="tag tag-warn">${t("Trúng 1 phần", "Partial")}</span>`;
     return `<span class="tag">${t("Không trúng", "Unfilled")}</span>`;
   }
 
@@ -1518,12 +1488,11 @@
   }
 
   /* ==========================================================================
-     8. TAB 1: ALLOCATION WORKBENCH (Worksheet Slide 54 + Live Solver)
+     8. TAB 1: ORDER-BOOK LAB (Worksheet Slide 54 + Live Calculator)
      ========================================================================== */
   function computeWsTally(prob) {
     let sumEntered = 0;
     let invFlagged = 0;
-    let emptyValid = 0;
     prob.bids.forEach((b) => {
       const inp = localState.wsInputs[b.id] || { invalid: false, qty: "" };
       if (inp.invalid) {
@@ -1531,30 +1500,28 @@
       } else {
         const v = parseNumInput(inp.qty);
         if (Number.isFinite(v) && v >= 0) sumEntered += Math.round(v);
-        else emptyValid += 1;
       }
     });
     const diff = prob.cfg.offered - sumEntered;
-    return { sumEntered, invFlagged, emptyValid, diff, offered: prob.cfg.offered };
+    return { sumEntered, invFlagged, diff, offered: prob.cfg.offered };
   }
 
   function renderWsTallyHtml(prob) {
     const tl = computeWsTally(prob);
     let badgeCls = "tag";
-    let statusTxt = t(`Còn lại ${fmtInt(tl.diff)} CP chưa phân bổ`, `${fmtInt(tl.diff)} shares remaining`);
+    let statusTxt = t(`Còn ${fmtInt(tl.diff)} CP`, `${fmtInt(tl.diff)} left`);
     if (tl.diff === 0) {
       badgeCls = "tag tag-ok";
-      statusTxt = t("Khớp 100% tổng cung chào bán!", "Matches 100% of offered shares!");
+      statusTxt = t("Khớp 100%", "100% matched");
     } else if (tl.diff < 0) {
       badgeCls = "tag tag-err";
-      statusTxt = t(`Vượt quá tổng cung ${fmtInt(Math.abs(tl.diff))} CP!`, `Over-allocated by ${fmtInt(Math.abs(tl.diff))} shares!`);
+      statusTxt = t(`Vượt ${fmtInt(Math.abs(tl.diff))} CP`, `Over by ${fmtInt(Math.abs(tl.diff))}`);
     }
     return `
-      <div class="auc-tally-left small">
-        <span>${t("Nháp cộng dồn:", "Running tally:")}</span>
+      <div class="auc-tally-left">
+        <span>${t("Đã điền:", "Filled:")}</span>
         <b class="mono">${fmtInt(tl.sumEntered)} / ${fmtInt(tl.offered)} CP</b>
         <span class="${badgeCls}">${statusTxt}</span>
-        <span class="muted">· ${t("Đã tích loại:", "Flagged invalid:")} <b class="mono">${tl.invFlagged}</b></span>
       </div>`;
   }
 
@@ -1576,24 +1543,24 @@
       if (!truth.valid) {
         if (inp.invalid) {
           ok = true;
-          msgVi = `Chuẩn! Đã loại đúng phiếu (${truth.reasonsVi[0]}).`;
-          msgEn = `Correct! Properly rejected (${truth.reasonsEn[0]}).`;
+          msgVi = `Đúng — ${truth.reasonsVi[0]}.`;
+          msgEn = `Correct — ${truth.reasonsEn[0]}.`;
         } else {
-          msgVi = `Thiếu loại phiếu! Phiếu này KHÔNG hợp lệ: ${truth.reasonsVi[0]}.`;
-          msgEn = `Missed trap! This bid is INVALID: ${truth.reasonsEn[0]}.`;
+          msgVi = `Cần loại phiếu (${truth.reasonsVi[0]}).`;
+          msgEn = `Should reject (${truth.reasonsEn[0]}).`;
         }
       } else {
         const userQty = parseNumInput(inp.qty);
         if (inp.invalid) {
-          msgVi = `Loại nhầm! Phiếu này HỢP LỆ và trúng ${fmtInt(truth.allocated)} CP.`;
-          msgEn = `False rejection! This bid is VALID and receives ${fmtInt(truth.allocated)} shares.`;
+          msgVi = `Phiếu hợp lệ — trúng ${fmtInt(truth.allocated)} CP.`;
+          msgEn = `Valid bid — receives ${fmtInt(truth.allocated)} shares.`;
         } else if (Number.isFinite(userQty) && Math.round(userQty) === truth.allocated) {
           ok = true;
-          msgVi = `Chính xác: ${fmtInt(truth.allocated)} CP.`;
+          msgVi = `Đúng: ${fmtInt(truth.allocated)} CP.`;
           msgEn = `Exact: ${fmtInt(truth.allocated)} shares.`;
         } else {
-          msgVi = `Chưa đúng (bạn nhập ${inp.qty ? esc(inp.qty) : "trống"}, đáp án chuẩn: ${fmtInt(truth.allocated)} CP).`;
-          msgEn = `Incorrect (yours: ${inp.qty ? esc(inp.qty) : "blank"}, expected: ${fmtInt(truth.allocated)} shares).`;
+          msgVi = `Đáp án: ${fmtInt(truth.allocated)} CP.`;
+          msgEn = `Expected: ${fmtInt(truth.allocated)} shares.`;
         }
       }
       if (ok) correctChecks += 1;
@@ -1625,11 +1592,7 @@
       <div class="auc-subbar">
         <div class="seg" id="aucWbModeSeg" role="tablist">
           <button type="button" class="${isWs ? "active" : ""}" data-wbmode="worksheet">${t("Tự luyện Slide 54", "Worksheet")}</button>
-          <button type="button" class="${!isWs ? "active" : ""}" data-wbmode="solver">${t("Giải nhanh Solver", "Live Solver")}</button>
-        </div>
-        <div class="small muted">${isWs
-          ? t("Tích phiếu loại, điền KL trúng (hoặc 0) & giá bình quân rồi bấm Chấm bài.", "Flag invalid bids, fill allocated shares (or 0) & prices, then grade.")
-          : t("Chỉnh sửa hoặc dán sổ lệnh bất kỳ để giải tức thì & kiểm tra chéo.", "Edit or bulk-paste any order book for instant allocation & chart.")}
+          <button type="button" class="${!isWs ? "active" : ""}" data-wbmode="solver">${t("Tính sổ lệnh", "Order-Book Calc")}</button>
         </div>
       </div>
       ${isWs ? renderWorksheetBody() : renderSolverBody()}
@@ -1647,14 +1610,14 @@
       : prob.bids;
 
     const hintsVi = [
-      `Gợi ý Bước 1 (Lọc phiếu): Kiểm tra kỹ bước giá (${fmtInt(prob.cfg.tick)}đ), giá khởi điểm (${fmtInt(prob.cfg.reserve)}đ) và bội số lô (${fmtInt(prob.cfg.lotStep)} CP). Bài này có ${truthPreview.totalInvalidCount} phiếu vi phạm.`,
-      `Gợi ý Bước 2–3 (Xếp giá & Phân bổ): Bấm nút "Xếp theo giá giảm dần" phía trên bảng để dễ cộng dồn khối lượng từ cao xuống thấp tới sát ${fmtInt(prob.cfg.offered)} CP!`,
-      `Gợi ý Bước 4–5 (Chia tỷ lệ & Bình quân): Tại mức giá cắt biên (${truthPreview.lowestWinPrice != null ? fmtExactVnd(truthPreview.lowestWinPrice) : "—"}), áp dụng Q_i = KL còn lại × q_i / Tổng q nhóm trùng; sau đó lấy Tổng(Giá × KL trúng) / ${fmtInt(truthPreview.totalAllocatedQty)} để ra giá bình quân.`
+      `Bước 1 (Lọc phiếu): Kiểm tra bước giá ${fmtInt(prob.cfg.tick)} đ, giá khởi điểm ${fmtInt(prob.cfg.reserve)} đ và bội lô ${fmtInt(prob.cfg.lotStep)} CP. Đề này có ${truthPreview.totalInvalidCount} phiếu vi phạm.`,
+      `Bước 2–3 (Xếp giá & phân bổ): Bấm "Xếp giá giảm dần" rồi cộng dồn khối lượng từ trên xuống cho tới ${fmtInt(prob.cfg.offered)} CP.`,
+      `Bước 4–5 (Chia tỷ lệ & bình quân): Tại mức cắt biên (${truthPreview.lowestWinPrice != null ? fmtExactVnd(truthPreview.lowestWinPrice) : "—"}), áp dụng Q_i = KL còn lại × q_i / Tổng q trùng; sau đó lấy Tổng tiền trúng / ${fmtInt(truthPreview.totalAllocatedQty)}.`
     ];
     const hintsEn = [
-      `Hint Step 1 (Screen): Check tick size (${fmtInt(prob.cfg.tick)}), reserve (${fmtInt(prob.cfg.reserve)}), and lot multiple (${fmtInt(prob.cfg.lotStep)}). There are ${truthPreview.totalInvalidCount} invalid bid(s).`,
-      `Hint Steps 2–3 (Rank & Fill): Click "Sort Price High->Low" above the table to accumulate valid bids smoothly up to ${fmtInt(prob.cfg.offered)} shares!`,
-      `Hint Steps 4–5 (Pro-rate & Avg): At the marginal price (${truthPreview.lowestWinPrice != null ? fmtExactVnd(truthPreview.lowestWinPrice) : "—"}), apply Q_i = Remaining × q_i / Sum(q_tied), then divide Total Proceeds by ${fmtInt(truthPreview.totalAllocatedQty)}.`
+      `Step 1 (Screen): Check ${fmtInt(prob.cfg.tick)} tick, ${fmtInt(prob.cfg.reserve)} reserve, and ${fmtInt(prob.cfg.lotStep)} lot multiple. There are ${truthPreview.totalInvalidCount} invalid bid(s).`,
+      `Steps 2–3 (Rank & Fill): Click "Sort High→Low" and accumulate valid bids up to ${fmtInt(prob.cfg.offered)} shares.`,
+      `Steps 4–5 (Pro-rate & Avg): At the cutoff (${truthPreview.lowestWinPrice != null ? fmtExactVnd(truthPreview.lowestWinPrice) : "—"}), apply Q_i = Remaining × q_i / Sum(q_tied), then divide Total Proceeds by ${fmtInt(truthPreview.totalAllocatedQty)}.`
     ];
 
     return `
@@ -1667,47 +1630,47 @@
           </button>`;
         }).join("")}
         <button type="button" class="btn btn-sm ${String(localState.presetId).startsWith("random_") ? "btn-primary" : ""}" id="aucBtnRandomWs">
-          ${ICO.shuffle} <span>${t("Sinh đề bẫy mới", "New Random Drill")}</span>
+          ${ICO.shuffle} <span>${t("Sinh đề mới", "New Random")}</span>
         </button>
       </div>
 
       <section class="panel panel-pad auc-problem-card">
         <div class="auc-prob-head">
           <div class="auc-prob-head-txt">
-            <div class="kicker">${esc(isEn() ? prob.codeEn : prob.codeVi)} · ${t("Bài tập Sổ lệnh Đấu giá", "Auction Allocation Worksheet")}</div>
+            <div class="kicker">${esc(isEn() ? prob.codeEn : prob.codeVi)}</div>
             <h2 class="auc-h2">${esc(isEn() ? prob.titleEn : prob.titleVi)}</h2>
             <p class="small muted" style="margin-top:4px">${esc(isEn() ? prob.descEn : prob.descVi)}</p>
           </div>
-          <button type="button" class="btn btn-sm" id="aucCopyToSolver">${ICO.calc} ${t("Mở trong Solver", "Open in Solver")}</button>
+          <button type="button" class="btn btn-sm" id="aucCopyToSolver">${ICO.calc} ${t("Chuyển sang Tính sổ lệnh", "Open in Calculator")}</button>
         </div>
 
         <div class="auc-param-strip">
-          <div class="auc-param-pill"><span>${t("KL chào bán", "Offered")}</span><b class="mono">${fmtInt(prob.cfg.offered)} CP</b></div>
-          <div class="auc-param-pill"><span>${t("Giá khởi điểm", "Reserve")}</span><b class="mono">${fmtExactVnd(prob.cfg.reserve)}</b></div>
-          <div class="auc-param-pill"><span>${t("Bước giá", "Tick Size")}</span><b class="mono">${fmtExactVnd(prob.cfg.tick)}</b></div>
-          <div class="auc-param-pill"><span>${t("Lô tối thiểu", "Min / Lot")}</span><b class="mono">${fmtInt(prob.cfg.lotStep)} CP</b></div>
+          <div class="auc-param-pill"><span>${t("Chào bán", "Offered")}</span><b class="mono">${fmtInt(prob.cfg.offered)} CP</b></div>
+          <div class="auc-param-pill"><span>${t("Khởi điểm", "Reserve")}</span><b class="mono">${fmtExactVnd(prob.cfg.reserve)}</b></div>
+          <div class="auc-param-pill"><span>${t("Bước giá", "Tick")}</span><b class="mono">${fmtExactVnd(prob.cfg.tick)}</b></div>
+          <div class="auc-param-pill"><span>${t("Bội số lô", "Lot Step")}</span><b class="mono">${fmtInt(prob.cfg.lotStep)} CP</b></div>
           <div class="auc-param-pill"><span>${t("Đặt cọc", "Deposit")}</span><b class="mono">${prob.cfg.depositPct}%</b></div>
-          <div class="auc-param-pill"><span>${t("Số mức giá", "Max Levels")}</span><b class="mono">${prob.cfg.maxPriceLevels}</b></div>
+          <div class="auc-param-pill"><span>${t("Mức giá tối đa", "Max Levels")}</span><b class="mono">${prob.cfg.maxPriceLevels}</b></div>
         </div>
 
         <div class="auc-ws-toolbar">
           <div id="aucWsTally">${renderWsTallyHtml(prob)}</div>
           <div class="auc-ws-tools">
-            <button type="button" class="btn btn-sm ${localState.wsSortDesc ? "btn-primary" : ""}" id="aucWsSortBtn">${ICO.sort} ${localState.wsSortDesc ? t("Đang xếp giá giảm dần", "Sorted High→Low") : t("Xếp giá giảm dần (Nháp)", "Sort High→Low")}</button>
-            <button type="button" class="btn btn-sm" id="aucWsFillZeroBtn">${t("Điền 0 ô trống", "Fill Empty as 0")}</button>
+            <button type="button" class="btn btn-sm ${localState.wsSortDesc ? "btn-primary" : ""}" id="aucWsSortBtn">${ICO.sort} ${localState.wsSortDesc ? t("Đã xếp giảm dần", "Sorted High→Low") : t("Xếp giá giảm dần", "Sort High→Low")}</button>
+            <button type="button" class="btn btn-sm" id="aucWsFillZeroBtn">${t("Điền 0 ô trống", "Fill Empty = 0")}</button>
           </div>
         </div>
 
-        <div class="tbl-wrap auc-tbl-wrap">
-          <table class="tbl auc-tbl">
+        <div class="tbl-wrap auc-tbl-wrap auc-ws-wrap">
+          <table class="tbl auc-tbl auc-ws-table">
             <thead>
               <tr>
                 <th>${t("NĐT", "Investor")}</th>
                 <th class="num">${t("Giá đặt (VND)", "Bid Price")}</th>
                 <th class="num">${t("KL đặt (CP)", "Bid Qty")}</th>
-                <th style="text-align:center">${t("Loại phiếu?", "Invalid?")}</th>
-                <th>${t("KL trúng bạn tính (CP)", "Your Allocated Qty")}</th>
-                ${g ? `<th>${t("Kết quả chấm", "Grading")}</th>` : ""}
+                <th style="text-align:center">${t("Loại phiếu", "Invalid")}</th>
+                <th>${t("KL trúng (CP)", "Allocated Qty")}</th>
+                ${g ? `<th>${t("Chấm bài", "Result")}</th>` : ""}
               </tr>
             </thead>
             <tbody>
@@ -1717,22 +1680,25 @@
                 const trCls = chk ? (chk.ok ? "auc-row-ok" : "auc-row-err") : "";
                 return `
                   <tr class="${trCls}">
-                    <td><b>${esc(b.investor)}</b></td>
-                    <td class="num mono">${fmtInt(b.price)}</td>
-                    <td class="num mono">${fmtInt(b.qty)}</td>
-                    <td style="text-align:center">
+                    <td class="auc-ws-inv-cell">
+                      <b>${esc(b.investor)}</b>
+                      <span class="auc-mob-meta mono">${fmtInt(b.price)} đ · ${fmtInt(b.qty)} CP</span>
+                    </td>
+                    <td class="num mono auc-desk-col">${fmtInt(b.price)}</td>
+                    <td class="num mono auc-desk-col">${fmtInt(b.qty)}</td>
+                    <td class="auc-ws-chk-cell">
                       <label class="auc-chk-wrap">
                         <input type="checkbox" data-ws-inv="${esc(b.id)}" ${inp.invalid ? "checked" : ""}>
-                        <span class="small">${t("Loại", "Reject")}</span>
+                        <span>${t("Loại", "Reject")}</span>
                       </label>
                     </td>
-                    <td>
+                    <td class="auc-ws-qty-cell">
                       <input type="text" inputmode="numeric" class="inp mono auc-ws-inp" data-ws-qty="${esc(b.id)}"
                         value="${esc(inp.invalid ? "0" : inp.qty)}"
                         ${inp.invalid ? "disabled" : ""}
-                        placeholder="${inp.invalid ? t("Phiếu bị loại", "Rejected") : t("Nhập KL (hoặc 0)...", "Shares (or 0)...")}">
+                        placeholder="${inp.invalid ? t("Đã loại phiếu", "Rejected") : t("Nhập KL trúng (hoặc 0)", "Allocated qty (or 0)")}">
                     </td>
-                    ${chk ? `<td class="small" style="color:${chk.ok ? "var(--ok-ink)" : "var(--err-ink)"};font-weight:550">${chk.ok ? ICO.check : ICO.x} ${esc(isEn() ? chk.msgEn : chk.msgVi)}</td>` : ""}
+                    ${chk ? `<td class="auc-ws-res-cell small" style="color:${chk.ok ? "var(--ok-ink)" : "var(--err-ink)"};font-weight:580">${chk.ok ? ICO.check : ICO.x} ${esc(isEn() ? chk.msgEn : chk.msgVi)}</td>` : ""}
                   </tr>`;
               }).join("")}
             </tbody>
@@ -1743,25 +1709,25 @@
           <div class="auc-field">
             <label for="aucWsLowest">${t("Giá trúng thấp nhất (VND)", "Lowest Winning Price (VND)")}</label>
             <input type="text" inputmode="numeric" id="aucWsLowest" class="inp mono" value="${esc(localState.wsLowest)}" placeholder="${t("VD: 67.800", "e.g. 67,800")}">
-            ${g ? `<div class="small" style="margin-top:4px;color:${g.lowOk ? "var(--ok-ink)" : "var(--err-ink)"}">${g.lowOk ? `${ICO.check} ${t("Chính xác!", "Exact!")}` : `${ICO.x} ${t("Chuẩn:", "Expected:")} ${fmtExactVnd(g.res.lowestWinPrice)}`}</div>` : ""}
+            ${g ? `<div class="small" style="margin-top:4px;color:${g.lowOk ? "var(--ok-ink)" : "var(--err-ink)"}">${g.lowOk ? `${ICO.check} ${t("Chính xác", "Exact")}` : `${ICO.x} ${t("Đáp án:", "Expected:")} ${fmtExactVnd(g.res.lowestWinPrice)}`}</div>` : ""}
           </div>
           <div class="auc-field">
-            <label for="aucWsAvg">${t("Giá thành công bình quân (VND)", "Weighted Avg Successful Price (VND)")}</label>
-            <input type="text" inputmode="decimal" id="aucWsAvg" class="inp mono" value="${esc(localState.wsAvg)}" placeholder="${t("VD: 71.550 hoặc 71.550,27", "e.g. 71550 or 71550.27")}">
-            ${g ? `<div class="small" style="margin-top:4px;color:${g.avgOk ? "var(--ok-ink)" : "var(--err-ink)"}">${g.avgOk ? `${ICO.check} ${t("Chính xác!", "Exact!")}` : `${ICO.x} ${t("Chuẩn:", "Expected:")} ${fmtDec(g.res.weightedAvgPrice, 2)}đ (${fmtInt(g.res.weightedAvgRounded)}đ)`}</div>` : ""}
+            <label for="aucWsAvg">${t("Giá thành công bình quân (VND)", "Weighted Avg Price (VND)")}</label>
+            <input type="text" inputmode="decimal" id="aucWsAvg" class="inp mono" value="${esc(localState.wsAvg)}" placeholder="${t("VD: 71.550,27", "e.g. 71,550.27")}">
+            ${g ? `<div class="small" style="margin-top:4px;color:${g.avgOk ? "var(--ok-ink)" : "var(--err-ink)"}">${g.avgOk ? `${ICO.check} ${t("Chính xác", "Exact")}` : `${ICO.x} ${t("Đáp án:", "Expected:")} ${fmtDec(g.res.weightedAvgPrice, 2)} đ`}</div>` : ""}
           </div>
         </div>
 
         ${localState.wsHintStep > 0 ? `
           <div class="auc-callout auc-callout-info" style="margin-top:12px">
-            <div class="auc-callout-title">${ICO.help} ${t(`Gợi ý (${localState.wsHintStep}/3)`, `Hint (${localState.wsHintStep}/3)`)}</div>
+            <div class="auc-callout-title">${ICO.help} ${t(`Gợi ý ${localState.wsHintStep}/3`, `Hint ${localState.wsHintStep}/3`)}</div>
             <div class="small" style="line-height:1.6">${esc(isEn() ? hintsEn[localState.wsHintStep - 1] : hintsVi[localState.wsHintStep - 1])}</div>
           </div>` : ""}
 
         <div class="auc-action-row">
-          <button type="button" class="btn btn-primary" id="aucWsGradeBtn">${ICO.check} ${t("Chấm bài từng bước", "Grade Step-by-Step")}</button>
-          <button type="button" class="btn" id="aucWsHintBtn">${ICO.help} ${t("Gợi ý bước tiếp theo", "Next Hint")}</button>
-          <button type="button" class="btn" id="aucWsRevealBtn">${ICO.eye} ${localState.wsShowFull ? t("Ẩn lời giải", "Hide Solution") : t("Xem lời giải đầy đủ", "Show Full Solution")}</button>
+          <button type="button" class="btn btn-primary" id="aucWsGradeBtn">${ICO.check} ${t("Chấm bài", "Grade")}</button>
+          <button type="button" class="btn" id="aucWsHintBtn">${ICO.help} ${t("Gợi ý", "Hint")}</button>
+          <button type="button" class="btn" id="aucWsRevealBtn">${ICO.eye} ${localState.wsShowFull ? t("Ẩn lời giải", "Hide Solution") : t("Xem lời giải", "Show Solution")}</button>
           <button type="button" class="btn btn-ghost" id="aucWsResetBtn">${ICO.rotate} ${t("Làm lại", "Reset")}</button>
         </div>
       </section>
@@ -1770,8 +1736,8 @@
         <section class="panel panel-pad auc-grade-banner ${g.passed ? "is-pass" : "is-review"}">
           <div class="auc-grade-head">
             <div>
-              <div class="kicker" style="color:${g.passed ? "var(--ok-ink)" : "var(--warn-ink)"}">${g.passed ? t("HOÀN HẢO · ĐẠT 100%", "PERFECT SCORE · 100%") : t("KẾT QUẢ CHẤM BÀI", "GRADING SUMMARY")}</div>
-              <h3 class="auc-h3">${t(`Bạn đúng ${g.correctChecks}/${g.totalChecks} tiêu chí`, `You scored ${g.correctChecks}/${g.totalChecks} checkpoints`)}</h3>
+              <div class="kicker" style="color:${g.passed ? "var(--ok-ink)" : "var(--warn-ink)"}">${g.passed ? t("HOÀN THÀNH · 100%", "PERFECT · 100%") : t("KẾT QUẢ CHẤM BÀI", "GRADING RESULT")}</div>
+              <h3 class="auc-h3">${t(`Đúng ${g.correctChecks}/${g.totalChecks} mục`, `Scored ${g.correctChecks}/${g.totalChecks}`)}</h3>
             </div>
             <span class="tag ${g.passed ? "tag-ok" : "tag-warn"} mono">${Math.round((g.correctChecks / g.totalChecks) * 100)}%</span>
           </div>
@@ -1780,13 +1746,13 @@
 
       ${(g || localState.wsShowFull) ? `
         <section class="panel panel-pad" style="margin-top:14px">
-          <div class="kicker">${t("Lời giải chuẩn 5 bước · Slide 51", "Full 5-Step Worked Solution · Slide 51")}</div>
-          <h3 class="auc-h3" style="margin-bottom:12px">${t("Bảng phân bổ xếp hạng & Thanh toán tiền cọc", "Ranked Allocation & Deposit Settlement")}</h3>
+          <div class="kicker">${t("Lời giải 5 bước · Slide 51", "5-Step Solution · Slide 51")}</div>
+          <h3 class="auc-h3" style="margin-bottom:12px">${t("Bảng phân bổ & Thanh toán tiền cọc", "Allocation & Deposit Settlement")}</h3>
           ${renderResultKpiStrip(truthPreview)}
           ${renderFiveStepBreakdown(truthPreview, prob.extraTranches)}
           <div style="margin-top:14px">${renderAllocationTable(truthPreview, false)}</div>
           <div style="margin-top:16px">
-            <div class="kicker" style="margin-bottom:6px">${t("Biểu đồ Đường cầu bậc thang & Tổng cung", "Demand Curve vs. Supply Line")}</div>
+            <div class="kicker" style="margin-bottom:6px">${t("Đồ thị Cung – Cầu", "Demand vs. Supply")}</div>
             ${renderDemandCurveSvg(truthPreview, null)}
           </div>
         </section>` : ""}
@@ -1798,23 +1764,23 @@
     return `
       <div class="auc-preset-bar">
         ${PRESETS.map((p) => `<button type="button" class="btn btn-sm" data-solver-preset="${p.id}">${esc(isEn() ? p.codeEn : p.codeVi)}</button>`).join("")}
-        <button type="button" class="btn btn-sm" id="aucSolverRandom">${ICO.shuffle} ${t("Nạp đề ngẫu nhiên", "Random Book")}</button>
-        <button type="button" class="btn btn-sm" id="aucSolverPasteToggle">${ICO.paste} ${t("Dán nhanh nhiều dòng", "Quick Bulk Paste")}</button>
-        <button type="button" class="btn btn-sm btn-ghost" id="aucSolverClear">${ICO.trash} ${t("Sổ trống", "Clear Book")}</button>
+        <button type="button" class="btn btn-sm" id="aucSolverRandom">${ICO.shuffle} ${t("Đề ngẫu nhiên", "Random")}</button>
+        <button type="button" class="btn btn-sm" id="aucSolverPasteToggle">${ICO.paste} ${t("Dán nhiều dòng", "Bulk Paste")}</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="aucSolverClear">${ICO.trash} ${t("Sổ trống", "Clear")}</button>
       </div>
 
       ${localState.solverPasteOpen ? `
         <section class="panel panel-pad auc-paste-box" style="margin-bottom:14px">
-          <div class="kicker">${t("Dán nhanh sổ lệnh từ bảng / slide (mỗi dòng: Tên  Giá  Khối lượng)", "Quick Paste Order Book (one per line: Investor  Price  Qty)")}</div>
-          <textarea id="aucSolverPasteTa" class="inp mono" rows="5" placeholder="A 67.800đ 3.000.000 CP&#10;B 62.000 100.000&#10;C 250.000 290.000">${esc(localState.solverPasteText)}</textarea>
+          <div class="kicker">${t("Mỗi dòng: Tên  Giá  Khối lượng", "One per line: Name  Price  Qty")}</div>
+          <textarea id="aucSolverPasteTa" class="inp mono" rows="5" placeholder="A 67.800 đ 3.000.000 CP&#10;B 62.000 100.000&#10;C 250.000 290.000">${esc(localState.solverPasteText)}</textarea>
           <div class="auc-action-row" style="margin-top:8px">
-            <button type="button" class="btn btn-sm btn-primary" id="aucSolverPasteApply">${ICO.check} ${t("Nạp vào bảng", "Import Rows")}</button>
+            <button type="button" class="btn btn-sm btn-primary" id="aucSolverPasteApply">${ICO.check} ${t("Nạp vào bảng", "Import")}</button>
             <button type="button" class="btn btn-sm btn-ghost" id="aucSolverPasteCancel">${t("Đóng", "Cancel")}</button>
           </div>
         </section>` : ""}
 
       <section class="panel panel-pad">
-        <div class="kicker">${t("Tham số đợt đấu giá", "Auction Parameters")}</div>
+        <div class="kicker">${t("Tham số đợt đấu giá", "Offering Parameters")}</div>
         <div class="auc-cfg-grid">
           <div class="auc-field">
             <label for="sCfgOffered">${t("KL chào bán (CP)", "Shares Offered")}</label>
@@ -1829,7 +1795,7 @@
             <input type="number" min="1" id="sCfgTick" class="inp mono" value="${esc(localState.solverCfg.tick)}">
           </div>
           <div class="auc-field">
-            <label for="sCfgLot">${t("Lô / Bội số (CP)", "Min / Lot Step")}</label>
+            <label for="sCfgLot">${t("Bội số lô (CP)", "Lot Step")}</label>
             <input type="number" min="1" id="sCfgLot" class="inp mono" value="${esc(localState.solverCfg.lotStep)}">
           </div>
           <div class="auc-field">
@@ -1837,18 +1803,18 @@
             <input type="number" min="0" max="100" id="sCfgDep" class="inp mono" value="${esc(localState.solverCfg.depositPct)}">
           </div>
           <div class="auc-field">
-            <label for="sCfgLevels">${t("Mức giá tối đa/phiếu", "Max Price Levels")}</label>
+            <label for="sCfgLevels">${t("Mức giá tối đa", "Max Levels")}</label>
             <input type="number" min="1" max="10" id="sCfgLevels" class="inp mono" value="${esc(localState.solverCfg.maxPriceLevels)}">
           </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0 8px">
-          <div class="kicker" style="margin:0">${t(`Sổ lệnh đấu giá (${localState.solverBids.length} dòng — tính tự động · hỗ trợ Split-Bid cùng tên NĐT)`, `Order Book (${localState.solverBids.length} rows — live · supports multi-level Split-Bid)`)}</div>
+          <div class="kicker" style="margin:0">${t(`Sổ lệnh (${localState.solverBids.length} dòng)`, `Order Book (${localState.solverBids.length} rows)`)}</div>
           <button type="button" class="btn btn-sm btn-primary" id="aucSolverAddRow">${ICO.plus} ${t("Thêm lệnh", "Add Bid")}</button>
         </div>
 
-        <div class="tbl-wrap auc-tbl-wrap">
-          <table class="tbl auc-tbl">
+        <div class="tbl-wrap auc-tbl-wrap auc-solver-wrap">
+          <table class="tbl auc-tbl auc-solver-table">
             <thead>
               <tr>
                 <th>${t("Nhà đầu tư", "Investor")}</th>
@@ -1861,11 +1827,11 @@
             <tbody>
               ${localState.solverBids.map((row) => `
                 <tr>
-                  <td><input type="text" class="inp auc-cell-inp" data-srow-f="investor" data-srow-id="${esc(row.id)}" value="${esc(row.investor)}" aria-label="${t("Tên NĐT", "Investor")}"></td>
-                  <td><input type="text" inputmode="numeric" class="inp mono auc-cell-inp" data-srow-f="price" data-srow-id="${esc(row.id)}" value="${esc(row.price)}" aria-label="${t("Giá đặt", "Bid price")}"></td>
-                  <td><input type="text" inputmode="numeric" class="inp mono auc-cell-inp" data-srow-f="qty" data-srow-id="${esc(row.id)}" value="${esc(row.qty)}" aria-label="${t("Khối lượng", "Bid qty")}"></td>
-                  <td><input type="text" inputmode="numeric" class="inp mono auc-cell-inp" data-srow-f="registeredQty" data-srow-id="${esc(row.id)}" value="${esc(row.registeredQty)}" placeholder="${t("= KL đặt", "= Bid qty")}" aria-label="${t("KL đăng ký", "Registered qty")}"></td>
-                  <td><button type="button" class="btn btn-sm btn-ghost btn-icon" data-srow-del="${esc(row.id)}" aria-label="${t("Xoá dòng", "Delete row")}">${ICO.trash}</button></td>
+                  <td data-lbl="${t("NĐT", "Investor")}"><input type="text" class="inp auc-cell-inp" data-srow-f="investor" data-srow-id="${esc(row.id)}" value="${esc(row.investor)}" aria-label="${t("Tên NĐT", "Investor")}"></td>
+                  <td data-lbl="${t("Giá đặt", "Price")}"><input type="text" inputmode="numeric" class="inp mono auc-cell-inp" data-srow-f="price" data-srow-id="${esc(row.id)}" value="${esc(row.price)}" aria-label="${t("Giá đặt", "Bid price")}"></td>
+                  <td data-lbl="${t("KL đặt", "Qty")}"><input type="text" inputmode="numeric" class="inp mono auc-cell-inp" data-srow-f="qty" data-srow-id="${esc(row.id)}" value="${esc(row.qty)}" aria-label="${t("Khối lượng", "Bid qty")}"></td>
+                  <td data-lbl="${t("KL đăng ký", "Registered")}"><input type="text" inputmode="numeric" class="inp mono auc-cell-inp" data-srow-f="registeredQty" data-srow-id="${esc(row.id)}" value="${esc(row.registeredQty)}" placeholder="${t("= KL đặt", "= Bid qty")}" aria-label="${t("KL đăng ký", "Registered qty")}"></td>
+                  <td class="auc-srow-del-cell"><button type="button" class="btn btn-sm btn-ghost btn-icon" data-srow-del="${esc(row.id)}" aria-label="${t("Xoá dòng", "Delete row")}">${ICO.trash}</button></td>
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -1880,19 +1846,19 @@
 
   function renderSolverOutputInner(res, extra) {
     return `
-      <div class="kicker">${t("Kết quả tính toán tức thì", "Real-Time Allocation Result")}</div>
+      <div class="kicker">${t("Kết quả phân bổ", "Allocation Result")}</div>
       ${renderResultKpiStrip(res)}
       ${renderFiveStepBreakdown(res, extra)}
       <div style="margin-top:14px">${renderAllocationTable(res, false)}</div>
       <div style="margin-top:16px">
-        <div class="kicker" style="margin-bottom:6px">${t("Đồ thị Cung – Cầu Đấu giá", "Auction Demand vs. Supply Chart")}</div>
+        <div class="kicker" style="margin-bottom:6px">${t("Đồ thị Cung – Cầu", "Demand vs. Supply")}</div>
         ${renderDemandCurveSvg(res, null)}
       </div>
     `;
   }
 
   /* ==========================================================================
-     9. TAB 2: 4-ROUND AUCTION ARENA (2+ / 1+ Bidding Strategy Simulator)
+     9. TAB 2: 4-ROUND AUCTION ARENA
      ========================================================================== */
   function validateArenaForm(round) {
     const p1 = parseNumInput(localState.arenaP1);
@@ -1905,9 +1871,9 @@
     if (!useSplit) {
       userBids.push({
         id: "user_1",
-        investor: t("Bạn (Phiếu của bạn)", "You (Your Bid)"),
+        investor: t("Bạn", "You"),
         investorGroup: "__USER__",
-        persona: t("Lệnh kín của bạn", "Your sealed bid"),
+        persona: t("Lệnh của bạn", "Your bid"),
         isUser: true,
         price: p1,
         qty: q1,
@@ -1917,9 +1883,9 @@
       const hasLeg2 = String(localState.arenaP2 || "").trim() !== "" || String(localState.arenaQ2 || "").trim() !== "";
       userBids.push({
         id: "user_1",
-        investor: t("Bạn (Mức 1 · An toàn)", "You (Leg 1 · Safe)"),
+        investor: t("Bạn · Mức 1", "You · Level 1"),
         investorGroup: "__USER__",
-        persona: t("Phiếu Split-Bid · Mức giá 1", "Split-Bid · Leg 1"),
+        persona: t("Mức giá 1", "Level 1"),
         isUser: true,
         price: p1,
         qty: q1,
@@ -1928,9 +1894,9 @@
       if (hasLeg2) {
         userBids.push({
           id: "user_2",
-          investor: t("Bạn (Mức 2 · Săn 2+)", "You (Leg 2 · 2+ Hunt)"),
+          investor: t("Bạn · Mức 2", "You · Level 2"),
           investorGroup: "__USER__",
-          persona: t("Phiếu Split-Bid · Mức giá 2", "Split-Bid · Leg 2"),
+          persona: t("Mức giá 2", "Level 2"),
           isUser: true,
           price: p2,
           qty: q2,
@@ -1941,7 +1907,7 @@
     return userBids;
   }
 
-  function evaluateArenaSubmission(round, isWhatIf) {
+  function evaluateArenaSubmission(round, isReplay) {
     const userBids = validateArenaForm(round);
     const peers = (localState.arenaPeers || round.generateSession().peers).map((p, idx) => Object.assign({ id: "peer_" + idx, isUser: false }, p));
     const res = runAuctionEngine(round.cfg, [...peers, ...userBids]);
@@ -1956,10 +1922,10 @@
     const totalForfeited = userRows.reduce((s, r) => s + r.depositForfeited, 0);
     const netCashDue = totalWonQty > 0 ? Math.max(0, totalGross - (totalDeposit - totalForfeited)) : 0;
     const invalidLegNoteVi = anyInvalid && totalWonQty > 0
-      ? ` Lưu ý quan trọng: Có 1 dòng lệnh bị loại (${userRows.find((r) => !r.valid).reasonsVi[0]}), làm mất cọc ${fmtExactVnd(totalForfeited)} của dòng đó!`
+      ? ` Lưu ý: 1 dòng lệnh bị loại (${userRows.find((r) => !r.valid).reasonsVi[0]}), mất cọc ${fmtExactVnd(totalForfeited)}.`
       : "";
     const invalidLegNoteEn = anyInvalid && totalWonQty > 0
-      ? ` Important warning: One bid leg was rejected (${userRows.find((r) => !r.valid).reasonsEn[0]}), forfeiting ${fmtExactVnd(totalForfeited)} deposit!`
+      ? ` Note: 1 bid leg was rejected (${userRows.find((r) => !r.valid).reasonsEn[0]}), forfeiting ${fmtExactVnd(totalForfeited)}.`
       : "";
 
     let tier = "missed";
@@ -1973,43 +1939,42 @@
 
     if (anyInvalid && totalWonQty === 0) {
       tier = "invalid";
-      headlineVi = "PHIẾU BỊ LOẠI · MẤT CỌC 10%";
-      headlineEn = "BID INVALIDATED · 10% DEPOSIT FORFEITED";
+      headlineVi = "Phiếu không hợp lệ · Mất cọc 10%";
+      headlineEn = "Invalid Bid · 10% Deposit Forfeited";
       const reason = userRows.find((r) => !r.valid);
-      coachVi = `Lỗi quy chế: ${reason ? reason.reasonsVi.join("; ") : "Phiếu không hợp lệ"}. Theo Slide 40 & 47, bạn mất ${fmtExactVnd(totalForfeited)} tiền cọc. Trước khi nộp phiếu trên lớp, luôn rà đủ 4 mục: >= Giá khởi điểm, chia hết Bước giá, chia hết Lô tối thiểu, và Tổng KL <= KL đăng ký!`;
-      coachEn = `Rule breach: ${reason ? reason.reasonsEn.join("; ") : "Invalid form"}. Per Slides 40 & 47, you forfeit ${fmtExactVnd(totalForfeited)}. Always verify Reserve, Tick, Lot multiple, and Registered cap before sealing!`;
+      coachVi = `${reason ? reason.reasonsVi.join("; ") : "Phiếu vi phạm quy định"}. Tịch thu ${fmtExactVnd(totalForfeited)} tiền cọc (Slide 40, 47).`;
+      coachEn = `${reason ? reason.reasonsEn.join("; ") : "Rule violation"}. Forfeited ${fmtExactVnd(totalForfeited)} deposit (Slides 40, 47).`;
     } else if (totalWonQty === 0) {
       tier = "missed";
-      headlineVi = "KHÔNG TRÚNG GIÁ · HOÀN CỌC 100%";
-      headlineEn = "UNSUCCESSFUL BID · 100% DEPOSIT REFUNDED";
+      headlineVi = "Không trúng giá · Hoàn cọc 100%";
+      headlineEn = "Unfilled · 100% Deposit Refunded";
       const maxUserP = Math.max(...userRows.map((r) => r.price));
       const gap = res.lowestWinPrice != null ? res.lowestWinPrice - maxUserP : 0;
-      coachVi = `Giá đặt cao nhất của bạn (${fmtExactVnd(maxUserP)}) thấp hơn giá trúng thấp nhất (${fmtExactVnd(res.lowestWinPrice)}) đúng ${fmtExactVnd(gap)}. Điểm tốt: phiếu hợp lệ nên bạn được hoàn 100% tiền cọc (${fmtExactVnd(totalDeposit)}). Hãy bấm "Thử giá khác (Cùng sổ lệnh)" để xem cần nhích bao nhiêu để trúng!`;
-      coachEn = `Your highest bid (${fmtExactVnd(maxUserP)}) fell ${fmtExactVnd(gap)} below the lowest winning price (${fmtExactVnd(res.lowestWinPrice)}). Valid bids get a 100% deposit refund. Try "What-If Replay" to see what price would have won!`;
+      coachVi = `Giá đặt (${fmtExactVnd(maxUserP)}) thấp hơn giá trúng thấp nhất (${fmtExactVnd(res.lowestWinPrice)}) là ${fmtExactVnd(gap)}. Phiếu hợp lệ nên được hoàn toàn bộ cọc ${fmtExactVnd(totalDeposit)}.`;
+      coachEn = `Your bid (${fmtExactVnd(maxUserP)}) was ${fmtExactVnd(gap)} below the lowest winning price (${fmtExactVnd(res.lowestWinPrice)}). Full ${fmtExactVnd(totalDeposit)} deposit refunded.`;
     } else if (hitLowest) {
       tier = "2plus";
-      headlineVi = "XUẤT SẮC · MÔ PHỎNG ĐẠT 2+ (TRÚNG Ở GIÁ THẤP NHẤT!)";
-      headlineEn = "BULLSEYE · SIMULATED 2+ (LOWEST WINNING PRICE!)";
-      coachVi = `Tuyệt đỉnh! Bạn đã khớp đúng mức giá trúng thấp nhất của phiên (${fmtExactVnd(res.lowestWinPrice)}), thấp hơn giá thành công bình quân (${fmtDec(res.weightedAvgPrice, 2)}đ) tới ${fmtExactVnd(Math.round(res.weightedAvgPrice - res.lowestWinPrice))}/CP! Tổng trúng ${fmtInt(totalWonQty)} CP · cọc ${fmtExactVnd(totalDeposit)} · thực nộp thêm ${fmtExactVnd(netCashDue)}.` + invalidLegNoteVi;
-      coachEn = `Bullseye! You landed right on the lowest winning price (${fmtExactVnd(res.lowestWinPrice)}), saving ${fmtExactVnd(Math.round(res.weightedAvgPrice - res.lowestWinPrice))}/share below the ${fmtDec(res.weightedAvgPrice, 2)} weighted average! Filled ${fmtInt(totalWonQty)} shares · net cash due ${fmtExactVnd(netCashDue)}.` + invalidLegNoteEn;
+      headlineVi = "Đạt mốc 2+ · Trúng đúng giá thấp nhất";
+      headlineEn = "2+ Target · Lowest Winning Price";
+      coachVi = `Trúng ${fmtInt(totalWonQty)} CP tại đúng mức đáy ${fmtExactVnd(res.lowestWinPrice)}, rẻ hơn bình quân (${fmtDec(res.weightedAvgPrice, 2)} đ) là ${fmtExactVnd(Math.round(res.weightedAvgPrice - res.lowestWinPrice))}/CP. Thực nộp thêm: ${fmtExactVnd(netCashDue)}.` + invalidLegNoteVi;
+      coachEn = `Filled ${fmtInt(totalWonQty)} shares right at the ${fmtExactVnd(res.lowestWinPrice)} cutoff, beating the ${fmtDec(res.weightedAvgPrice, 2)} average by ${fmtExactVnd(Math.round(res.weightedAvgPrice - res.lowestWinPrice))}/share.` + invalidLegNoteEn;
     } else if (hitBelowAvg) {
       tier = "1plus";
-      headlineVi = "RẤT TỐT · MÔ PHỎNG ĐẠT 1+ (THẤP HƠN GIÁ BÌNH QUÂN!)";
-      headlineEn = "GREAT JOB · SIMULATED 1+ (BELOW WEIGHTED AVERAGE!)";
+      headlineVi = "Đạt mốc 1+ · Thấp hơn giá bình quân";
+      headlineEn = "1+ Target · Below Weighted Average";
       const saving = Math.round(res.weightedAvgPrice - userAvgPaid);
-      coachVi = `Chiến thuật chuẩn chỉnh! Bạn trúng ${fmtInt(totalWonQty)} CP với giá mua bình quân ${fmtExactVnd(Math.round(userAvgPaid))}, thấp hơn giá thành công bình quân toàn phiên (${fmtDec(res.weightedAvgPrice, 2)}đ) là ${fmtExactVnd(saving)}/CP — chỉ cách mốc 2+ (${fmtExactVnd(res.lowestWinPrice)}) rất gần! Thực nộp thêm sau cọc: ${fmtExactVnd(netCashDue)}.` + invalidLegNoteVi;
-      coachEn = `Smart bidding! You won ${fmtInt(totalWonQty)} shares at ${fmtExactVnd(Math.round(userAvgPaid))}, beating the ${fmtDec(res.weightedAvgPrice, 2)} weighted average by ${fmtExactVnd(saving)}/share — right next to the 2+ cutoff (${fmtExactVnd(res.lowestWinPrice)})!` + invalidLegNoteEn;
+      coachVi = `Trúng ${fmtInt(totalWonQty)} CP ở mức bình quân ${fmtExactVnd(Math.round(userAvgPaid))}, thấp hơn giá bình quân phiên (${fmtDec(res.weightedAvgPrice, 2)} đ) là ${fmtExactVnd(saving)}/CP. Thực nộp thêm: ${fmtExactVnd(netCashDue)}.` + invalidLegNoteVi;
+      coachEn = `Filled ${fmtInt(totalWonQty)} shares at ${fmtExactVnd(Math.round(userAvgPaid))}, saving ${fmtExactVnd(saving)}/share below the ${fmtDec(res.weightedAvgPrice, 2)} average.` + invalidLegNoteEn;
     } else {
       tier = "curse";
-      headlineVi = "TRÚNG GIÁ NHƯNG DÍNH WINNER'S CURSE (CAO HƠN BÌNH QUÂN)";
-      headlineEn = "WON SHARES · WINNER'S CURSE (ABOVE WEIGHTED AVERAGE)";
+      headlineVi = "Trúng giá · Cao hơn bình quân (Winner's Curse)";
+      headlineEn = "Filled · Above Weighted Average (Winner's Curse)";
       const overpay = Math.round(userAvgPaid - res.weightedAvgPrice);
-      coachVi = `Bạn đã mua trọn ${fmtInt(totalWonQty)} CP nhưng phải trả ${fmtExactVnd(Math.round(userAvgPaid))}/CP — ĐẮT HƠN giá thành công bình quân (${fmtDec(res.weightedAvgPrice, 2)}đ) tới ${fmtExactVnd(overpay)}/CP! Trong đấu giá pay-as-bid, đặt quá vống khiến bạn trúng hàng nhưng mất điểm cộng 1+/2+. Hãy bấm "Thử giá khác" để hạ giá sát vùng biên cầu hơn!` + invalidLegNoteVi;
-      coachEn = `You filled ${fmtInt(totalWonQty)} shares at ${fmtExactVnd(Math.round(userAvgPaid))}, overpaying by ${fmtExactVnd(overpay)}/share above the ${fmtDec(res.weightedAvgPrice, 2)} weighted average. Try "What-If Replay" to shade closer to the clearing zone!` + invalidLegNoteEn;
+      coachVi = `Trúng ${fmtInt(totalWonQty)} CP nhưng giá mua (${fmtExactVnd(Math.round(userAvgPaid))}) cao hơn bình quân phiên (${fmtDec(res.weightedAvgPrice, 2)} đ) là ${fmtExactVnd(overpay)}/CP. Hãy thử hạ giá gần vùng biên cầu hơn.` + invalidLegNoteVi;
+      coachEn = `Filled ${fmtInt(totalWonQty)} shares, but paid ${fmtExactVnd(overpay)}/share above the ${fmtDec(res.weightedAvgPrice, 2)} average. Shade closer to the cutoff next time.` + invalidLegNoteEn;
     }
 
-    // Only count genuine blind runs toward persistent Arena record (not What-If replays!)
-    if (!isWhatIf) {
+    if (!isReplay) {
       const st = loadStats();
       st.arenaPlays = (st.arenaPlays || 0) + 1;
       const rankOrder = { invalid: 0, missed: 1, curse: 2, "1plus": 3, "2plus": 4 };
@@ -2022,7 +1987,7 @@
       saveStats(st);
     }
 
-    return { res, userRows, tier, isWhatIf: !!isWhatIf, headlineVi, headlineEn, coachVi, coachEn, totalWonQty, userAvgPaid, totalDeposit, totalForfeited, netCashDue };
+    return { res, userRows, tier, isReplay: !!isReplay, headlineVi, headlineEn, coachVi, coachEn, totalWonQty, userAvgPaid, totalDeposit, totalForfeited, netCashDue };
   }
 
   function renderArenaTab() {
@@ -2033,14 +1998,12 @@
     const depPreview = Math.round((round.cfg.depositPct / 100) * round.cfg.reserve * round.userRegisteredCap);
 
     return `
-      <div class="auc-callout auc-callout-info" style="margin-bottom:14px">
-        <div class="auc-callout-title">${ICO.trophy} ${t("Mô phỏng chiến thuật săn điểm cộng 2+ / 1+ trên lớp", "Simulated 2+ / 1+ Classroom Bonus Strategy Arena")}</div>
-        <div class="small" style="line-height:1.6">
-          ${t(
-            "<b>Mốc 2+</b>: Trúng ở mức giá mua thấp nhất · <b>Mốc 1+</b>: Trúng thấp hơn giá thành công bình quân · <b>Bẫy</b>: Đặt vống dính Winner's Curse, đặt sai quy chế mất cọc 10%. <i>(Mỗi lượt có tâm lý cầu khác nhau — bạn tự phân tích & đặt giá, không có sẵn đáp án!)</i>",
-            "<b>2+ Target</b>: Win at the lowest winning price · <b>1+ Target</b>: Win below the weighted average · <b>Traps</b>: Overbidding triggers Winner's Curse; rule breaches forfeit your 10% deposit. <i>(Dynamic room demand every round — read the room and choose your bid!)</i>"
-          )}
-        </div>
+      <div class="auc-goal-strip small">
+        <span><b>2+</b> ${t("trúng giá thấp nhất", "lowest winning price")}</span>
+        <span class="muted">·</span>
+        <span><b>1+</b> ${t("thấp hơn giá bình quân", "below weighted avg")}</span>
+        <span class="muted">·</span>
+        <span>${t("Sai quy định mất cọc 10%", "Rule breach forfeits 10%")}</span>
       </div>
 
       <div class="auc-round-stepper">
@@ -2061,9 +2024,9 @@
           <div class="auc-prob-head-txt">
             <div class="kicker">${esc(isEn() ? round.badgeEn : round.badgeVi)}</div>
             <h2 class="auc-h2">${esc(isEn() ? round.titleEn : round.titleVi)}</h2>
-            <p class="small muted" style="margin-top:4px;line-height:1.6">${esc(isEn() ? round.storyEn : round.storyVi)}</p>
+            <p class="small muted" style="margin-top:4px;line-height:1.55">${esc(isEn() ? round.storyEn : round.storyVi)}</p>
           </div>
-          <button type="button" class="btn btn-sm" id="aucArenaReshuffle">${ICO.shuffle} ${t("Đổi phòng & đối thủ mới", "New Room & Peers")}</button>
+          <button type="button" class="btn btn-sm" id="aucArenaReshuffle">${ICO.shuffle} ${t("Đổi phiên mới", "New Session")}</button>
         </div>
 
         <div class="auc-mood-bar">
@@ -2072,38 +2035,34 @@
         </div>
 
         <div class="auc-param-strip" style="margin-top:10px">
-          <div class="auc-param-pill"><span>${t("KL chào bán", "Offered")}</span><b class="mono">${fmtInt(round.cfg.offered)} CP</b></div>
-          <div class="auc-param-pill"><span>${t("Giá khởi điểm", "Reserve")}</span><b class="mono">${fmtExactVnd(round.cfg.reserve)}</b></div>
-          <div class="auc-param-pill"><span>${t("Bước giá", "Tick Size")}</span><b class="mono">${fmtExactVnd(round.cfg.tick)}</b></div>
-          <div class="auc-param-pill"><span>${t("Bội số lô", "Lot Multiple")}</span><b class="mono">${fmtInt(round.cfg.lotStep)} CP</b></div>
-          <div class="auc-param-pill"><span>${t("KL bạn đã đăng ký", "Your Registered Cap")}</span><b class="mono">${fmtInt(round.userRegisteredCap)} CP</b></div>
-          <div class="auc-param-pill"><span>${t("Tiền cọc 10% đã nộp", "10% Deposit Paid")}</span><b class="mono">${fmtExactVnd(depPreview)}</b></div>
-        </div>
-
-        <div class="auc-tip-strip small">
-          ${ICO.spark} <span>${esc(isEn() ? round.tipEn : round.tipVi)}</span>
+          <div class="auc-param-pill"><span>${t("Chào bán", "Offered")}</span><b class="mono">${fmtInt(round.cfg.offered)} CP</b></div>
+          <div class="auc-param-pill"><span>${t("Khởi điểm", "Reserve")}</span><b class="mono">${fmtExactVnd(round.cfg.reserve)}</b></div>
+          <div class="auc-param-pill"><span>${t("Bước giá", "Tick")}</span><b class="mono">${fmtExactVnd(round.cfg.tick)}</b></div>
+          <div class="auc-param-pill"><span>${t("Bội lô", "Lot Step")}</span><b class="mono">${fmtInt(round.cfg.lotStep)} CP</b></div>
+          <div class="auc-param-pill"><span>${t("KL đăng ký", "Registered")}</span><b class="mono">${fmtInt(round.userRegisteredCap)} CP</b></div>
+          <div class="auc-param-pill"><span>${t("Cọc 10%", "10% Deposit")}</span><b class="mono">${fmtExactVnd(depPreview)}</b></div>
         </div>
 
         <div class="auc-bid-form">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-            <div class="kicker" style="margin:0">${t("Phiếu tham dự đấu giá kín của bạn", "Your Sealed Bid Form")}${localState.arenaIsWhatIf ? ` <span class="tag tag-warn">${t("Chế độ thử What-If", "What-If Replay")}</span>` : ""}</div>
+            <div class="kicker" style="margin:0">${t("Phiếu đặt giá của bạn", "Your Bid Form")}${localState.arenaIsReplay ? ` <span class="tag tag-warn">${t("Lượt thử lại", "Replay")}</span>` : ""}</div>
             ${round.allowSplit ? `
               <label class="auc-chk-wrap">
                 <input type="checkbox" id="aucArenaSplitChk" ${localState.arenaUseSplit ? "checked" : ""}>
-                <span class="small" style="font-weight:600">${t("Bật chiến thuật 2 mức giá (Slide 52)", "Enable 2-Level Split-Bid (Slide 52)")}</span>
-              </label>` : `<span class="tag">${t("Tối đa 1 mức giá", "Single price level")}</span>`}
+                <span class="small" style="font-weight:600">${t("Đặt 2 mức giá (Slide 52)", "Use 2 price levels (Slide 52)")}</span>
+              </label>` : ""}
           </div>
 
           <div class="auc-bid-legs">
             <div class="auc-bid-leg">
-              <div class="small" style="font-weight:650;color:var(--ink);margin-bottom:8px">${round.allowSplit && localState.arenaUseSplit ? t("Mức giá 1 (An toàn khoá 1+)", "Level 1 (Safe 1+ Anchor)") : t("Lệnh đặt mua của bạn", "Your Sealed Bid")}</div>
+              ${round.allowSplit && localState.arenaUseSplit ? `<div class="small" style="font-weight:650;color:var(--ink);margin-bottom:8px">${t("Mức giá 1 (An toàn)", "Level 1 (Safe)")}</div>` : ""}
               <div class="auc-leg-inputs">
                 <div class="auc-field">
-                  <label for="aucArenaP1">${t("Giá đặt 1 (VND)", "Bid Price 1 (VND)")}</label>
+                  <label for="aucArenaP1">${t("Giá đặt (VND)", "Bid Price (VND)")}</label>
                   <input type="text" inputmode="numeric" id="aucArenaP1" class="inp mono" value="${esc(localState.arenaP1)}" placeholder="${esc(isEn() ? round.placeholderP1En : round.placeholderP1Vi)}">
                 </div>
                 <div class="auc-field">
-                  <label for="aucArenaQ1">${t("Khối lượng 1 (CP)", "Quantity 1 (shares)")}</label>
+                  <label for="aucArenaQ1">${t("Khối lượng (CP)", "Quantity (shares)")}</label>
                   <input type="text" inputmode="numeric" id="aucArenaQ1" class="inp mono" value="${esc(localState.arenaQ1)}" placeholder="${t(`Tối đa ${fmtInt(round.userRegisteredCap)}`, `Max ${fmtInt(round.userRegisteredCap)}`)}">
                 </div>
               </div>
@@ -2111,7 +2070,7 @@
 
             ${round.allowSplit && localState.arenaUseSplit ? `
               <div class="auc-bid-leg">
-                <div class="small" style="font-weight:650;color:var(--brand-ink);margin-bottom:8px">${t("Mức giá 2 (Săn giá đáy 2+)", "Level 2 (Deep 2+ Hunter)")}</div>
+                <div class="small" style="font-weight:650;color:var(--brand-ink);margin-bottom:8px">${t("Mức giá 2 (Săn giá thấp)", "Level 2 (Cutoff Hunt)")}</div>
                 <div class="auc-leg-inputs">
                   <div class="auc-field">
                     <label for="aucArenaP2">${t("Giá đặt 2 (VND)", "Bid Price 2 (VND)")}</label>
@@ -2119,7 +2078,7 @@
                   </div>
                   <div class="auc-field">
                     <label for="aucArenaQ2">${t("Khối lượng 2 (CP)", "Quantity 2 (shares)")}</label>
-                    <input type="text" inputmode="numeric" id="aucArenaQ2" class="inp mono" value="${esc(localState.arenaQ2)}" placeholder="${t("KL1 + KL2 <= 2.000", "Q1 + Q2 <= 2,000")}">
+                    <input type="text" inputmode="numeric" id="aucArenaQ2" class="inp mono" value="${esc(localState.arenaQ2)}" placeholder="${t("KL1 + KL2 ≤ 2.000", "Q1 + Q2 ≤ 2,000")}">
                   </div>
                 </div>
               </div>` : ""}
@@ -2132,9 +2091,8 @@
             </div>` : ""}
 
           <div class="auc-action-row">
-            <button type="button" class="btn btn-primary" id="aucArenaSubmit">${ICO.gavel} ${localState.arenaIsWhatIf ? t("Chạy thử What-If trên sổ lệnh này", "Run What-If on Same Book") : t("Niêm phong & Mở kết quả đấu giá", "Seal Bid & Reveal Auction")}</button>
-            <button type="button" class="btn" id="aucArenaPrecheckBtn">${ICO.shield} ${t("Kiểm tra hợp lệ phiếu", "Pre-Check Bid Validity")}</button>
-            <button type="button" class="btn btn-ghost" id="aucArenaFillNeutral">${ICO.help} ${t("Điền mức tham chiếu nháp", "Fill Reference Draft")}</button>
+            <button type="button" class="btn btn-primary" id="aucArenaSubmit">${ICO.gavel} ${localState.arenaIsReplay ? t("Thử lại trên sổ lệnh này", "Replay on Same Book") : t("Nộp phiếu & Mở kết quả", "Submit & Reveal")}</button>
+            <button type="button" class="btn" id="aucArenaPrecheckBtn">${ICO.shield} ${t("Kiểm tra hợp lệ", "Check Validity")}</button>
           </div>
         </div>
       </section>
@@ -2156,27 +2114,27 @@
       <section class="panel panel-pad auc-grade-banner ${toneMap[out.tier] || "is-neutral"}" style="margin-top:14px">
         <div class="auc-grade-head">
           <div>
-            <div class="kicker">${t(`Kết quả Vòng ${round.id}`, `Round ${round.id} Outcome`)}${out.isWhatIf ? ` · ${t("Lượt thử What-If (không tính kỷ lục)", "What-If Replay (unranked)")}` : ""}</div>
+            <div class="kicker">${t(`Kết quả Vòng ${round.id}`, `Round ${round.id}`)}${out.isReplay ? ` · ${t("Lượt thử lại", "Replay")}` : ""}</div>
             <h3 class="auc-h3">${esc(isEn() ? out.headlineEn : out.headlineVi)}</h3>
           </div>
           <div class="auc-outcome-badge mono">
-            ${out.tier === "2plus" ? `<span class="tag tag-ok">2+ BONUS</span>` : ""}
-            ${out.tier === "1plus" ? `<span class="tag tag-ok">1+ BONUS</span>` : ""}
+            ${out.tier === "2plus" ? `<span class="tag tag-ok">2+</span>` : ""}
+            ${out.tier === "1plus" ? `<span class="tag tag-ok">1+</span>` : ""}
             ${out.tier === "curse" ? `<span class="tag tag-warn">Winner's Curse</span>` : ""}
-            ${out.tier === "missed" ? `<span class="tag">${t("Hoàn cọc 100%", "100% Refund")}</span>` : ""}
-            ${out.tier === "invalid" ? `<span class="tag tag-err">${t("Mất cọc 10%", "Deposit Forfeit")}</span>` : ""}
+            ${out.tier === "missed" ? `<span class="tag">${t("Hoàn cọc", "Refunded")}</span>` : ""}
+            ${out.tier === "invalid" ? `<span class="tag tag-err">${t("Mất cọc 10%", "Forfeit")}</span>` : ""}
           </div>
         </div>
-        <p class="small" style="margin-top:8px;line-height:1.65">${esc(isEn() ? out.coachEn : out.coachVi)}</p>
+        <p class="small" style="margin-top:8px;line-height:1.6">${esc(isEn() ? out.coachEn : out.coachVi)}</p>
         <div class="auc-action-row" style="margin-top:12px">
-          <button type="button" class="btn" id="aucArenaWhatIfBtn">${ICO.calc} ${t("Thử giá khác (Cùng sổ lệnh)", "What-If Replay (Same Book)")}</button>
-          <button type="button" class="btn" id="aucArenaRetryBtn">${ICO.shuffle} ${t("Đấu vòng mới (Đổi đối thủ)", "New Blind Round")}</button>
-          ${nextRound ? `<button type="button" class="btn btn-primary" id="aucArenaNextBtn">${t(`Sang Vòng ${nextRound.id}`, `Next: Round ${nextRound.id}`)} ${ICO.arrowR}</button>` : ""}
+          <button type="button" class="btn" id="aucArenaWhatIfBtn">${ICO.calc} ${t("Thử lại trên cùng sổ lệnh", "Replay Same Book")}</button>
+          <button type="button" class="btn" id="aucArenaRetryBtn">${ICO.shuffle} ${t("Đấu vòng mới", "New Session")}</button>
+          ${nextRound ? `<button type="button" class="btn btn-primary" id="aucArenaNextBtn">${t(`Vòng ${nextRound.id}`, `Round ${nextRound.id}`)} ${ICO.arrowR}</button>` : ""}
         </div>
       </section>
 
       <section class="panel panel-pad" style="margin-top:14px">
-        <div class="kicker">${t("Toàn cảnh Sổ lệnh lớp học vừa mở niêm phong", "Revealed Classroom Order Book")}</div>
+        <div class="kicker">${t("Sổ lệnh sau khi mở niêm phong", "Revealed Order Book")}</div>
         ${renderResultKpiStrip(out.res)}
         <div style="margin:14px 0">
           ${renderDemandCurveSvg(out.res, "__USER__")}
@@ -2187,7 +2145,7 @@
   }
 
   /* ==========================================================================
-     10. TAB 3: 10s LIVE CLASS PRE-FLIGHT + 60s RULE RADAR + 10-Q TRAP DRILL
+     10. TAB 3: LIVE BID VALIDATOR + 60s REFERENCE + 10-QUESTION DRILL
      ========================================================================== */
   function renderPreflightOutput() {
     const pf = localState.preflight;
@@ -2211,20 +2169,17 @@
     if (!r || !r.valid) {
       return `
         <div class="auc-callout auc-callout-err" style="margin-top:12px">
-          <div class="auc-callout-title">${ICO.alert} ${t("CẢNH BÁO: PHIẾU KHÔNG HỢP LỆ — SẼ MẤT CỌC 10%!", "WARNING: INVALID BID — 10% DEPOSIT FORFEIT!")}</div>
-          <div class="small" style="line-height:1.6">
-            <div>${esc(r ? (isEn() ? r.reasonsEn.join(" · ") : r.reasonsVi.join(" · ")) : t("Vui lòng nhập đầy đủ giá & khối lượng.", "Enter valid price and quantity."))}</div>
-            <div style="margin-top:4px">${t("Tiền cọc 10% gặp rủi ro tịch thu:", "10% deposit at risk:")} <b class="mono">${fmtExactVnd(dep)}</b></div>
-          </div>
+          <div class="auc-callout-title">${ICO.alert} ${t(`Phiếu không hợp lệ — Mất cọc 10% (${fmtExactVnd(dep)})`, `Invalid Bid — Forfeits 10% (${fmtExactVnd(dep)})`)}</div>
+          <div class="small" style="line-height:1.55">${esc(r ? (isEn() ? r.reasonsEn.join(" · ") : r.reasonsVi.join(" · ")) : t("Nhập đầy đủ giá và khối lượng.", "Enter valid price and quantity."))}</div>
         </div>`;
     }
 
     return `
       <div class="auc-callout auc-callout-ok" style="margin-top:12px">
-        <div class="auc-callout-title">${ICO.check} ${t("PHIẾU HỢP LỆ 100% — AN TOÀN TIỀN CỌC!", "100% VALID BID — DEPOSIT SAFE!")}</div>
-        <div class="small" style="line-height:1.65">
-          <div>${t("Tiền cọc 10% (theo giá khởi điểm):", "10% Deposit (at reserve):")} <b class="mono">${fmtExactVnd(dep)}</b> · ${t("Tổng tiền nếu trúng trọn:", "Gross if 100% filled:")} <b class="mono">${fmtExactVnd(gross)}</b> · ${t("Nộp thêm sau cọc:", "Net due:")} <b class="mono">${fmtExactVnd(net)}</b></div>
-          ${isRoundNumber ? `<div style="margin-top:5px;color:var(--warn-ink);font-weight:600">${ICO.spark} ${t(`Mẹo chống trùng giá: ${fmtExactVnd(r.price)} là mốc số tròn nhiều bạn dễ đặt giống nhau — cân nhắc nhích +1 bước giá lên ${fmtExactVnd(r.price + tick)} để nhảy trước nhóm chia tỷ lệ!`, `Anti-tie tip: ${fmtExactVnd(r.price)} is a round number prone to ties — consider +1 tick (${fmtExactVnd(r.price + tick)}) to jump ahead of pro-rata clusters!`)}</div>` : ""}
+        <div class="auc-callout-title">${ICO.check} ${t("Phiếu hợp lệ", "Valid Bid Form")}</div>
+        <div class="small" style="line-height:1.6">
+          <div>${t("Cọc 10%:", "10% Deposit:")} <b class="mono">${fmtExactVnd(dep)}</b> · ${t("Giá trị mua:", "Gross:")} <b class="mono">${fmtExactVnd(gross)}</b> · ${t("Nộp thêm:", "Net due:")} <b class="mono">${fmtExactVnd(net)}</b></div>
+          ${isRoundNumber ? `<div style="margin-top:5px;color:var(--warn-ink);font-weight:600">${ICO.spark} ${t(`Số tròn ${fmtExactVnd(r.price)} dễ trùng giá — cân nhắc ${fmtExactVnd(r.price + tick)} (+1 bước giá) để xếp trước nhóm chia tỷ lệ.`, `Round number ${fmtExactVnd(r.price)} often ties — consider ${fmtExactVnd(r.price + tick)} (+1 tick) to jump ahead of pro-rata clusters.`)}</div>` : ""}
         </div>
       </div>`;
   }
@@ -2237,9 +2192,8 @@
 
     return `
       <section class="panel panel-pad" style="margin-bottom:14px">
-        <div class="kicker">${t("Dùng trực tiếp ngay trên lớp · 10 giây trước khi niêm phong phiếu", "Live In-Class Utility · 10-Second Bid Form Pre-Flight")}</div>
-        <h2 class="auc-h2">${t("Kiểm tra nhanh Phiếu đặt giá & Cảnh báo số tròn", "Instant Bid Validator & +1 Tick Anti-Tie Radar")}</h2>
-        <p class="small muted" style="margin-top:3px">${t("Nhập nhanh thông số thầy công bố và mức giá bạn định ghi lên phiếu giấy để kiểm tra 100% không dính lỗi bước giá/bội lô/vượt đăng ký.", "Enter the lecturer's live rules and your planned bid to verify 0% chance of invalidation & check round-number tie risk.")}</p>
+        <div class="kicker">${t("Kiểm tra phiếu đặt giá", "Live Bid Validator")}</div>
+        <h2 class="auc-h2">${t("Kiểm tra hợp lệ phiếu trước khi nộp", "Validate Your Bid Before Sealing")}</h2>
 
         <div class="auc-cfg-grid" style="margin-top:10px">
           <div class="auc-field">
@@ -2251,19 +2205,19 @@
             <input type="text" inputmode="numeric" id="pfTick" class="inp mono" value="${esc(pf.tick)}">
           </div>
           <div class="auc-field">
-            <label for="pfLot">${t("Bội số lô (CP)", "Lot Multiple")}</label>
+            <label for="pfLot">${t("Bội số lô (CP)", "Lot Step")}</label>
             <input type="text" inputmode="numeric" id="pfLot" class="inp mono" value="${esc(pf.lot)}">
           </div>
           <div class="auc-field">
-            <label for="pfReg">${t("KL đã đăng ký (CP)", "Registered Qty")}</label>
+            <label for="pfReg">${t("KL đăng ký (CP)", "Registered Qty")}</label>
             <input type="text" inputmode="numeric" id="pfReg" class="inp mono" value="${esc(pf.registered)}">
           </div>
           <div class="auc-field">
-            <label for="pfBidP">${t("Giá bạn định đặt (đ)", "Your Planned Price")}</label>
+            <label for="pfBidP">${t("Giá đặt (đ)", "Bid Price")}</label>
             <input type="text" inputmode="numeric" id="pfBidP" class="inp mono" value="${esc(pf.bidPrice)}">
           </div>
           <div class="auc-field">
-            <label for="pfBidQ">${t("KL bạn định đặt (CP)", "Your Planned Qty")}</label>
+            <label for="pfBidQ">${t("KL đặt (CP)", "Bid Qty")}</label>
             <input type="text" inputmode="numeric" id="pfBidQ" class="inp mono" value="${esc(pf.bidQty)}">
           </div>
         </div>
@@ -2271,100 +2225,100 @@
       </section>
 
       <section class="panel panel-pad">
-        <div class="kicker">${t("Tờ cứu hộ 60 giây trước giờ thực hành · Slide 38–57", "60-Second Pre-Class Cheat Sheet · Slides 38–57")}</div>
-        <h2 class="auc-h2">${t("Quy trình 5 bước & Toàn bộ Bẫy quy định Đấu giá", "5-Step Sequence & Complete Auction Regulation Traps")}</h2>
+        <div class="kicker">${t("Tóm tắt quy định · Slide 38–57", "Regulation Reference · Slides 38–57")}</div>
+        <h2 class="auc-h2">${t("Quy trình 5 bước & Quy chế đấu giá", "5-Step Procedure & Auction Rules")}</h2>
 
         <div class="auc-steps-grid" style="margin-top:12px">
           <div class="auc-step-card">
-            <div class="auc-step-num">1 · Screen (${t("Lọc phiếu", "Validate")})</div>
-            <div class="small">${t("Loại ngay phiếu < giá khởi điểm, sai bước giá, sai bội số lô, > KL đăng ký, > tổng chào bán hoặc để trống.", "Reject forms below reserve, off-tick, wrong lot multiple, > registered qty, > offered qty, or blank.")}</div>
+            <div class="auc-step-num">1 · ${t("Lọc phiếu", "Screen")}</div>
+            <div class="small">${t("Loại phiếu < giá khởi điểm, sai bước giá, sai bội lô, > KL đăng ký, > tổng chào bán hoặc bỏ trống.", "Reject bids below reserve, off-tick, wrong lot multiple, > registered, > offered, or blank.")}</div>
           </div>
           <div class="auc-step-card">
-            <div class="auc-step-num">2 · Rank (${t("Xếp giá", "Sort")})</div>
-            <div class="small">${t("Xếp toàn bộ phiếu hợp lệ theo GIÁ GIẢM DẦN. Không có giá trần (250.000đ vẫn hợp lệ!).", "Sort all valid bids DESCENDING by price. No price ceiling (extreme bids are valid!).")}</div>
+            <div class="auc-step-num">2 · ${t("Xếp giá giảm dần", "Rank")}</div>
+            <div class="small">${t("Xếp toàn bộ phiếu hợp lệ từ giá cao xuống thấp. Không có giá trần (250.000 đ vẫn hợp lệ).", "Sort all valid bids descending by price. No price ceiling exists.")}</div>
           </div>
           <div class="auc-step-card">
-            <div class="auc-step-num">3 · Fill (${t("Phân bổ dần", "Allocate")})</div>
-            <div class="small">${t("Phân bổ dần từ cao xuống thấp cho tới khi hết tổng KL chào bán. Trùng giá mà cung còn >= cầu thì KHÔNG chia tỷ lệ.", "Allocate from top down until offered shares run out. Upper-tier ties with sufficient supply do NOT pro-rate.")}</div>
+            <div class="auc-step-num">3 · ${t("Phân bổ dần", "Fill")}</div>
+            <div class="small">${t("Phân bổ từ trên xuống tới khi hết lượng chào bán. Trùng giá mà cung còn ≥ cầu thì không chia tỷ lệ.", "Fill top-down until supply runs out. Ties with sufficient remaining supply fill 100%.")}</div>
           </div>
           <div class="auc-step-card">
-            <div class="auc-step-num">4 · Pro-rate (${t("Chia tỷ lệ", "Pro-rate")})</div>
-            <div class="small">${t("Tại mức giá trúng thấp nhất có trùng giá vượt cung: Q_i = KL còn lại × (q_i / Tổng q trùng). Cổ phần lẻ giao cho NĐT đặt KL lớn nhất.", "At a binding marginal tie: Q_i = Remaining × (q_i / Sum tied). Odd-lot residual goes to the largest bidder at that price.")}</div>
+            <div class="auc-step-num">4 · ${t("Chia tỷ lệ trùng giá", "Pro-rate")}</div>
+            <div class="small">${t("Tại mức giá biên vượt cung: Q_i = KL còn lại × (q_i / Tổng q trùng). Cổ phần lẻ giao cho NĐT đặt lớn nhất.", "At a binding marginal tie: Q_i = Remaining × (q_i / Sum tied). Odd-lot residual goes to the largest tied bidder.")}</div>
           </div>
           <div class="auc-step-card">
-            <div class="auc-step-num">5 · Pay (${t("Thanh toán", "Settle")})</div>
-            <div class="small">${t("Trả theo giá đặt của chính mình (pay-as-bid). Cọc 10% = 10% × Giá khởi điểm × KL đăng ký. Nộp thêm = Tiền trúng − Cọc.", "Pay your own winning bid. 10% deposit = 10% × Reserve × Registered Qty. Net due = Gross − Deposit.")}</div>
+            <div class="auc-step-num">5 · ${t("Thanh toán & Cọc 10%", "Settle")}</div>
+            <div class="small">${t("Mỗi NĐT trả đúng giá mình đặt. Cọc = 10% × Giá khởi điểm × KL đăng ký. Nộp thêm = Tiền trúng − Cọc.", "Pay own winning bid. Deposit = 10% × Reserve × Registered Qty. Net due = Gross − Deposit.")}</div>
           </div>
         </div>
 
         <div class="resp-grid-2" style="margin-top:14px">
           <div class="auc-rule-box is-ok">
-            <div class="auc-rule-title">${ICO.check} ${t("6 Điều kiện Phiếu hợp lệ (Slide 46)", "6 Valid Bid Form Checks (Slide 46)")}</div>
+            <div class="auc-rule-title">${ICO.check} ${t("6 Điều kiện phiếu hợp lệ (Slide 46)", "6 Valid Form Checks (Slide 46)")}</div>
             <ul class="auc-rule-list small">
-              <li>${t("Phiếu do đại lý đấu giá phát hành, có dấu treo hợp lệ.", "Issued by the auction agent with official seal.")}</li>
-              <li>${t("Ghi đầy đủ, rõ ràng giá đặt & khối lượng (bằng số và chữ).", "Complete, legible bid price and quantity.")}</li>
+              <li>${t("Phiếu do đại lý đấu giá phát hành, có dấu treo.", "Issued by the auction agent with official seal.")}</li>
+              <li>${t("Ghi đầy đủ, rõ ràng giá đặt và khối lượng.", "Complete, legible bid price and quantity.")}</li>
               <li>${t("Không tẩy xoá, sửa chữa, rách nát.", "No erasures, alterations, or tears.")}</li>
-              <li>${t("Giá đặt >= Giá khởi điểm và chia hết cho Bước giá.", "Bid price >= Reserve price and exact tick multiple.")}</li>
-              <li>${t("Tổng khối lượng đặt <= Khối lượng đã đăng ký & đúng bội số lô.", "Total bid qty <= Registered qty and exact lot multiple.")}</li>
-              <li>${t("Bỏ phong bì dán kín, ký niêm phong đúng quy định trước giờ đóng hòm phiếu.", "Sealed envelope signed across seal before closing time.")}</li>
+              <li>${t("Giá đặt ≥ giá khởi điểm và đúng bước giá.", "Bid price ≥ reserve price and exact tick multiple.")}</li>
+              <li>${t("Tổng KL đặt ≤ KL đã đăng ký và đúng bội số lô.", "Total bid qty ≤ registered qty and exact lot multiple.")}</li>
+              <li>${t("Bỏ phong bì dán kín, ký niêm phong đúng hạn.", "Sealed envelope signed across seal before deadline.")}</li>
             </ul>
           </div>
 
           <div class="auc-rule-box is-err">
-            <div class="auc-rule-title">${ICO.alert} ${t("8 Lỗi bị loại phiếu & Mất cọc 10% (Slide 40, 47)", "8 Invalidation & Deposit Forfeit Grounds (Slides 40, 47)")}</div>
+            <div class="auc-rule-title">${ICO.alert} ${t("8 Lỗi bị loại & mất cọc 10% (Slide 40, 47)", "8 Invalidation & Forfeit Grounds (Slides 40, 47)")}</div>
             <ul class="auc-rule-list small">
-              <li>${t("Đã đăng ký nhưng không nộp phiếu, hoặc nộp phiếu trắng.", "Registered but failed to submit, or submitted a blank form.")}</li>
-              <li>${t("Phiếu không hợp lệ (rách, tẩy xoá, sai mẫu không dấu).", "Invalid, altered, torn, or unsealed form.")}</li>
+              <li>${t("Đã đăng ký nhưng không nộp phiếu hoặc nộp phiếu trắng.", "Failed to submit or submitted a blank form.")}</li>
+              <li>${t("Phiếu rách, tẩy xoá hoặc không đúng mẫu có dấu.", "Invalid, altered, torn, or unsealed form.")}</li>
               <li>${t("Đặt giá thấp hơn giá khởi điểm.", "Bid price below reserve price.")}</li>
-              <li>${t("Vi phạm bước giá (ví dụ 71.250đ khi bước giá 100đ).", "Breaching tick-size rule (e.g., 71,250 on 100 tick).")}</li>
-              <li>${t("Bỏ trống giá đặt hoặc bỏ trống khối lượng.", "Omitting bid price or share quantity.")}</li>
-              <li>${t("Đặt vượt khối lượng đã đăng ký hoặc vượt tổng CP chào bán.", "Bidding more than registered qty or total shares offered.")}</li>
-              <li>${t("Đăng ký nhưng không đặt mua một phần hoặc toàn bộ.", "Registering but failing to bid in whole or in part.")}</li>
-              <li>${t("Trúng đấu giá nhưng từ chối nộp tiền nhận cổ phần.", "Winning shares but refusing to take up & pay.")}</li>
+              <li>${t("Vi phạm bước giá (VD: 71.250 đ khi bước giá 100 đ).", "Off-tick bid price (e.g. 71,250 on 100 tick).")}</li>
+              <li>${t("Bỏ trống giá đặt hoặc khối lượng.", "Missing bid price or share quantity.")}</li>
+              <li>${t("Đặt vượt KL đã đăng ký hoặc vượt tổng CP chào bán.", "Bidding above registered qty or total shares offered.")}</li>
+              <li>${t("Đăng ký nhưng không đặt mua một phần hoặc toàn bộ.", "Registering without bidding in whole or part.")}</li>
+              <li>${t("Trúng đấu giá nhưng từ chối nộp tiền nhận cổ phần.", "Refusing to take up and pay for awarded shares.")}</li>
             </ul>
           </div>
         </div>
 
         <div class="auc-traps-grid" style="margin-top:14px">
           <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">TRAP 01</div>
-            <b>${t("C = 250.000đ vẫn hợp lệ!", "C = 250,000 is VALID!")}</b>
-            <p class="small muted">${t("Đấu giá không có giá trần. Không được tự ý loại phiếu giá cao bất thường.", "No price ceiling exists. Never reject extreme high bids.")}</p>
+            <div class="auc-trap-tag mono">${t("LƯU Ý 01", "KEY RULE 01")}</div>
+            <b>${t("Không có giá trần", "No price ceiling")}</b>
+            <p class="small muted">${t("Lệnh 250.000 đ (Slide 53) vẫn hợp lệ, khớp trước và trả đúng giá đặt.", "Extreme bids (250,000 on Slide 53) are valid, fill first, and pay own bid.")}</p>
           </div>
           <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">TRAP 02</div>
-            <b>${t("Trùng giá vùng trên KHÔNG chia tỷ lệ", "Upper-tier tie does NOT pro-rate")}</b>
-            <p class="small muted">${t("Slide 57: E & F cùng đặt 71.000đ (29,51tr) <= cung còn 34,15tr -> trúng 100%.", "Slide 57: E & F @ 71,000 (29.51M) <= 34.15M left -> 100% fill.")}</p>
+            <div class="auc-trap-tag mono">${t("LƯU Ý 02", "KEY RULE 02")}</div>
+            <b>${t("Trùng giá đủ cung không chia tỷ lệ", "Upper-tier tie fills 100%")}</b>
+            <p class="small muted">${t("Slide 57: E + F (29,51 triệu) ≤ 34,15 triệu còn lại → cả hai trúng trọn.", "Slide 57: E+F (29.51M) ≤ 34.15M left → no pro-rata.")}</p>
           </div>
           <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">TRAP 03</div>
-            <b>${t("Không trúng != Mất cọc", "Losing != Forfeiting deposit")}</b>
-            <p class="small muted">${t("Phiếu hợp lệ nhưng đặt thấp hơn giá cắt biên được hoàn cọc 100%.", "Valid bids below the clearing price receive a 100% deposit refund.")}</p>
+            <div class="auc-trap-tag mono">${t("LƯU Ý 03", "KEY RULE 03")}</div>
+            <b>${t("Không trúng ≠ Mất cọc", "Unfilled ≠ Deposit forfeit")}</b>
+            <p class="small muted">${t("Phiếu hợp lệ đặt thấp hơn giá cắt biên được hoàn cọc 100%.", "Valid bids below the cutoff receive a 100% deposit refund.")}</p>
           </div>
           <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">TRAP 04</div>
-            <b>${t("Cọc tính theo Giá khởi điểm", "Deposit uses Reserve Price")}</b>
-            <p class="small muted">${t("Luôn lấy 10% × Giá khởi điểm × KL đăng ký — KHÔNG lấy giá đặt hay KL trúng.", "Always 10% × Reserve × Registered Qty — never bid price or filled qty.")}</p>
+            <div class="auc-trap-tag mono">${t("LƯU Ý 04", "KEY RULE 04")}</div>
+            <b>${t("Cọc 10% tính theo giá khởi điểm", "Deposit uses Reserve Price")}</b>
+            <p class="small muted">${t("Luôn tính theo Giá khởi điểm × KL đăng ký, không tính theo giá đặt.", "Always 10% × Reserve × Registered Qty, never bid price.")}</p>
           </div>
           <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">TRAP 05</div>
-            <b>${t("Cổ phần lẻ -> NĐT lớn nhất", "Odd-lot -> Largest tied bidder")}</b>
-            <p class="small muted">${t("Slide 50: Phần dư khi chia tỷ lệ cộng cho NĐT đặt KL lớn nhất tại mức giá đó.", "Slide 50: Residual odd shares go to the largest bidder at the tied price.")}</p>
+            <div class="auc-trap-tag mono">${t("LƯU Ý 05", "KEY RULE 05")}</div>
+            <b>${t("Cổ phần lẻ → NĐT đặt lớn nhất", "Odd-lot → Largest tied bidder")}</b>
+            <p class="small muted">${t("Slide 50: Phần dư khi chia tỷ lệ cộng cho NĐT đặt KL lớn nhất mức đó.", "Slide 50: Odd residual shares go to the largest bidder at that price.")}</p>
           </div>
           <div class="auc-trap-card">
-            <div class="auc-trap-tag mono">TRAP 06</div>
-            <b>${t("Auction != Book-building", "Pay-as-bid != Uniform price")}</b>
-            <p class="small muted">${t("Đấu giá trả giá của mình; Dựng sổ trả 1 giá chung duy nhất (Slide 37).", "Auction winners pay own bid; Book-building uses one clearing price.")}</p>
+            <div class="auc-trap-tag mono">${t("LƯU Ý 06", "KEY RULE 06")}</div>
+            <b>${t("Đấu giá ≠ Dựng sổ", "Auction ≠ Book-building")}</b>
+            <p class="small muted">${t("Đấu giá trả giá mình đặt; Dựng sổ trả một mức giá chung (Slide 37).", "Auction is pay-as-bid; Book-building uses one clearing price.")}</p>
           </div>
         </div>
 
         <div class="auc-callout auc-callout-warn" style="margin-top:14px">
-          <div class="auc-callout-title">${ICO.help} ${t("4 câu nên hỏi xác nhận TS. Ngô Sỹ Nam ngay đầu buổi thực hành", "4 Quick Clarifications to Confirm with the Lecturer at Class Start")}</div>
+          <div class="auc-callout-title">${ICO.help} ${t("4 điểm cần xác nhận đầu giờ thực hành", "4 Rules to Confirm Before Class Starts")}</div>
           <ol class="auc-ask-list small">
-            <li>${t("<b>Mốc 1+</b> là thấp hơn <i>giá thành công bình quân</i> đúng không thầy, và có tính cả trường hợp trúng một phần (chia tỷ lệ) không?", "Is <b>1+</b> defined strictly below the <i>weighted average successful price</i>, and do partial/pro-rata fills qualify?")}</li>
-            <li>${t("<b>Mốc 2+</b> nếu có nhiều bạn cùng trúng ở mức giá mua thấp nhất thì cả nhóm cùng được 2+ hay xét thêm khối lượng?", "If multiple students tie at the lowest winning price, do all tied winners receive <b>2+</b>?")}</li>
-            <li>${t("Trong lượt thực hành trên lớp, mỗi phiếu được ghi <b>1 mức giá hay tối đa 2 mức giá</b> như thể lệ Slide 52?", "Does the in-class round allow <b>1 price level or up to 2 price levels</b> per bid form (as on Slide 52)?")}</li>
-            <li>${t("Lớp mình đấu giá <b>1 vòng hay nhiều vòng</b>, và có giới hạn ngân sách/khối lượng đăng ký tối đa cho mỗi sinh viên không?", "Will we run <b>1 round or multiple rounds</b>, and is there a per-student budget or share cap?")}</li>
+            <li>${t("Mốc <b>1+</b> tính thấp hơn <i>giá bình quân</i> và có áp dụng khi trúng một phần không?", "Does <b>1+</b> use <i>weighted average</i> and include partial fills?")}</li>
+            <li>${t("Nếu nhiều người cùng trúng ở mức giá thấp nhất thì đều được <b>2+</b> không?", "Do all tied winners at the lowest winning price receive <b>2+</b>?")}</li>
+            <li>${t("Mỗi phiếu trên lớp được ghi <b>1 mức giá hay tối đa 2 mức giá</b>?", "Are <b>1 or up to 2 price levels</b> permitted per bid form?")}</li>
+            <li>${t("Đấu giá <b>1 vòng hay nhiều vòng</b>, và giới hạn KL đăng ký mỗi người là bao nhiêu?", "<b>Single or multiple rounds</b>, and what is the per-student share cap?")}</li>
           </ol>
         </div>
       </section>
@@ -2372,12 +2326,12 @@
       <section class="panel panel-pad" style="margin-top:14px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
           <div>
-            <div class="kicker">${t("Kiểm tra tốc chiến · Bám sát Slide 38–57 & tr. 174–176", "Speed Drill · Slides 38–57 & pp. 174–176")}</div>
-            <h3 class="auc-h3">${t("10 Câu Bẫy Quy Định & Phân Bổ Đấu Giá", "10 Auction Regulation & Allocation Trap Questions")}</h3>
+            <div class="kicker">${t("Slide 38–57 & tr. 174–176", "Slides 38–57 & pp. 174–176")}</div>
+            <h3 class="auc-h3">${t("10 Câu trắc nghiệm bẫy quy định", "10 Regulation Trap Questions")}</h3>
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span class="tag ${allDone && correctCount >= 8 ? "tag-ok" : "tag-brand"} mono">${t("Đúng", "Score")}: ${correctCount}/${TRAP_QUESTIONS.length} (${answeredCount}/${TRAP_QUESTIONS.length})</span>
-            <button type="button" class="btn btn-sm" id="aucDrillResetBtn">${ICO.rotate} ${t("Làm lại 10 câu", "Reset Drill")}</button>
+            <span class="tag ${allDone && correctCount >= 8 ? "tag-ok" : "tag-brand"} mono">${correctCount}/${TRAP_QUESTIONS.length}</span>
+            <button type="button" class="btn btn-sm" id="aucDrillResetBtn">${ICO.rotate} ${t("Làm lại", "Reset")}</button>
           </div>
         </div>
 
@@ -2404,7 +2358,7 @@
                     return `<button type="button" class="${cls}" data-drill-q="${q.id}" data-drill-o="${oi}" ${rev ? "disabled" : ""}>${esc(opt)}</button>`;
                   }).join("")}
                 </div>
-                ${rev ? `<div class="auc-q-expl small"><b>${picked === q.ans ? t("Chính xác!", "Correct!") : t("Chú ý bẫy!", "Watch the trap!")}</b> ${esc(isEn() ? q.explEn : q.explVi)}</div>` : ""}
+                ${rev ? `<div class="auc-q-expl small"><b>${picked === q.ans ? t("Chính xác.", "Correct.") : t("Chưa đúng.", "Incorrect.")}</b> ${esc(isEn() ? q.explEn : q.explVi)}</div>` : ""}
               </div>`;
           }).join("")}
         </div>
@@ -2432,11 +2386,11 @@
       container.innerHTML = `
         <div class="page-header stagger" style="--i:0">
           <div style="flex:1;min-width:0">
-            <div class="kicker">${t("CHƯƠNG 02 · SLIDE 38–57 · THỰC HÀNH ĐẤU GIÁ CỔ PHẦN", "CHAPTER 02 · SLIDES 38–57 · SHARE ISSUANCE AUCTION")}</div>
+            <div class="kicker">${t("CHƯƠNG 02 · SLIDE 38–57", "CHAPTER 02 · SLIDES 38–57")}</div>
             <h1 class="h1">${t("Phòng Thực hành Đấu giá Cổ phiếu", "Share Issuance Auction Studio")}</h1>
             <p class="lead">${t(
-              "Tự luyện sổ lệnh chuẩn Slide 52–57, kiểm tra chéo bài tập tức thì, thực chiến đấu trường 4 vòng săn 2+/1+ và kiểm tra phiếu 10 giây trước khi nộp.",
-              "Practice Slide 52–57 order books step-by-step, cross-check allocations live, train 2+/1+ bidding tactics across 4 rounds, and pre-check bids in 10 seconds."
+              "Luyện giải sổ lệnh phân bổ, mô phỏng đặt giá và rà soát quy định đấu giá cổ phần.",
+              "Practice order-book allocation, simulate sealed bidding, and review auction regulations."
             )}</p>
           </div>
           <div class="auc-header-stats">
@@ -2445,11 +2399,11 @@
               <b class="mono">${wsDoneCount}/${PRESETS.length}+</b>
             </div>
             <div class="auc-hstat">
-              <span class="auc-hstat-lbl">${t("Vòng thắng 1+/2+", "Arena 1+/2+")}</span>
+              <span class="auc-hstat-lbl">${t("Vòng 1+/2+", "Arena 1+/2+")}</span>
               <b class="mono">${arenaWonCount}/4</b>
             </div>
             <div class="auc-hstat">
-              <span class="auc-hstat-lbl">${t("Bẫy quy định", "Rule Drill")}</span>
+              <span class="auc-hstat-lbl">${t("Câu bẫy", "Rule Drill")}</span>
               <b class="mono">${stats.drillBest || 0}/10</b>
             </div>
           </div>
@@ -2458,7 +2412,7 @@
         <div class="uline-tabs auc-main-tabs" id="aucMainTabs" role="tablist">
           <button type="button" class="uline-tab ${localState.tab === "workbench" ? "active" : ""}" data-auctab="workbench">${ICO.calc} <span>${t("Xưởng Sổ lệnh", "Order-Book Lab")}</span></button>
           <button type="button" class="uline-tab ${localState.tab === "arena" ? "active" : ""}" data-auctab="arena">${ICO.trophy} <span>${t("Đấu trường 2+/1+", "2+/1+ Arena")}</span></button>
-          <button type="button" class="uline-tab ${localState.tab === "radar" ? "active" : ""}" data-auctab="radar">${ICO.shield} <span>${t("Cứu hộ & 10 Bẫy", "60s Radar & Drill")}</span></button>
+          <button type="button" class="uline-tab ${localState.tab === "radar" ? "active" : ""}" data-auctab="radar">${ICO.shield} <span>${t("Quy định & 10 Bẫy", "Rules & Drill")}</span></button>
         </div>
 
         <div class="auc-body" id="aucTabBody">
@@ -2481,6 +2435,7 @@
           sfx.tap();
           localState.tab = btn.dataset.auctab;
           repaint();
+          if (window.scrollY > 120) window.scrollTo({ top: 0, behavior: "instant" });
         };
       });
 
@@ -2509,7 +2464,7 @@
           sfx.flip();
           resetWorksheetForProblem(generateRandomProblem());
           repaint();
-          toast(t("Đã sinh đề bẫy ngẫu nhiên mới!", "Generated a fresh random trap drill!"));
+          toast(t("Đã tạo đề ngẫu nhiên mới.", "Generated a new random drill."));
         };
       }
 
@@ -2520,7 +2475,6 @@
           loadPresetIntoSolver(localState.activeProblem);
           localState.wbMode = "solver";
           repaint();
-          toast(t("Đã chuyển sổ lệnh sang Solver để chỉnh sửa tự do.", "Loaded into Live Solver for custom editing."));
         };
       }
 
@@ -2552,7 +2506,7 @@
             }
           });
           repaint();
-          toast(filled ? t(`Đã điền 0 cho ${filled} ô còn trống.`, `Filled ${filled} empty cells with 0.`) : t("Không còn ô nào trống.", "No empty cells left."));
+          toast(filled ? t(`Đã điền 0 cho ${filled} ô trống.`, `Filled ${filled} empty cells with 0.`) : t("Không còn ô trống.", "No empty cells left."));
         };
       }
 
@@ -2568,7 +2522,7 @@
           if (qtyEl) {
             qtyEl.disabled = chk.checked;
             qtyEl.value = chk.checked ? "0" : localState.wsInputs[id].qty;
-            qtyEl.placeholder = chk.checked ? t("Phiếu bị loại", "Rejected") : t("Nhập KL (hoặc 0)...", "Shares (or 0)...");
+            qtyEl.placeholder = chk.checked ? t("Đã loại phiếu", "Rejected") : t("Nhập KL trúng (hoặc 0)", "Allocated qty (or 0)");
           }
           refreshWsTally();
         };
@@ -2596,10 +2550,10 @@
           if (report.passed) {
             sfx.complete();
             burst(gradeBtn, "var(--ok)");
-            toast(t("Xuất sắc! Bạn giải đúng 100% sổ lệnh đấu giá.", "Perfect! 100% accurate auction allocation."));
+            toast(t("Chính xác 100%.", "100% accurate."));
           } else {
             sfx.wrong();
-            toast(t(`Đúng ${report.correctChecks}/${report.totalChecks} mục — xem chi tiết từng bước bên dưới.`, `Scored ${report.correctChecks}/${report.totalChecks} — check step breakdown below.`));
+            toast(t(`Đúng ${report.correctChecks}/${report.totalChecks} mục.`, `Scored ${report.correctChecks}/${report.totalChecks}.`));
           }
           repaint();
         };
@@ -2632,7 +2586,7 @@
         };
       }
 
-      // Live Solver bindings
+      // Live Calculator bindings
       const refreshSolverOut = () => {
         const outEl = container.querySelector("#aucSolverOut");
         if (!outEl) return;
@@ -2717,7 +2671,6 @@
           const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
           const parsed = [];
           lines.forEach((line, idx) => {
-            // Strip standalone trailing units like "CP" or "VND"
             const cleanLine = line.replace(/\b(vnđ|vnd|cp|shares)\b/gi, " ").trim();
             const cols = cleanLine.split(/[\t;|]+|\s{2,}|\s+/).filter(Boolean);
             if (cols.length >= 3) {
@@ -2745,7 +2698,7 @@
           });
           if (!parsed.length) {
             sfx.wrong();
-            toast(t("Không đọc được dòng lệnh hợp lệ. Định dạng mỗi dòng: Tên  Giá  KL", "Could not parse rows. Format each line as: Name Price Qty"));
+            toast(t("Nhập mỗi dòng theo mẫu: Tên  Giá  KL", "Format each line as: Name  Price  Qty"));
             return;
           }
           sfx.correct(1);
@@ -2753,7 +2706,7 @@
           localState.solverExtra = null;
           localState.solverPasteOpen = false;
           repaint();
-          toast(t(`Đã nạp ${parsed.length} lệnh vào Solver!`, `Imported ${parsed.length} bids into Solver!`));
+          toast(t(`Đã nạp ${parsed.length} lệnh.`, `Imported ${parsed.length} bids.`));
         };
       }
 
@@ -2809,23 +2762,7 @@
           sfx.flip();
           loadArenaRound(localState.arenaRoundId, false);
           repaint();
-          toast(t("Đã mở phòng đấu giá mới với tâm lý cầu & đối thủ mới!", "Opened a fresh auction room with new demand mood & peers!"));
-        };
-      }
-
-      const arFillNeutral = container.querySelector("#aucArenaFillNeutral");
-      if (arFillNeutral) {
-        arFillNeutral.onclick = () => {
-          const round = ARENA_ROUNDS.find((r) => r.id === localState.arenaRoundId) || ARENA_ROUNDS[0];
-          sfx.tap();
-          localState.arenaP1 = String(round.neutralHint.p1);
-          localState.arenaQ1 = String(round.neutralHint.q1);
-          if (round.allowSplit && localState.arenaUseSplit) {
-            localState.arenaP2 = String(round.neutralHint.p2 || "");
-            localState.arenaQ2 = String(round.neutralHint.q2 || "");
-          }
-          localState.arenaPrecheck = null;
-          repaint();
+          toast(t("Đã tạo phiên đấu giá mới.", "Started a new auction session."));
         };
       }
 
@@ -2859,14 +2796,14 @@
             sfx.correct(1);
             localState.arenaPrecheck = {
               ok: true,
-              title: t("Phiếu đấu giá HỢP LỆ 100% — An toàn tiền cọc!", "Bid form is 100% VALID — Deposit safe!"),
-              detail: t("Đạt đủ chuẩn: >= Giá khởi điểm, đúng bước giá, đúng bội số lô và tổng KL <= KL đã đăng ký.", "Passes all checks: >= Reserve, exact tick, exact lot multiple, and within registered qty.")
+              title: t("Phiếu hợp lệ", "Valid bid form"),
+              detail: t("Đạt đủ quy định về giá khởi điểm, bước giá, bội lô và hạn mức đăng ký.", "Meets reserve, tick, lot multiple, and registered cap rules.")
             };
           } else {
             sfx.wrong();
             localState.arenaPrecheck = {
               ok: false,
-              title: t("CẢNH BÁO: Phiếu sẽ BỊ LOẠI & MẤT CỌC 10% nếu nộp ngay!", "WARNING: Form will be REJECTED & FORFEIT 10% deposit if submitted!"),
+              title: t("Phiếu không hợp lệ — Sẽ mất cọc 10%", "Invalid bid — Will forfeit 10% deposit"),
               detail: bad.map((b) => (isEn() ? b.reasonsEn : b.reasonsVi).join("; ")).join(" | ")
             };
           }
@@ -2878,7 +2815,7 @@
       if (arSubmit) {
         arSubmit.onclick = () => {
           const round = ARENA_ROUNDS.find((r) => r.id === localState.arenaRoundId) || ARENA_ROUNDS[0];
-          const resObj = evaluateArenaSubmission(round, localState.arenaIsWhatIf);
+          const resObj = evaluateArenaSubmission(round, localState.arenaIsReplay);
           localState.arenaResult = resObj;
           localState.arenaPrecheck = null;
           if (resObj.tier === "2plus" || resObj.tier === "1plus") {
@@ -2897,12 +2834,11 @@
       if (arWhatIf) {
         arWhatIf.onclick = () => {
           sfx.tap();
-          localState.arenaIsWhatIf = true;
+          localState.arenaIsReplay = true;
           localState.arenaPrecheck = null;
           repaint();
           const p1El = container.querySelector("#aucArenaP1");
           if (p1El) { p1El.focus(); p1El.select(); }
-          toast(t("Chế độ What-If: giữ nguyên sổ lệnh đối thủ — hãy sửa giá để thử kịch bản khác!", "What-If mode: peers locked — adjust your bid to test another price!"));
         };
       }
 
@@ -2924,7 +2860,7 @@
         };
       }
 
-      // Tab 3: 10s Pre-Flight live updater (no repaint, keeps focus!)
+      // Tab 3: Live Bid Validator
       const bindPf = (id, key) => {
         const el = container.querySelector(id);
         if (!el) return;
@@ -2941,7 +2877,7 @@
       bindPf("#pfBidP", "bidPrice");
       bindPf("#pfBidQ", "bidQty");
 
-      // Tab 3: Rule Radar 10-question drill
+      // Tab 3: 10-question drill
       container.querySelectorAll("[data-drill-q]").forEach((btn) => {
         btn.onclick = () => {
           const qid = btn.dataset.drillQ;

@@ -4793,6 +4793,14 @@ mark.search-hl {
   .sel-act { padding: 0 7px; font-size: 0.72rem; }
 }
 
+@media (max-width: 520px) {
+  .auc-home-spot-actions,
+  .auc-home-spot-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 440px) {
   #labSubSeg { grid-template-columns: 1fr !important; }
   #labSubSeg button { text-align: left; justify-content: flex-start; padding: 0 11px; }
@@ -5063,6 +5071,25 @@ mark.search-hl {
   background: var(--err-soft);
 }
 
+.auc-mob-meta {
+  display: none;
+}
+.auc-goal-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  border-radius: var(--r-md);
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--ink);
+  line-height: 1.45;
+}
+.auc-goal-strip b {
+  color: var(--brand-ink);
+}
 .auc-chk-wrap {
   display: inline-flex;
   align-items: center;
@@ -5070,27 +5097,30 @@ mark.search-hl {
   cursor: pointer;
   user-select: none;
   color: var(--ink-2);
+  font-size: 0.84rem;
 }
 .auc-chk-wrap input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   accent-color: var(--brand);
   cursor: pointer;
 }
 .auc-ws-inp {
   width: 100%;
-  min-width: 118px;
-  max-width: 180px;
-  height: 33px;
-  padding: 0 9px;
-  font-size: 0.84rem;
+  min-width: 130px;
+  max-width: 190px;
+  height: 36px;
+  padding: 0 10px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 .auc-cell-inp {
   width: 100%;
-  min-width: 88px;
-  height: 32px;
-  padding: 0 8px;
-  font-size: 0.83rem;
+  min-width: 92px;
+  height: 35px;
+  padding: 0 9px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .auc-ws-summary-grid {
@@ -5112,14 +5142,19 @@ mark.search-hl {
   min-width: 0;
 }
 .auc-field label {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   color: var(--ink-2);
 }
 .auc-field .inp {
   width: 100%;
-  height: 36px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 11px;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.auc-ws-chk-cell {
+  text-align: center;
 }
 
 .auc-action-row {
@@ -5570,8 +5605,8 @@ mark.search-hl {
   #aucMainTabs .uline-tab {
     justify-content: center;
     text-align: center;
-    padding: 9px 4px;
-    font-size: 0.77rem;
+    padding: 10px 4px;
+    font-size: 0.82rem;
     gap: 4px;
     white-space: normal;
     line-height: 1.25;
@@ -5585,27 +5620,203 @@ mark.search-hl {
     justify-content: center;
     text-align: center;
     padding: 0 8px;
+    font-size: 0.85rem;
+    min-height: 38px;
+  }
+
+  /* iOS/Android Mobile Typography & 16px Anti-Auto-Zoom Inputs */
+  .auc-body input.inp,
+  .auc-body textarea.inp,
+  .auc-field .inp,
+  .auc-ws-inp,
+  .auc-cell-inp,
+  .auc-paste-box textarea.inp {
+    font-size: 16px !important;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: var(--r-sm);
+  }
+  .auc-paste-box textarea.inp {
+    height: auto;
+    min-height: 112px;
+    padding: 10px 12px;
+  }
+  .auc-hstat-lbl,
+  .auc-param-pill span,
+  .auc-kpi-lbl,
+  .auc-kpi-sub {
     font-size: 0.8rem;
   }
+  .auc-param-pill b {
+    font-size: 0.94rem;
+  }
+  .auc-field label {
+    font-size: 0.86rem;
+  }
+  .auc-round-num {
+    font-size: 0.84rem;
+  }
+  .auc-round-sub {
+    font-size: 0.82rem;
+  }
+  .auc-q-stem {
+    font-size: 0.96rem;
+  }
+  .auc-q-opt {
+    font-size: 0.92rem;
+    padding: 11px 13px;
+    min-height: 44px;
+  }
+  .auc-chk-wrap {
+    font-size: 0.88rem;
+    min-height: 36px;
+    padding: 4px 2px;
+  }
+  .auc-chk-wrap input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+  }
+  .auc-tbl,
+  .auc-tbl-compact {
+    font-size: 0.85rem;
+  }
+  .auc-tally-left {
+    font-size: 0.86rem;
+  }
 }
+
+/* Zero-Horizontal-Scroll Mobile Card Rows for Worksheet & Calculator Inputs */
+@media (max-width: 680px) {
+  .auc-ws-wrap,
+  .auc-solver-wrap {
+    overflow-x: visible;
+    border: 0;
+    background: transparent;
+  }
+  .auc-ws-table,
+  .auc-ws-table tbody,
+  .auc-solver-table,
+  .auc-solver-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .auc-ws-table thead,
+  .auc-ws-table .auc-desk-col,
+  .auc-solver-table thead {
+    display: none;
+  }
+  .auc-ws-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 10px;
+    padding: 11px 12px;
+    margin-bottom: 9px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+  .auc-ws-table tbody tr.auc-row-ok {
+    background: var(--ok-soft);
+    border-color: var(--ok-border);
+  }
+  .auc-ws-table tbody tr.auc-row-err {
+    background: var(--err-soft);
+    border-color: var(--err-border);
+  }
+  .auc-ws-table tbody tr td {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+  }
+  .auc-ws-inv-cell {
+    display: flex !important;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.96rem;
+  }
+  .auc-mob-meta {
+    display: inline;
+    font-size: 0.86rem;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+  .auc-ws-chk-cell {
+    text-align: right;
+  }
+  .auc-ws-qty-cell,
+  .auc-ws-res-cell {
+    grid-column: 1 / -1;
+  }
+  .auc-ws-inp {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .auc-solver-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 10px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    position: relative;
+  }
+  .auc-solver-table tbody tr td {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .auc-solver-table tbody tr td[data-lbl]::before {
+    content: attr(data-lbl);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .auc-solver-table .auc-srow-del-cell {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: flex-end;
+    padding-top: 2px;
+  }
+  .auc-cell-inp {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 520px) {
+  .auc-home-spot-actions,
+  .auc-home-spot-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 440px) {
   #aucMainTabs .uline-tab .ico {
     display: none;
   }
   #aucMainTabs .uline-tab {
-    font-size: 0.74rem;
-    padding: 8px 3px;
+    font-size: 0.79rem;
+    padding: 9px 3px;
   }
   .auc-leg-inputs {
     grid-template-columns: 1fr;
   }
   .auc-home-spotlight {
-    padding: 13px 14px;
+    padding: 14px;
   }
   .auc-hstat {
     flex: 1 1 82px;
     min-width: 0;
-    padding: 7px 9px;
+    padding: 8px 9px;
   }
   .auc-param-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));

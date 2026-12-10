@@ -2655,14 +2655,13 @@
       <section class="auc-home-spotlight spot-surface stagger" style="--i:2" id="homeAuctionSpotlight">
         <div class="auc-home-spot-main">
           <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
-            <span class="tag tag-brand">${I.gavel} ${ui("Thực hành Chương 02 · Slide 38–57", "Ch.02 Practice · Slides 38–57")}</span>
-            <span class="tag tag-ok">${ui("Săn điểm cộng 2+ / 1+", "2+ / 1+ Bonus Prep")}</span>
+            <span class="tag tag-brand">${I.gavel} ${ui("Chương 02 · Slide 38–57", "Chapter 02 · Slides 38–57")}</span>
           </div>
-          <div class="auc-home-spot-title">${ui("Phòng Thực hành Đấu giá Cổ phiếu (Sổ lệnh · Đấu trường 4 vòng · 10 Bẫy quy định)", "Share Issuance Auction Studio (Workbench · 4-Round Arena · 10 Trap Drills)")}</div>
-          <p class="small muted">${ui("Tự giải & kiểm tra chéo bài Slide 52–57, BlueStar (32.475đ), đấu thử 4 vòng ăn 2+/1+ và tờ cứu hộ 60 giây trước giờ học.", "Solve Slide 52–57 & BlueStar order books, play 4 strategy rounds, and review the 60-second rule cheat sheet.")}</p>
+          <div class="auc-home-spot-title">${ui("Thực hành Đấu giá Cổ phiếu", "Share Issuance Auction Studio")}</div>
+          <p class="small muted">${ui("Luyện giải sổ lệnh phân bổ, mô phỏng đặt giá 4 vòng và kiểm tra nhanh phiếu đặt giá.", "Practice order-book allocation, 4-round sealed bidding, and live bid validation.")}</p>
         </div>
         <div class="auc-home-spot-actions">
-          <button type="button" class="btn btn-primary" id="btnHomeAuction">${ui("Vào Phòng Đấu giá", "Open Auction Studio")} ${I.arrowR}</button>
+          <button type="button" class="btn btn-primary" id="btnHomeAuction">${ui("Mở phòng đấu giá", "Open Auction Studio")} ${I.arrowR}</button>
         </div>
       </section>
 
