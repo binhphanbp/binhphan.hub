@@ -1421,6 +1421,7 @@
     }
 
     const sum = computeSummary();
+    const isLiveMock = ui.mode === "mock" && ui.mockSession && !ui.mockSession.done;
     let bodyHtml = "";
     if (ui.mode === "drill") bodyHtml = renderDrillView(sum);
     else if (ui.mode === "sheet") bodyHtml = renderSheetView(sum);
@@ -1429,7 +1430,7 @@
 
     rootEl.innerHTML = `
       <div class="f240-shell">
-        ${renderHeader(sum)}
+        ${isLiveMock ? "" : renderHeader(sum)}
         ${renderModeTabs(sum)}
         <div class="f240-stage">
           ${bodyHtml}

@@ -8077,6 +8077,9 @@ body.auc-modal-lock {
     flex: 1 1 140px;
     justify-content: center;
   }
+  .f240-kbd-bar {
+    display: none;
+  }
 }
 
 @media (max-width: 440px) {
@@ -33853,6 +33856,7 @@ window.FINAL_240 = [{"num":1,"id":"F-001","ch":1,"q":"Which of the following act
     }
 
     const sum = computeSummary();
+    const isLiveMock = ui.mode === "mock" && ui.mockSession && !ui.mockSession.done;
     let bodyHtml = "";
     if (ui.mode === "drill") bodyHtml = renderDrillView(sum);
     else if (ui.mode === "sheet") bodyHtml = renderSheetView(sum);
@@ -33861,7 +33865,7 @@ window.FINAL_240 = [{"num":1,"id":"F-001","ch":1,"q":"Which of the following act
 
     rootEl.innerHTML = `
       <div class="f240-shell">
-        ${renderHeader(sum)}
+        ${isLiveMock ? "" : renderHeader(sum)}
         ${renderModeTabs(sum)}
         <div class="f240-stage">
           ${bodyHtml}

@@ -8063,6 +8063,9 @@ body.auc-modal-lock {
     flex: 1 1 140px;
     justify-content: center;
   }
+  .f240-kbd-bar {
+    display: none;
+  }
 }
 
 @media (max-width: 440px) {
