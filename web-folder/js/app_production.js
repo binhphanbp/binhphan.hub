@@ -71,7 +71,8 @@
     toc: svgWrap(`<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>`, "ico-sm"),
     checkXs: svgWrap(`<polyline points="20 6 9 17 4 12"/>`, "ico-xs"),
     xXs: svgWrap(`<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>`, "ico-xs"),
-    gavel: svgWrap(`<path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>`)
+    gavel: svgWrap(`<path d="m14.5 12.5-8 8a2.119 2.119 0 1 1-3-3l8-8"/><path d="m16 16 6-6"/><path d="m8 8 6-6"/><path d="m9 7 8 8"/><path d="m21 11-8-8"/>`),
+    award: svgWrap(`<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>`)
   };
 
   function miniRingSVG(done, total) {
@@ -848,12 +849,16 @@
       "ibc_recent_searches",
       "ibc_highlights",
       "ibc_auction_stats",
-      "ibc_auction_tour_seen"
+      "ibc_auction_tour_seen",
+      "ibc_final240_state"
     ];
     STUDY_KEYS.forEach((k) => safeLSRemove(k));
     safeSSRemove("ibc_autoscroll_off");
     if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.resetMemoryState === "function") {
       window.IB_AUCTION_STUDIO.resetMemoryState();
+    }
+    if (window.IB_FINAL240_STUDIO && typeof window.IB_FINAL240_STUDIO.resetMemoryState === "function") {
+      window.IB_FINAL240_STUDIO.resetMemoryState();
     }
 
     unlockedCases.clear();
@@ -1766,7 +1771,7 @@
     // Pause cleanly if a modal/drawer is open, text is selected, or during active timed exam (unless pinned manually)
     const sel = window.getSelection && window.getSelection();
     const hasTextSel = !!(($("#selPopover") && $("#selPopover").classList.contains("show")) || (sel && !sel.isCollapsed && String(sel).trim().length > 1));
-    const blocked = !!activeVt || hasOpenOverlay() || hasTextSel || ((state.view === "examRun" || state.view === "auction") && !autoScrollPinned);
+    const blocked = !!activeVt || hasOpenOverlay() || hasTextSel || ((state.view === "examRun" || state.view === "auction" || state.view === "final240") && !autoScrollPinned);
     if (hasOpenOverlay() || activeVt) autoScrollVel = 0;
     const targetSpeed = (blocked || autoScrollSoftHold) ? 0 : (AUTO_SPEEDS[autoScrollSpeedIdx] || AUTO_SPEEDS[1]).px;
     // Smooth viscous velocity ramp (accelerates & decelerates like silk, zero sudden jerk!)
@@ -1994,6 +1999,8 @@
     sec: 0,
     expandedCh: 1,
     chTab: "all",
+    final240Q: 0,
+    final240Mode: "",
 
     bankCh: 0,
     bankLv: 0,
@@ -2194,7 +2201,9 @@
       caseId: state.caseId,
       labGroup: state.labGroup,
       labKey: state.labKey,
-      revTab: state.revTab
+      revTab: state.revTab,
+      final240Q: state.final240Q,
+      final240Mode: state.final240Mode
     };
   }
 
@@ -2209,6 +2218,9 @@
       if (state.sec) p.set("sec", String(state.sec));
     } else if (state.view === "caseRead" && state.caseId) {
       p.set("case", String(state.caseId));
+    } else if (state.view === "final240") {
+      if (state.final240Mode) p.set("mode", String(state.final240Mode));
+      if (state.final240Q) p.set("q", String(state.final240Q));
     }
     return base + "?" + p.toString();
   }
@@ -2237,6 +2249,9 @@
     if ($("#confirmOverlay")) $("#confirmOverlay").classList.add("hidden");
     if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.cleanup === "function") {
       window.IB_AUCTION_STUDIO.cleanup();
+    }
+    if (window.IB_FINAL240_STUDIO && typeof window.IB_FINAL240_STUDIO.cleanup === "function") {
+      window.IB_FINAL240_STUDIO.cleanup();
     }
     if (hadModal) releaseModalFocusTrap();
   }
@@ -2285,9 +2300,16 @@
     if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.cleanup === "function") {
       window.IB_AUCTION_STUDIO.cleanup();
     }
+    if (window.IB_FINAL240_STUDIO && typeof window.IB_FINAL240_STUDIO.cleanup === "function") {
+      window.IB_FINAL240_STUDIO.cleanup();
+    }
     const popup = $("#selPopover");
     if (popup) popup.classList.remove("show");
     const prevSnap = snapshotNavState();
+    if (view === "final240" && !(extra && ("final240Q" in extra || "final240Mode" in extra))) {
+      state.final240Q = 0;
+      state.final240Mode = "";
+    }
     Object.assign(state, { view }, extra || {});
     if (view === "chapter") state.expandedCh = state.ch;
     document.body.classList.remove("mob-rail-open", "mob-exam-sheet-open");
@@ -2302,7 +2324,9 @@
       prevSnap.caseId === nextSnap.caseId &&
       prevSnap.labGroup === nextSnap.labGroup &&
       prevSnap.labKey === nextSnap.labKey &&
-      prevSnap.revTab === nextSnap.revTab;
+      prevSnap.revTab === nextSnap.revTab &&
+      prevSnap.final240Q === nextSnap.final240Q &&
+      prevSnap.final240Mode === nextSnap.final240Mode;
 
     if (!(navOpts && navOpts.fromPop)) {
       syncHistoryState(sameRoute || !!(navOpts && navOpts.replace));
@@ -2315,7 +2339,7 @@
     if (autoScrollActive || autoScrollBootTimer) {
       autoScrollPos = 0;
       autoScrollVel = 0;
-      if ((view === "examRun" || view === "auction") && !autoScrollPinned) stopAutoScroll(false);
+      if ((view === "examRun" || view === "auction" || view === "final240") && !autoScrollPinned) stopAutoScroll(false);
     }
   }
 
@@ -2501,6 +2525,7 @@
     h += `
       <div class="nav-section">
         <div class="nav-heading">${ui("Luyện thi & Mô hình", "Practice & Modeling")}</div>
+        ${row("final240", I.award, ui("Ôn thi cuối kỳ · 240 câu", "Final Review · 240 Qs"), ui("240 câu trắc nghiệm chính thức thầy giao: luyện từng câu, ôn cấp tốc, thi thử 40 câu & luật 2025–2026", "240 official lecturer review MCQs: focus drill, speed review, 40-Q mock exam & 2025–2026 law cheatsheet"), "railFinal240Badge")}
         ${row("exam", I.target, ui("Thi thử & Luyện đề", "Exam & Quiz Studio"), ui("Thi thử 40 câu 60 phút chuẩn HUB & tự tạo đề luyện", "Timed 40-Q mock final exam & custom practice sets"), "railExamBadge")}
         ${row("bank", I.list, ui("Ngân hàng trắc nghiệm", "Question Bank"), ui("Tra cứu, lọc & tự kiểm tra 1.024 câu hỏi trắc nghiệm", "Browse, filter & self-test 1,024 MCQs"), "railBankBadge")}
         ${row("essays", I.pen, ui("Tự luận & Bài tập", "Essays & Problems"), ui("204 bài tự luận, tính toán định giá kèm biểu điểm chấm", "204 conceptual & quantitative problems with rubrics"), "railEssayBadge")}
@@ -2592,6 +2617,7 @@
 
     // Update right-side badges in place
     const setHtml = (id, html) => { const x = document.getElementById(id); if (x && x.innerHTML !== html) x.innerHTML = html; };
+    setHtml("railFinal240Badge", `<span class="tag tag-brand">240</span>`);
     setHtml("railExamBadge", state.quiz && !state.quiz.done ? `<span class="tag tag-warn">Live</span>` : `<span class="nav-count">${ui("40c", "40Q")}</span>`);
     setHtml("railBankBadge", `<span class="nav-count">${MCQS.length}</span>`);
     setHtml("railEssayBadge", `<span class="nav-count">${ESSAYS.length}</span>`);
@@ -2644,6 +2670,7 @@
       caseRead: [ui("Hồ sơ thương vụ", "Case Studies"), caseCrumbLbl, "cases"],
       labs: [ui("Thực hành định lượng", "Quantitative"), ui("Mô hình định giá & Tình huống", "Valuation Models")],
       auction: [ui("Thực hành Chương 02", "Ch.02 Practice"), ui("Phòng Thực hành Đấu giá Cổ phiếu", "Share Issuance Auction Studio")],
+      final240: [ui("Ôn tập cuối kỳ", "Final Review"), ui("240 Câu Trắc nghiệm Cuối kỳ (Thầy cung cấp)", "240 Official Final Review MCQs")],
       stats: [ui("Cá nhân", "Personal"), ui("Phân tích kết quả & Câu sai", "Analytics & Mistakes")]
     };
     const pair = labels[state.view] || ["BAF736", ""];
@@ -2712,6 +2739,32 @@
           </div>
         </div>
       </section>
+
+      <!-- Final Exam 240 Official Lecturer Questions Spotlight -->
+      ${(() => {
+        const fSum = (window.IB_FINAL240_STUDIO && typeof window.IB_FINAL240_STUDIO.getSummary === "function")
+          ? window.IB_FINAL240_STUDIO.getSummary()
+          : { answered: 0, total: 240, donePct: 0, accPct: null };
+        return `
+      <section class="f240-home-spotlight spot-surface stagger" style="--i:2" id="homeFinal240Spotlight">
+        <div class="f240-home-spot-main">
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+            <span class="tag tag-brand">${I.award} ${ui("Ôn thi Cuối kỳ · Thầy cung cấp", "Official Final Review · Lecturer Bank")}</span>
+            <span class="tag">${ui("240 câu · 6 chương · Đã kiểm chứng 100%", "240 Qs · 6 Chapters · 100% Verified")}</span>
+          </div>
+          <div class="f240-home-spot-title">${ui("Bộ 240 Câu Trắc nghiệm Ôn tập Cuối kỳ IB", "240 Official Final-Exam Review MCQs")}</div>
+          <p class="small muted">${ui("Luyện từng câu song ngữ EN/VI, ôn cấp tốc trước giờ thi, thi thử 40 câu đúng ma trận HUB và tra cứu luật 2025–2026.", "Drill bilingual EN/VI questions, speed-review cheat sheets, take 40-Q HUB-matrix mock exams & check 2025–2026 law traps.")}</p>
+          <div class="f240-home-spot-prog">
+            <div class="f240-home-spot-bar"><div class="f240-home-spot-fill" style="width:${fSum.donePct}%"></div></div>
+            <span class="mono small muted">${fSum.answered}/${fSum.total}${fSum.accPct != null ? ` · ${fSum.accPct}%` : ""}</span>
+          </div>
+        </div>
+        <div class="f240-home-spot-actions">
+          <button type="button" class="btn btn-primary" id="btnHomeFinal240">${ui("Vào ôn 240 câu", "Study 240 MCQs")} ${I.arrowR}</button>
+          <button type="button" class="btn" id="btnHomeFinal240Mock">${I.clock} ${ui("Thi thử 40 câu", "40-Q Mock")}</button>
+        </div>
+      </section>`;
+      })()}
 
       <!-- Chapter 02 Share Auction Practice Studio Spotlight -->
       <section class="auc-home-spotlight spot-surface stagger" style="--i:2" id="homeAuctionSpotlight">
@@ -2961,6 +3014,8 @@
     $("#goBankCard").onclick = () => nav("bank");
     $("#goEssayCard").onclick = () => nav("essays");
     $("#goLabCard").onclick = () => nav("labs");
+    if ($("#btnHomeFinal240")) $("#btnHomeFinal240").onclick = () => nav("final240");
+    if ($("#btnHomeFinal240Mock")) $("#btnHomeFinal240Mock").onclick = () => nav("final240", { final240Mode: "mock", final240Q: 0 });
     if ($("#btnHomeAuction")) $("#btnHomeAuction").onclick = () => nav("auction");
   }
 
@@ -6212,6 +6267,52 @@
       });
     });
 
+    if (window.IB_FINAL240_STUDIO && Array.isArray(window.FINAL_240)) {
+      docs.push({
+        cat: "mcq",
+        prio: 24,
+        idNorm: "final240",
+        ico: I.award,
+        badge: ui("Ôn thi cuối kỳ · 240 câu", "Final Review · 240 Qs"),
+        title: ui("Bộ 240 Câu Trắc nghiệm Ôn tập Cuối kỳ (Thầy cung cấp)", "240 Official Final-Exam Review MCQs"),
+        sub: ui("Luyện từng câu song ngữ EN/VI, ôn cấp tốc, thi thử 40 câu chuẩn HUB & bảng luật 2025–2026", "Bilingual drill, speed sheet, 40-Q HUB mock exam & 2025–2026 law reference"),
+        body: "240 cau on tap cuoi ky thay cung cap final exam review trac nghiem hub nghi dinh 57/2026 luat 56/2024 nghi dinh 245/2025 sharpe treynor hose 46800",
+        titleNorm: normVi("240 cau trac nghiem on tap cuoi ky thay cung cap final exam review"),
+        subNorm: normVi("luyen tung cau on cap toc thi thu 40 cau ma tran hub cong thuc luat 2026"),
+        bodyNorm: normVi("240 cau on tap cuoi ky thay cung cap final exam review trac nghiem hub nghi dinh 57/2026 luat 56/2024 nghi dinh 245/2025 sharpe treynor hose 46800"),
+        allLower: "240 câu trắc nghiệm ôn tập cuối kỳ final review mock exam",
+        open: (rawQ) => {
+          pushRecentSearch(rawQ);
+          nav("final240");
+        }
+      });
+
+      window.FINAL_240.forEach((f) => {
+        const qDisp = isEn() ? f.q : `${f.qVi || f.q}`;
+        const optsAll = [...(f.opts || []), ...(f.optsVi || [])].join(" · ");
+        docs.push({
+          cat: "mcq",
+          subCat: "final240",
+          prio: 11,
+          idNorm: normVi(`cau ${f.num} ${f.id}`),
+          ico: I.award,
+          badge: `${ui("240 câu", "Final 240")} · ${ui("Câu", "Q")} ${f.num} · Ch.${f.ch}`,
+          title: `${ui("Câu", "Q")} ${f.num}: ${qDisp}`,
+          sub: isEn() ? (f.explEn || f.q) : (f.explVi || f.q),
+          primaryBody: isEn() ? `${f.q} · ${(f.opts || []).join(" · ")} · ${f.explEn || ""}` : `${f.qVi || ""} · ${f.q} · ${f.explVi || ""}`,
+          body: `${f.q} ${f.qVi || ""} ${optsAll} ${f.explVi || ""} ${f.explEn || ""} ${f.ref || ""}`,
+          titleNorm: normVi(`cau ${f.num} q${f.num} ${f.id} ${f.qVi || ""} ${f.q}`),
+          subNorm: normVi(`${f.explVi || ""} ${f.explEn || ""} ${f.ref || ""}`),
+          bodyNorm: normVi(`cau ${f.num} ${f.id} ${f.q} ${f.qVi || ""} ${optsAll} ${f.explVi || ""} ${f.explEn || ""} ${f.ref || ""}`),
+          allLower: `câu ${f.num} ${f.id} ${f.q} ${f.qVi || ""} ${f.explVi || ""} ${f.ref || ""}`.toLowerCase(),
+          open: (rawQ) => {
+            pushRecentSearch(rawQ);
+            nav("final240", { final240Q: f.num, final240Mode: "drill" });
+          }
+        });
+      });
+    }
+
     if (window.IB_AUCTION_STUDIO) {
       docs.push({
         cat: "case",
@@ -6820,7 +6921,7 @@
     const bar = $("#mobTabbar");
     if (!bar) return;
     const drawerOpen = document.body.classList.contains("mob-rail-open");
-    const moreViews = new Set(["syllabus", "essays", "revision", "cases", "caseRead", "labs", "auction", "stats"]);
+    const moreViews = new Set(["syllabus", "essays", "revision", "cases", "caseRead", "labs", "auction", "final240", "stats"]);
     const curKey = drawerOpen
       ? "more"
       : (state.view === "examRun" ? "exam" : (moreViews.has(state.view) ? "more" : state.view));
@@ -6910,6 +7011,7 @@
       case "caseRead": renderCaseRead(main); break;
       case "labs": renderLabs(main); break;
       case "auction": renderAuctionStudio(main); break;
+      case "final240": renderFinal240Studio(main); break;
       case "stats": renderStats(main); break;
       default: renderHome(main);
     }
@@ -6918,6 +7020,24 @@
     syncSlidingControls(main);
     onWindowScroll();
   }
+
+    function renderFinal240Studio(main) {
+      if (window.IB_FINAL240_STUDIO && typeof window.IB_FINAL240_STUDIO.mount === "function") {
+        window.IB_FINAL240_STUDIO.mount(main, {
+          SFX,
+          showToast,
+          spawnMicroBurst,
+          syncSlidingControls,
+          enhanceInteractiveA11y,
+          upgradeNativeTitles
+        }, {
+          qNum: state.final240Q || 0,
+          mode: state.final240Mode || ""
+        });
+      } else {
+        main.innerHTML = `<div class="panel panel-pad"><p class="muted">${ui("Đang tải Bộ 240 Câu Ôn tập Cuối kỳ...", "Loading 240 Final Review Studio...")}</p></div>`;
+      }
+    }
 
     function renderAuctionStudio(main) {
       if (window.IB_AUCTION_STUDIO && typeof window.IB_AUCTION_STUDIO.mount === "function") {
@@ -7063,7 +7183,7 @@
     try {
       const sp = new URLSearchParams(window.location.search);
       const qView = sp.get("view");
-      const validViews = new Set(["home", "syllabus", "chapter", "exam", "examRun", "bank", "essays", "revision", "cases", "caseRead", "labs", "auction", "stats"]);
+      const validViews = new Set(["home", "syllabus", "chapter", "exam", "examRun", "bank", "essays", "revision", "cases", "caseRead", "labs", "auction", "final240", "stats"]);
       if (qView && validViews.has(qView)) {
         if (qView === "examRun" && !state.quiz) {
           state.view = "exam";
@@ -7086,6 +7206,11 @@
               const qSec = +sp.get("sec");
               if (!isNaN(qSec) && qSec >= 0 && qSec < chObj.sections.length) state.sec = qSec;
             }
+          } else if (qView === "final240") {
+            const qNum = +sp.get("q");
+            const qMode = sp.get("mode");
+            if (!isNaN(qNum) && qNum >= 1 && qNum <= 240) state.final240Q = qNum;
+            if (qMode && ["drill", "sheet", "mock", "cheatsheet"].includes(qMode)) state.final240Mode = qMode;
           }
         }
       }
@@ -8156,11 +8281,11 @@
     }
     // Start gentle initial ambient auto-scroll on entry (unless reduced-motion or manually paused in session)
     const userPausedSession = (() => { try { return sessionStorage.getItem("ibc_autoscroll_off") === "1"; } catch (e) { return false; } })();
-    if (!reduceMotionMedia.matches && !userPausedSession && state.view !== "examRun" && state.view !== "auction") {
+    if (!reduceMotionMedia.matches && !userPausedSession && state.view !== "examRun" && state.view !== "auction" && state.view !== "final240") {
       syncAutoScrollButtons();
       autoScrollBootTimer = setTimeout(() => {
         const hasSel = ($("#selPopover") && $("#selPopover").classList.contains("show")) || (window.getSelection && !window.getSelection().isCollapsed);
-        if (!userPausedSession && state.view !== "examRun" && state.view !== "auction" && !hasOpenOverlay() && !hasSel) {
+        if (!userPausedSession && state.view !== "examRun" && state.view !== "auction" && state.view !== "final240" && !hasOpenOverlay() && !hasSel) {
           startAutoScroll(false);
         }
       }, 950);
